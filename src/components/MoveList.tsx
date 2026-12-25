@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { ChessMoveRecord } from '../types/chess';
-import { Copy, Check, FileText } from 'lucide-react';
+import { Copy, Check } from 'lucide-react';
 
 export interface MoveListProps {
   history: ChessMoveRecord[];
@@ -66,12 +66,11 @@ export const MoveList: React.FC<MoveListProps> = ({
       {/* Header bar */}
       <div className="flex items-center justify-between px-3 py-2 bg-slate-800 border-b border-slate-700 text-xs font-semibold text-slate-300">
         <div className="flex items-center gap-1.5">
-          <FileText className="w-3.5 h-3.5 text-emerald-400" />
-          <span>Move Notation (SAN)</span>
+          <span className="text-base font-bold text-slate-50">Moves</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="text-[11px] text-slate-400">
-            {history.length} {history.length === 1 ? 'ply' : 'plies'}
+            {Math.ceil(history.length / 2)} {history.length === 1 || history.length === 2 ? 'move' : 'moves'}
           </span>
           {onCopyPgn && (
             <button
@@ -99,11 +98,11 @@ export const MoveList: React.FC<MoveListProps> = ({
           onClick={() => onSelectPly(0)}
           className={`px-2 py-0.5 rounded text-left transition-colors font-medium ${
             currentPly === 0
-              ? 'bg-emerald-600 text-white font-semibold'
+              ? 'bg-slate-100 text-slate-950 font-semibold'
               : 'text-slate-400 hover:text-slate-200 hover:bg-slate-700/50'
           }`}
         >
-          0. Initial Position
+          Start
         </button>
       </div>
 
@@ -113,9 +112,7 @@ export const MoveList: React.FC<MoveListProps> = ({
         className="flex-1 overflow-y-auto max-h-[320px] p-2 space-y-0.5 custom-scrollbar text-sm"
       >
         {movePairs.length === 0 ? (
-          <div className="py-8 text-center text-xs text-slate-500 italic">
-            Make a move on the board to begin recording SAN.
-          </div>
+          <div className="py-6 text-center text-sm text-slate-400">The moves are written here as you play.</div>
         ) : (
           movePairs.map(({ moveNumber, white, black }) => (
             <div
@@ -135,7 +132,7 @@ export const MoveList: React.FC<MoveListProps> = ({
                 onClick={() => white && onSelectPly(white.ply)}
                 className={`flex-1 text-left px-2 py-1 rounded font-mono transition-colors ${
                   currentPly === white?.ply
-                    ? 'bg-emerald-600 text-white font-bold shadow-sm'
+                    ? 'bg-slate-100 text-slate-950 font-bold shadow-sm'
                     : 'text-slate-200 hover:bg-slate-700 hover:text-white'
                 }`}
               >
@@ -151,7 +148,7 @@ export const MoveList: React.FC<MoveListProps> = ({
                   onClick={() => onSelectPly(black.ply)}
                   className={`flex-1 text-left px-2 py-1 rounded font-mono transition-colors ${
                     currentPly === black.ply
-                      ? 'bg-emerald-600 text-white font-bold shadow-sm'
+                      ? 'bg-slate-100 text-slate-950 font-bold shadow-sm'
                       : 'text-slate-200 hover:bg-slate-700 hover:text-white'
                   }`}
                 >

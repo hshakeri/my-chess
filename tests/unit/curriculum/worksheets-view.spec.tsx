@@ -65,7 +65,7 @@ describe('WorksheetsView Component', () => {
 
     expect(html).toContain('worksheets-view');
     expect(html).toContain('data-view="worksheets"');
-    expect(html).toContain('Printable Worksheets &amp; Physical-Board Studies');
+    expect(html).toContain('>Worksheets<');
   });
 
   it('renders selectable worksheet items covering curriculum lessons and hoot65 drills', () => {

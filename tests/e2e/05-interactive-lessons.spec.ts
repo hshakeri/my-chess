@@ -83,7 +83,7 @@ test.describe('05. Interactive Lessons, Feedback Loops & Spaced Repetition (F16 
     await page.locator(`[data-square="${right.to}"]`).click();
     await expect(page.locator('[data-section="drill-next"]')).toContainText(`Position 1 of ${gameDrills.threat.length}`, { timeout: 5000 });
     await page.locator('button[data-action="next-drill"]').click();
-    await expect(tiles.nth(1)).toHaveClass(/border-emerald-500/);
+    await expect(tiles.nth(1)).toHaveAttribute('data-selected', 'true');
   });
 
   test('Playing correct move triggers positive feedback, auto-plays the opponent reply and shows its idea', async ({ page }) => {
@@ -135,8 +135,8 @@ test.describe('05. Interactive Lessons, Feedback Loops & Spaced Repetition (F16 
 
     // Every card starts due today (the count appears once the cards have been created and counted)
     const dueBtn = page.locator('button[data-action="review-due"]');
-    await expect(dueBtn).toContainText(/Due today: [1-9]\d*/);
-    const dueBefore = Number((await dueBtn.textContent())!.match(/\d+/)![0]);
+    await expect(dueBtn.locator('[data-due-count]')).toHaveAttribute('data-due-count', /^[1-9]\d*$/);
+    const dueBefore = Number(await dueBtn.locator('[data-due-count]').getAttribute('data-due-count'));
 
     // Complete the one-move stalemate lesson: 1.Qd8# from d6, then its exercise, then finish
     await page.locator('[data-lesson-id="lesson-stalemate-catastrophes"]').click();
@@ -163,7 +163,7 @@ test.describe('05. Interactive Lessons, Feedback Loops & Spaced Repetition (F16 
     await page.reload();
     const lessonTab = page.locator('button:has-text("Interactive Lessons"), [data-tab="lessons"]').first();
     await lessonTab.click();
-    await expect(page.locator('button[data-action="review-due"]')).toContainText(`Due today: ${dueBefore - 1}`);
+    await expect(page.locator('button[data-action="review-due"] [data-due-count]')).toHaveAttribute('data-due-count', String(dueBefore - 1));
     await page.locator('[data-lesson-id="lesson-stalemate-catastrophes"]').click();
     await expect(page.locator('[data-lesson-id="lesson-stalemate-catastrophes"]')).not.toContainText(/\bdue\b/);
     await expect(page.locator('[data-section="srs"]')).toContainText('Each decision you play is scheduled on its own card');
@@ -171,19 +171,23 @@ test.describe('05. Interactive Lessons, Feedback Loops & Spaced Repetition (F16 
 
   test("Today's session presents due positions one at a time and can be ended", async ({ page }) => {
     const dueBtn = page.locator('button[data-action="review-due"]');
-    await expect(dueBtn).toContainText(/Due today: [1-9]\d*/);
-    const due = Number((await dueBtn.textContent())!.match(/\d+/)![0]);
+    await expect(dueBtn.locator('[data-due-count]')).toHaveAttribute('data-due-count', /^[1-9]\d*$/);
+    const due = Number(await dueBtn.locator('[data-due-count]').getAttribute('data-due-count'));
+    // The button names the size of the sitting, not the whole pile
+    const sitting = Number((await dueBtn.textContent())!.match(/Review (\d+) position/)![1]);
 
     await dueBtn.click();
     // The session is capped (at most 8 new cards and 30 reviews per day), so it holds at most `due` cards
     await expect(page.locator('[data-session-progress]')).toContainText(/card 1 of [1-9]\d*/);
     const total = Number((await page.locator('[data-session-progress]').textContent())!.match(/of (\d+)/)![1]);
+    expect(total).toBe(sitting);
     expect(total).toBeLessThanOrEqual(due);
     // A review card shows a position to solve, not a lesson title or the lesson tree
     await expect(page.locator('[data-square="e4"]').first()).toBeVisible();
     await expect(page.locator('[data-tree="lesson"]')).toHaveCount(0);
-    await expect(page.locator('h3').first()).toContainText(/to move/);
-    await expect(dueBtn).toBeDisabled();
+    await expect(page.locator('[data-section="lesson-title"]')).toContainText(/to move/);
+    // No second start while one runs
+    await expect(dueBtn).toHaveCount(0);
 
     await page.locator('button[data-action="end-session"]').first().click();
     await expect(page.locator('[data-session-progress]')).toHaveCount(0);
@@ -606,7 +610,8 @@ test.describe('05. Interactive Lessons, Feedback Loops & Spaced Repetition (F16 
   });
 
   test('The two-minute warm-up asks board questions on positions from your games (CL-5)', async ({ page }) => {
-    await page.locator('button[data-action="warmup"]').click();
+    await page.locator('[data-tab="practice"]').click();
+    await page.locator('[data-today="warmup"]').click();
     const modal = page.locator('[data-modal="warmup"]');
     await expect(modal).toBeVisible();
     const question = modal.locator('[data-section="board-question"]');
@@ -630,8 +635,9 @@ test.describe('05. Interactive Lessons, Feedback Loops & Spaced Repetition (F16 
   });
 
   test('Tactics deck: a position from your games, the winning move graded by time, and a wrong one shown the answer (DC-2)', async ({ page }) => {
-    // Today's routine on the Lessons tab: five steps, nothing done in a fresh profile; its third step opens the deck
-    await expect(page.locator('[data-section="today"] [data-today]')).toHaveCount(5);
+    // The Rematch page lists the longer exercises: nothing done in a fresh profile; the tactics open the deck
+    await page.locator('[data-tab="practice"]').click();
+    await expect(page.locator('[data-section="today"] [data-today]')).toHaveCount(6);
     await expect(page.locator('[data-section="today"]')).toHaveAttribute('data-done', '0');
     await page.locator('[data-today="tactics"]').click();
     const modal = page.locator('[data-modal="tactics"]');
@@ -725,19 +731,21 @@ test.describe('05. Interactive Lessons, Feedback Loops & Spaced Repetition (F16 
   });
 
   test('Plan review: the position a line reaches, the plan on demand, and the student\'s own grade (CL-7)', async ({ page }) => {
-    const button = page.locator('button[data-action="plans"]');
-    const due = Number(await button.locator('[data-plans-due]').getAttribute('data-plans-due'));
-    expect(due).toBeGreaterThan(5);
+    await page.locator('[data-tab="practice"]').click();
+    const button = page.locator('[data-today="plans"]');
     await button.click();
     const modal = page.locator('[data-modal="plans"]');
-    await expect(modal).toHaveAttribute('data-plans-left', String(due));
+    await expect(modal).toHaveAttribute('data-plans-left', /^\d+$/);
+    const due = Number(await modal.getAttribute('data-plans-left'));
+    expect(due).toBeGreaterThan(5);
     await modal.locator('[data-action="plans-show"]').click();
     await expect(modal.locator('[data-section="plan-answer"]')).toBeVisible();
     await modal.locator('[data-grade="good"]').click();
     await expect(modal).toHaveAttribute('data-plans-left', String(due - 1));
     await modal.locator('[data-action="plans-close"]').click();
     // The graded plan is no longer due
-    await expect(button.locator('[data-plans-due]')).toHaveAttribute('data-plans-due', String(due - 1));
+    await button.click();
+    await expect(modal).toHaveAttribute('data-plans-left', String(due - 1));
   });
 
   test('Spar: the finished Scandinavian line is played on against Maia, with the plan goals and a review (CL-6)', async ({ page }) => {

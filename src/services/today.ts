@@ -2,7 +2,7 @@ import type { CctEvent } from './cctLog';
 import type { TacticSession } from './tacticsDeck';
 
 /**
- * Today's routine on the Lessons tab: the two-minute warm-up, the cards that are due, ten tactics, the
+ * Today's longer exercises, listed on the Rematch page: the two-minute warm-up, the cards that are due, ten tactics, the
  * plans that are due, and a game against Maia with the Play tab's two checks on, in that order (board
  * vision first, then retrieval, pattern speed and the plans, then the habits the archive ranks first
  * and second, practised where they count: in a game), each marked done once today's share is done.

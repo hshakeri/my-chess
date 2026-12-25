@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useId, useEffect } from 'react';
+import React, { useState, useMemo, useId, useEffect, useLayoutEffect, useRef } from 'react';
 import {
   Square,
   PieceInfo,
@@ -57,6 +57,27 @@ export interface ChessboardProps {
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'] as const;
 const RANKS = ['8', '7', '6', '5', '4', '3', '2', '1'] as const;
 
+const GLIDE_MS = 190;
+/** A new position (another puzzle, a jump in the tree) changes more squares than any single move does. */
+const MOST_SQUARES_A_MOVE_CHANGES = 4;
+
+/** The pieces that went from one square to another between two boards: one move, or its undoing. */
+export function piecesMoved(before: Map<Square, PieceInfo>, after: Map<Square, PieceInfo>): Array<{ from: Square; to: Square }> {
+  const same = (a?: PieceInfo, b?: PieceInfo) => a?.type === b?.type && a?.color === b?.color;
+  const squares = new Set<Square>([...before.keys(), ...after.keys()]);
+  const changed = [...squares].filter((s) => !same(before.get(s), after.get(s)));
+  if (changed.length === 0 || changed.length > MOST_SQUARES_A_MOVE_CHANGES) return [];
+  const left = changed.filter((s) => before.has(s));
+  const moved: Array<{ from: Square; to: Square }> = [];
+  for (const to of changed) {
+    const piece = after.get(to);
+    if (!piece) continue;
+    const k = left.findIndex((s) => s !== to && same(before.get(s), piece));
+    if (k >= 0) moved.push({ from: left.splice(k, 1)[0], to });
+  }
+  return moved;
+}
+
 export const Chessboard: React.FC<ChessboardProps> = ({
   board,
   position,
@@ -114,6 +135,40 @@ export const Chessboard: React.FC<ChessboardProps> = ({
     }
     return map;
   }, [selectedSquare, getLegalMovesForSquare]);
+
+  // A move slides its piece across instead of making it appear; a dropped piece is already there
+  const gridRef = useRef<HTMLDivElement>(null);
+  const shownRef = useRef<Map<Square, PieceInfo> | null>(null);
+  const droppedOnRef = useRef<Square | null>(null);
+  useLayoutEffect(() => {
+    const before = shownRef.current;
+    shownRef.current = pieceMap;
+    const dropped = droppedOnRef.current;
+    droppedOnRef.current = null;
+    if (!before || before === pieceMap || !gridRef.current) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const sign = orientation === 'w' ? 1 : -1;
+    for (const { from, to } of piecesMoved(before, pieceMap)) {
+      if (to === dropped) continue;
+      const cell = gridRef.current.querySelector<HTMLElement>(`[data-square="${to}"]`);
+      const piece = cell?.querySelector<HTMLElement>('[data-glide]');
+      if (!cell || !piece?.animate) continue;
+      const dx = (from.charCodeAt(0) - to.charCodeAt(0)) * 100 * sign;
+      const dy = (Number(to[1]) - Number(from[1])) * 100 * sign;
+      cell.style.zIndex = '5';
+      const glide = piece.animate([{ transform: `translate(${dx}%, ${dy}%)` }, { transform: 'none' }], {
+        duration: GLIDE_MS,
+        easing: 'cubic-bezier(.2,.7,.3,1)',
+      });
+      const settle = () => {
+        cell.style.zIndex = '';
+      };
+      glide.onfinish = settle;
+      glide.oncancel = settle;
+    }
+    // Turning the board is not a move
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pieceMap]);
 
   const displayRanks = orientation === 'w' ? RANKS : [...RANKS].reverse();
   const displayFiles = orientation === 'w' ? FILES : [...FILES].reverse();
@@ -233,6 +288,7 @@ export const Chessboard: React.FC<ChessboardProps> = ({
     setDraggedSquare(null);
 
     if (fromSquare === toSquare) return;
+    droppedOnRef.current = toSquare;
 
     if (getLegalMovesForSquare) {
       const moves = getLegalMovesForSquare(fromSquare);
@@ -250,9 +306,9 @@ export const Chessboard: React.FC<ChessboardProps> = ({
   };
 
   return (
-    <div className={`relative aspect-square max-w-[560px] w-full select-none touch-manipulation ${className}`}>
+    <div className={`relative aspect-square max-w-[var(--board-max,560px)] w-full select-none touch-manipulation ${className}`}>
       {/* 8x8 Grid */}
-      <div className="grid grid-cols-8 grid-rows-8 w-full h-full rounded-md overflow-hidden shadow-2xl border-2 border-slate-700/80 bg-slate-800">
+      <div ref={gridRef} className="grid grid-cols-8 grid-rows-8 w-full h-full rounded overflow-hidden shadow-2xl bg-slate-800">
         {displayRanks.map((rank, rankIdx) =>
           displayFiles.map((file, fileIdx) => {
             const square = `${file}${rank}` as Square;
@@ -281,10 +337,10 @@ export const Chessboard: React.FC<ChessboardProps> = ({
             // Base square color
             let squareBg = isDark ? 'bg-[#b58863]' : 'bg-[#f0d9b5]';
             if (isLastMove) {
-              squareBg = isDark ? 'bg-[#cdd26a]' : 'bg-[#f7f784]';
+              squareBg = isDark ? 'bg-[#d6a84a]' : 'bg-[#f7dc8c]';
             }
             if (isSelected) {
-              squareBg = 'bg-[#7fa650]';
+              squareBg = 'bg-[#e9b440]';
             }
 
             return (
@@ -332,6 +388,7 @@ export const Chessboard: React.FC<ChessboardProps> = ({
                     draggable={canDrag && interactive && piece.color === position.turn}
                     onDragStart={(e) => handleDragStart(e, square)}
                     onDragEnd={handleDragEnd}
+                    data-glide
                     className={`w-full h-full p-0.5 flex items-center justify-center transition-transform ${
                       interactive && piece.color === position.turn
                         ? 'cursor-grab active:cursor-grabbing hover:scale-[1.03]'

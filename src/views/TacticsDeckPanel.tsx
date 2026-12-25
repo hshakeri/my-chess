@@ -221,7 +221,7 @@ export const TacticsDeckPanel: React.FC<{ onClose: () => void; deck?: TacticPosi
               data-action="tactics-start"
               onClick={start}
               disabled={retired === deck.length}
-              className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-medium"
+              className="px-3 py-1.5 rounded-lg bg-brass-400 hover:bg-brass-300 disabled:opacity-50 text-ink font-medium"
             >
               {phase === 'done' ? 'Another session' : `Start a session of ${Math.min(SESSION_SIZE, deck.length - retired)}`}
             </button>
@@ -278,7 +278,7 @@ export const TacticsDeckPanel: React.FC<{ onClose: () => void; deck?: TacticPosi
                         type="button"
                         data-action="tactics-next"
                         onClick={next}
-                        className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium"
+                        className="px-3 py-1.5 rounded-lg bg-brass-400 hover:bg-brass-300 text-ink font-medium"
                       >
                         {index + 1 >= session.length ? 'Finish' : 'Next'}
                       </button>

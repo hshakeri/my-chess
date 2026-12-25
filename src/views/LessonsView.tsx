@@ -1,18 +1,12 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { Chess } from 'chess.js';
 import {
-  BookOpen,
-  Award,
-  RotateCcw,
   Lightbulb,
   CheckCircle2,
   AlertTriangle,
-  ChevronRight,
   Sparkles,
-  Compass,
   MessageSquare,
   Library,
-  ListChecks,
   Target,
 } from 'lucide-react';
 import {
@@ -34,15 +28,14 @@ import { CardService, CardRating } from '../services/cards';
 import { canonicalFenKey } from '../services/fenKey';
 import { buildQueue, isGameCard, LearningSteps } from '../services/sessionQueue';
 import { questionBeforeDecision, type MicroQuestion } from '../services/microQuestions';
-import { logCct, readCctLog, readGateEnabled, writeGateEnabled } from '../services/cctLog';
-import { readSessionDoneAt, startOfDay, todayRoutine, writeSessionDoneAt, type TodayKey } from '../services/today';
+import { logCct, readGateEnabled, writeGateEnabled } from '../services/cctLog';
+import { writeSessionDoneAt } from '../services/today';
 import { BoardQuestion, isRight, questionSquareStyles, type QuestionAnswer, type QuestionStatus } from '../components/BoardQuestion';
 import { WarmupPanel } from './WarmupPanel';
 import { SpeedRunPanel, SPEED_MIN_MOVES, speedMoves } from './SpeedRunPanel';
 import { ProgressPanel } from './ProgressPanel';
 import { PlanReviewPanel } from './PlanReviewPanel';
 import { TacticsDeckPanel } from './TacticsDeckPanel';
-import { practiceDeck, readTacticSessions, readTacticStates, toRedo } from '../services/tacticsDeck';
 import { dueIdeas } from '../services/ideaCards';
 import { exerciseCode, exercisesToPractise, isCardMastered, isLessonMastered, lessonCode, liveLessonIds } from '../curriculum/itemCodes';
 import type { SparRequest } from '../services/sparLog';
@@ -61,12 +54,12 @@ interface LessonsViewProps {
   initialLessonId?: string;
   /** A lesson built on the fly (a repertoire line or a deviation drill) to open first. */
   initialLesson?: CurriculumLesson;
+  /** Start today's review session as soon as its cards are ready. */
+  startReview?: boolean;
   /** Play the lesson's last position on against Maia on the Play tab (CL-6). */
   onSpar?: (request: SparRequest) => void;
   /** Told the id of the lesson on screen whenever it changes (the URL hash follows it, DC-5). */
   onLessonChange?: (lessonId: string) => void;
-  /** Today's game: the Play tab against Maia with the board question and the safety check on. */
-  onPlayWithChecks?: () => void;
 }
 
 /** One scheduled decision of the current run, for the review log under the board. */
@@ -221,7 +214,7 @@ function sideName(turn: 'w' | 'b'): string {
   return turn === 'w' ? 'White' : 'Black';
 }
 
-export const LessonsView: React.FC<LessonsViewProps> = ({ initialLessonId, initialLesson, onSpar, onLessonChange, onPlayWithChecks }) => {
+export const LessonsView: React.FC<LessonsViewProps> = ({ initialLessonId, initialLesson, startReview, onSpar, onLessonChange }) => {
   const resolveInitialLesson = (): CurriculumLesson => {
     if (initialLesson) return initialLesson;
     const requested = initialLessonId ? allCurriculumLessons.find((l) => l.id === initialLessonId) : undefined;
@@ -278,7 +271,6 @@ export const LessonsView: React.FC<LessonsViewProps> = ({ initialLessonId, initi
   const [progressOpen, setProgressOpen] = useState(false);
   const [plansOpen, setPlansOpen] = useState(false);
   const [tacticsOpen, setTacticsOpen] = useState(false);
-  const tacticsRedo = useMemo(() => (tacticsOpen ? 0 : toRedo(practiceDeck, readTacticStates())), [tacticsOpen]);
   // Read again whenever the plan review closes
   const plansDue = useMemo(() => (plansOpen ? 0 : dueIdeas(allCurriculumLessons).length), [plansOpen]);
 
@@ -978,6 +970,15 @@ export const LessonsView: React.FC<LessonsViewProps> = ({ initialLessonId, initi
     }
   };
 
+  // Opened to review: start once the due cards are known
+  const reviewStarted = useRef(false);
+  useEffect(() => {
+    if (!startReview || reviewStarted.current || dueCards.length === 0) return;
+    reviewStarted.current = true;
+    void handleStartSession();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startReview, dueCards]);
+
   const handleNextCard = async () => {
     if (!session || !session.current) return;
     const now = Date.now();
@@ -1115,14 +1116,7 @@ export const LessonsView: React.FC<LessonsViewProps> = ({ initialLessonId, initi
   // As "Due today" counts them: a mastered lesson's cards are not due
   const lessonDueCount = Array.from(lessonCards.values()).filter((c) => c.due <= Date.now() && isActiveCard(c)).length;
   const sessionFinished = !!session && session.current === null && session.index >= session.cards.length;
-  // Read again whenever one of the trainers closes or the due counts change
   // Today's share of the due cards is one session: at most the queue's reviews and new cards, not every card due
-  // The day the routine is for: it rolls over at local midnight even with the page left open
-  const [day, setDay] = useState(() => startOfDay(Date.now()));
-  useEffect(() => {
-    const id = window.setInterval(() => setDay(startOfDay(Date.now())), 60_000);
-    return () => window.clearInterval(id);
-  }, []);
   // A finished session ticks today's cards (new cards always wait, so the queue never empties)
   useEffect(() => {
     if (sessionFinished) writeSessionDoneAt(Date.now());
@@ -1131,19 +1125,6 @@ export const LessonsView: React.FC<LessonsViewProps> = ({ initialLessonId, initi
     const now = Date.now();
     return buildQueue(dueCards, { now, retrievability: (c) => CardService.retrievability(c, now) }).length;
   }, [dueCards]);
-  const today = useMemo(
-    () =>
-      todayRoutine({ now: Date.now(), cct: readCctLog(), tacticSessions: readTacticSessions(), dueCards: sessionSize, plansDue, sessionDoneAt: readSessionDoneAt() }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [warmupOpen, tacticsOpen, plansOpen, sessionSize, plansDue, day, sessionFinished]
-  );
-  const openStep = (key: TodayKey) => {
-    if (key === 'warmup') setWarmupOpen(true);
-    else if (key === 'tactics') setTacticsOpen(true);
-    else if (key === 'plans') setPlansOpen(true);
-    else if (key === 'game') onPlayWithChecks?.();
-    else if (dueCount > 0 && !session) void handleStartSession();
-  };
   const ratingSummary = (['again', 'hard', 'good', 'easy'] as CardRating[])
     .map((r) => ({ r, n: reviewLog.filter((e) => e.rating === r).length }))
     .filter((x) => x.n > 0)
@@ -1165,188 +1146,33 @@ export const LessonsView: React.FC<LessonsViewProps> = ({ initialLessonId, initi
           }}
         />
       )}
-      {/* Header Banner */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          {/* The badges and the description stay off small screens, so the board comes up sooner */}
-          <div className="hidden sm:flex items-center gap-2 mb-1 flex-wrap">
-            <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 uppercase tracking-wider">
-              Lichess-Inspired Interactive Drills
+      {/* One line of controls, so the board comes first */}
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <h1 className="mr-auto text-2xl font-bold text-slate-50">Lessons</h1>
+        <button type="button" data-action="progress" onClick={() => setProgressOpen(true)} className="text-sm font-semibold text-slate-300 underline-offset-4 hover:text-slate-50 hover:underline">
+          Progress
+        </button>
+        {session ? (
+          <div className="flex items-center gap-3 text-sm" data-session={session.id}>
+            <span className="font-semibold text-brass-300" data-session-progress>
+              Review: card {Math.min(session.completed + 1, session.cards.length)} of {session.cards.length}
             </span>
-            <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-              Spaced Repetition (FSRS)
-            </span>
+            <button type="button" data-action="end-session" onClick={handleEndSession} className="font-semibold text-slate-300 underline underline-offset-4 hover:text-slate-50">
+              Stop
+            </button>
           </div>
-          <h2 className="text-xl font-bold text-white tracking-tight flex items-center gap-2">
-            <BookOpen className="w-5 h-5 text-emerald-400" />
-            Interactive Repertoire & Curriculum Lessons
-          </h2>
-          <p className="hidden sm:block text-xs text-slate-400 mt-1">
-            Step-by-step lessons distilled from the local chess books, with specific feedback on mistakes, the refutation
-            played out on the board, and review scheduling driven by how the drill actually went.
-          </p>
-          <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs" data-section="today" data-done={today.filter((t) => t.done).length}>
-            <span className="text-slate-400 font-semibold">Today:</span>
-            {today.map((step, k) => (
-              <button
-                key={step.key}
-                type="button"
-                data-today={step.key}
-                data-done={step.done}
-                onClick={() => openStep(step.key)}
-                className={`px-2 py-1 rounded-md border ${
-                  step.done ? 'border-emerald-500/40 bg-emerald-950/40 text-emerald-300' : 'border-slate-700 bg-slate-950/60 text-slate-200 hover:border-slate-500'
-                }`}
-              >
-                {k + 1}. {step.label}
-                {step.done ? ' ✓' : step.left ? ` (${step.left})` : ''}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3 flex-wrap">
-          <button
-            type="button"
-            data-action="warmup"
-            onClick={() => setWarmupOpen(true)}
-            className="bg-slate-950/80 border border-sky-500/40 rounded-lg px-3 py-2 text-xs font-semibold text-sky-300 hover:bg-sky-950/40"
-            title="Two minutes of board-vision questions on positions from your own games"
-          >
-            Warm-up · 2 min
-          </button>
-
-          <button
-            type="button"
-            data-action="tactics"
-            onClick={() => setTacticsOpen(true)}
-            className="bg-slate-950/80 border border-rose-500/40 rounded-lg px-3 py-2 text-xs font-semibold text-rose-300 hover:bg-rose-950/40"
-            title="Positions from your own games, most with one winning move: solve them fast, ten at a time"
-          >
-            <span data-tactics-redo={tacticsRedo}>Tactics{tacticsRedo ? ` · ${tacticsRedo} to redo` : ''}</span>
-          </button>
-
-          <button
-            type="button"
-            data-action="speed-run"
-            onClick={() => setSpeedOpen(true)}
-            disabled={speedMoves(currentLesson) < SPEED_MIN_MOVES}
-            className="bg-slate-950/80 border border-emerald-500/40 rounded-lg px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-950/40 disabled:opacity-50 disabled:cursor-not-allowed"
-            title="Play this lesson's main line against the clock, the opponent's replies at once"
-          >
-            Speed run
-          </button>
-
-          <button
-            type="button"
-            data-action="progress"
-            onClick={() => setProgressOpen(true)}
-            className="bg-slate-950/80 border border-violet-500/40 rounded-lg px-3 py-2 text-xs font-semibold text-violet-300 hover:bg-violet-950/40"
-            title="Your review cards: how much you would recall today, the positions most likely to cost a game, the moves you mix up"
-          >
-            Progress
-          </button>
-
-          <button
-            type="button"
-            data-action="plans"
-            onClick={() => setPlansOpen(true)}
-            className="bg-slate-950/80 border border-teal-500/40 rounded-lg px-3 py-2 text-xs font-semibold text-teal-300 hover:bg-teal-950/40"
-            title="Rehearse the plans of your openings: the position a line reaches, and what you do there"
-          >
-            <span data-plans-due={plansDue}>Plans: {plansDue}</span>
-          </button>
-
-          <label className="flex items-center gap-1.5 text-xs text-slate-300" title="Before each move of a line, answer one question about the position: what the last move attacks, what is undefended, or how many checks the opponent has">
-            <input type="checkbox" data-toggle="cct-gate" checked={gateEnabled} onChange={(e) => toggleGate(e.target.checked)} className="accent-sky-500" />
-            Board question before each move
-          </label>
-
-          {/* Due queue */}
+        ) : (
           <button
             type="button"
             data-action="review-due"
             onClick={handleStartSession}
-            disabled={dueCount === 0 || !!session}
-            className="bg-slate-950/80 border border-amber-500/40 rounded-lg px-3 py-2 flex items-center gap-2 text-xs font-semibold text-amber-300 hover:bg-amber-950/40 disabled:opacity-50 disabled:cursor-not-allowed"
-            title="Start today's session: every due position, one at a time"
+            disabled={dueCount === 0}
+            className="rounded-lg bg-brass-400 px-4 py-2 text-sm font-bold text-ink transition-colors hover:bg-brass-300 disabled:cursor-not-allowed disabled:opacity-50"
+            title="The positions from your lessons that are due, one at a time"
           >
-            <ListChecks className="w-4 h-4" />
-            <span data-due-count={dueCount}>Due today: {dueCount}</span>
+            <span data-due-count={dueCount}>{sessionSize ? `Review ${sessionSize} position${sessionSize === 1 ? '' : 's'}` : 'Nothing to review'}</span>
           </button>
-
-          {session && (
-            <div
-              className="bg-slate-950/80 border border-amber-500/40 rounded-lg px-3 py-2 flex items-center gap-3 text-xs"
-              data-session={session.id}
-            >
-              <span className="text-amber-300 font-semibold" data-session-progress>
-                Session: card {Math.min(session.completed + 1, session.cards.length)} of {session.cards.length}
-              </span>
-              <button
-                type="button"
-                data-action="end-session"
-                onClick={handleEndSession}
-                className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-medium"
-              >
-                End session
-              </button>
-            </div>
-          )}
-
-          {!session && lessonCards.size > 0 && (
-            <div className="bg-slate-950/80 border border-slate-700/60 rounded-lg px-3 py-2 text-xs flex flex-wrap items-center gap-1.5" data-section="paper-attempt">
-              {paperDone === currentLesson.id ? (
-                <span className="text-emerald-300" data-paper-recorded>
-                  Paper attempt recorded on {lessonCards.size} card{lessonCards.size === 1 ? '' : 's'}.
-                </span>
-              ) : (
-                <>
-                  <span className="text-slate-400" title="Solved this lesson's sheet in the book? Grade it here and its cards are scheduled from it">
-                    On paper:
-                  </span>
-                  {(
-                    [
-                      ['good', 'All right'],
-                      ['hard', 'Some trouble'],
-                      ['again', 'Missed'],
-                    ] as Array<[CardRating, string]>
-                  ).map(([rating, label]) => (
-                    <button
-                      key={rating}
-                      type="button"
-                      data-paper={rating}
-                      onClick={async () => {
-                        const now = Date.now();
-                        try {
-                          for (const c of lessonCards.values()) await CardService.review(c.id, rating, { now, lessonId: currentLesson.id, sessionId: 'paper' });
-                        } catch (err) {
-                          console.warn('Error recording the paper attempt:', err);
-                        }
-                        setPaperDone(currentLesson.id);
-                        await loadLessonCards(currentLesson);
-                        await refreshDue();
-                      }}
-                      className="px-2 py-0.5 rounded border border-slate-600 text-slate-200 hover:border-slate-400"
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </>
-              )}
-            </div>
-          )}
-
-          {!session && lessonCards.size > 0 && (
-            <div className="bg-slate-950/80 border border-slate-700/60 rounded-lg px-3 py-2 text-xs" data-lesson-cards={lessonCards.size}>
-              <div className="text-slate-400 font-medium">This lesson</div>
-              <div className="text-slate-200 font-bold text-sm">
-                {lessonCards.size} decision card{lessonCards.size === 1 ? '' : 's'}
-                {lessonDueCount > 0 ? `, ${lessonDueCount} due` : ''}
-              </div>
-            </div>
-          )}
-        </div>
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -1357,7 +1183,7 @@ export const LessonsView: React.FC<LessonsViewProps> = ({ initialLessonId, initi
               type="button"
               onClick={() => setSelectedFilter('all')}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
-                selectedFilter === 'all' ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-slate-300 hover:bg-slate-800'
+                selectedFilter === 'all' ? 'bg-slate-100 text-slate-950' : 'bg-slate-900 text-slate-300 hover:bg-slate-800'
               }`}
             >
               My Lessons ({coreCount})
@@ -1369,7 +1195,7 @@ export const LessonsView: React.FC<LessonsViewProps> = ({ initialLessonId, initi
                 data-course={c.id}
                 onClick={() => setSelectedFilter(c.id)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
-                  selectedFilter === c.id ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-slate-300 hover:bg-slate-800'
+                  selectedFilter === c.id ? 'bg-slate-100 text-slate-950' : 'bg-slate-900 text-slate-300 hover:bg-slate-800'
                 }`}
               >
                 {courseLabel(c.category)}
@@ -1381,7 +1207,7 @@ export const LessonsView: React.FC<LessonsViewProps> = ({ initialLessonId, initi
               onClick={() => setSelectedFilter(PATTERN_LIBRARY_ID)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1 ${
                 selectedFilter === PATTERN_LIBRARY_ID
-                  ? 'bg-emerald-600 text-white'
+                  ? 'bg-slate-100 text-slate-950'
                   : 'bg-slate-900 text-slate-300 hover:bg-slate-800'
               }`}
               title="Patterns from openings you do not play; kept for reference"
@@ -1395,7 +1221,7 @@ export const LessonsView: React.FC<LessonsViewProps> = ({ initialLessonId, initi
                 data-course={MASTERED_ID}
                 onClick={() => setSelectedFilter(MASTERED_ID)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
-                  selectedFilter === MASTERED_ID ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-slate-300 hover:bg-slate-800'
+                  selectedFilter === MASTERED_ID ? 'bg-slate-100 text-slate-950' : 'bg-slate-900 text-slate-300 hover:bg-slate-800'
                 }`}
                 title="Lessons and positions on the mastered list: left out of the book, the study path and the cards"
               >
@@ -1414,13 +1240,12 @@ export const LessonsView: React.FC<LessonsViewProps> = ({ initialLessonId, initi
               const opensGroup = group !== undefined && (!previousLesson || patternGroupOf(previousLesson.id) !== group);
               const groupNumber = group ? patternPath.indexOf(group) + 1 : 0;
               const heading = opensGroup && group && (
-                <div data-pattern-group={group.id} className={`${index === 0 ? '' : 'mt-2 '}px-1`}>
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
+                <div data-pattern-group={group.id} className={`${index === 0 ? '' : 'mt-5 '}px-1`}>
+                  <h3 className="text-base font-bold text-slate-50">
                     {groupNumber}. {group.title}
-                  </div>
-                  <p className="text-[11px] text-slate-400 mt-0.5">{group.idea}</p>
-                  <p className="text-[11px] text-slate-300 mt-0.5">
-                    <span className="font-semibold text-slate-200">Check:</span> {group.check}
+                  </h3>
+                  <p className="mt-0.5 text-sm text-slate-400" title={group.idea}>
+                    {group.check}
                   </p>
                 </div>
               );
@@ -1438,11 +1263,10 @@ export const LessonsView: React.FC<LessonsViewProps> = ({ initialLessonId, initi
                             data-lesson-id={drill.id}
                             title={`${lessonCode(drill.id) ?? ''} ${drill.title} (${drill.subtitle})`.trim()}
                             data-code={lessonCode(drill.id)}
+                            data-selected={isSelected}
                             onClick={() => handleSelectLesson(drill)}
-                            className={`relative w-9 h-9 rounded-lg border text-xs font-semibold transition-colors ${
-                              isSelected
-                                ? 'bg-slate-900 border-emerald-500 ring-1 ring-emerald-500/50 text-emerald-300'
-                                : 'bg-slate-900/60 border-slate-800 text-slate-300 hover:bg-slate-900 hover:border-slate-700'
+                            className={`relative h-9 w-9 rounded-md text-sm font-semibold transition-colors ${
+                              isSelected ? 'bg-brass-400 text-ink' : 'bg-slate-900 text-slate-300 hover:bg-slate-800'
                             }`}
                           >
                             {k + 1}
@@ -1453,9 +1277,6 @@ export const LessonsView: React.FC<LessonsViewProps> = ({ initialLessonId, initi
                         );
                       })}
                     </div>
-                    <p className="text-[10px] text-slate-500 px-1">
-                      {block.lessons.length} positions from your games, newest first. A dot marks a position due for review.
-                    </p>
                   </React.Fragment>
                 );
               }
@@ -1466,61 +1287,23 @@ export const LessonsView: React.FC<LessonsViewProps> = ({ initialLessonId, initi
                   {heading}
                   <div
                     data-lesson-id={lesson.id}
-                    className={`lesson-card rounded-xl border p-3.5 transition-all cursor-pointer ${
-                      isSelected
-                        ? 'bg-slate-900 border-emerald-500 shadow-md shadow-emerald-950/40 ring-1 ring-emerald-500/50'
-                        : 'bg-slate-900/60 border-slate-800 hover:bg-slate-900 hover:border-slate-700'
+                    data-selected={isSelected}
+                    className={`lesson-card cursor-pointer rounded-lg px-3 py-2.5 transition-colors ${
+                      isSelected ? 'bg-slate-800 ring-1 ring-inset ring-brass-400' : 'hover:bg-slate-900'
                     }`}
                     onClick={() => handleSelectLesson(lesson)}
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-1.5 flex-wrap mb-1">
-                          <CodeTag code={lessonCode(lesson.id)} />
-                          {lesson.eco && (
-                            <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-slate-800 text-slate-300 border border-slate-700">
-                              {lesson.eco}
-                            </span>
-                          )}
-                          <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 capitalize">
-                            {lesson.category.replace('_', ' ')}
-                          </span>
-                          <span className="text-[10px] text-slate-400 capitalize">{lesson.targetRatingBand}</span>
-                          <span className="text-[10px] text-slate-500">
-                            plays {lesson.targetColor === 'black' ? 'Black' : lesson.targetColor === 'both' ? 'both sides' : 'White'}
-                          </span>
-                          {lesson.relevance === 'outside-repertoire' && (
-                            <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-800 text-slate-400 border border-slate-700">
-                              pattern library
-                            </span>
-                          )}
-                          {isDue && (
-                            <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                              due
-                            </span>
-                          )}
-                        </div>
-                        <button
-                          type="button"
-                          className="lesson-item text-left font-bold text-sm text-white hover:text-emerald-300 line-clamp-1"
-                        >
-                          {lesson.title}
-                        </button>
-                        <p className="text-xs text-slate-400 line-clamp-1 mt-0.5">{lesson.subtitle || lesson.description}</p>
-                      </div>
-                      <ChevronRight
-                        className={`w-4 h-4 mt-1 flex-shrink-0 transition-transform ${
-                          isSelected ? 'text-emerald-400 translate-x-0.5' : 'text-slate-600'
-                        }`}
-                      />
+                    <div className="flex items-baseline justify-between gap-3">
+                      <button type="button" className="lesson-item min-w-0 text-left text-sm font-semibold leading-snug text-slate-50 hover:text-brass-300">
+                        {lesson.title}
+                      </button>
+                      <CodeTag code={lessonCode(lesson.id)} />
                     </div>
-
-                    <div className="mt-2.5 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
-                      <span className="truncate">
-                        <strong className="text-slate-300">Source:</strong> {lesson.sourceBook}
-                      </span>
-                      <span className="text-slate-500 whitespace-nowrap ml-2">{lesson.author}</span>
-                    </div>
+                    <p className="mt-1 flex items-center gap-2 text-xs text-slate-400">
+                      <span>You play {lesson.targetColor === 'black' ? 'Black' : lesson.targetColor === 'both' ? 'both sides' : 'White'}</span>
+                      {lesson.relevance === 'outside-repertoire' && <span>pattern library</span>}
+                      {isDue && <span className="font-semibold text-brass-300">due</span>}
+                    </p>
                   </div>
                 </React.Fragment>
               );
@@ -1533,8 +1316,8 @@ export const LessonsView: React.FC<LessonsViewProps> = ({ initialLessonId, initi
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
             <div className="xl:col-span-7 flex flex-col gap-4" data-section="board-column">
               {/* Phone: choose the lesson here so the board stays on screen */}
-              <label className="lg:hidden flex items-center gap-2 text-xs text-slate-400">
-                <span className="shrink-0">Lesson</span>
+              <label className="lg:hidden">
+                <span className="sr-only">Lesson</span>
                 <select
                   data-select="lesson-mobile"
                   value={isAdHocLesson ? currentLesson.id : currentLesson.id}
@@ -1542,7 +1325,7 @@ export const LessonsView: React.FC<LessonsViewProps> = ({ initialLessonId, initi
                     const picked = allCurriculumLessons.find((l) => l.id === e.target.value);
                     if (picked) handleSelectLesson(picked);
                   }}
-                  className="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-sm text-white"
+                  className="w-full min-w-0 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2.5 text-base font-semibold text-white"
                 >
                   {isAdHocLesson && <option value={currentLesson.id}>{currentLesson.title}</option>}
                   {pathSections.map((s) => (
@@ -1573,55 +1356,17 @@ export const LessonsView: React.FC<LessonsViewProps> = ({ initialLessonId, initi
                   )}
                 </select>
               </label>
-          {/* Active Lesson Header */}
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-sm">
-            <div className="flex items-center justify-between gap-3 flex-wrap">
-              <div>
-                <span className="text-[11px] font-semibold text-emerald-400 uppercase tracking-wider">Active Lesson</span>
-                <h3 className="text-base font-bold text-white flex items-center gap-2">
-                  {currentLesson.title}
-                  <CodeTag code={lessonCode(currentLesson.id)} />
-                  {isLessonMastered(currentLesson.id) && (
-                    <span data-mastered="true" className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
-                      mastered
-                    </span>
-                  )}
-                </h3>
-                <p className="text-xs text-slate-400 mt-0.5">{currentLesson.subtitle}</p>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  data-action="restart"
-                  onClick={() => setupLessonBoard(currentLesson, 0, { vary: true })}
-                  title="Play the whole line from the first move; the opponent may now choose another known reply"
-                  className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium flex items-center gap-1 transition-colors"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Restart from move 1</span>
-                </button>
-                {(currentLesson.startPly ?? 0) > 0 && (
-                  <button
-                    type="button"
-                    data-action="drill-point"
-                    onClick={() => setupLessonBoard(currentLesson, undefined, { vary: true })}
-                    className="px-2.5 py-1.5 rounded-lg bg-emerald-600/30 hover:bg-emerald-600/50 text-emerald-300 border border-emerald-500/40 text-xs font-semibold transition-colors flex items-center gap-1"
-                  >
-                    <Target className="w-3.5 h-3.5" />
-                    Drill point
-                  </button>
-                )}
-              </div>
-            </div>
-
-            <div className="mt-2.5 text-[11px] text-slate-400 flex items-center gap-1.5 bg-slate-950/60 px-3 py-1.5 rounded-lg border border-slate-800">
-              <Compass className="w-3.5 h-3.5 text-emerald-400" />
-              <span>
-                Distilled from <strong className="text-slate-200">{currentLesson.sourceBook}</strong> by {currentLesson.author}
-                {currentLesson.pagesRef ? ` (${currentLesson.pagesRef})` : ''}
-              </span>
-            </div>
+          <div>
+            <h2 className="hidden flex-wrap items-center gap-2 text-xl font-bold leading-snug text-slate-50 lg:flex" data-section="lesson-title">
+              {currentLesson.title}
+              <CodeTag code={lessonCode(currentLesson.id)} />
+              {isLessonMastered(currentLesson.id) && (
+                <span data-mastered="true" className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
+                  mastered
+                </span>
+              )}
+            </h2>
+            {currentLesson.subtitle && <p className="mt-1 text-sm text-slate-300">{currentLesson.subtitle}</p>}
           </div>
 
           {gate && phase === 'line' && !isLessonComplete && (
@@ -1683,8 +1428,8 @@ export const LessonsView: React.FC<LessonsViewProps> = ({ initialLessonId, initi
               </div>
             )}
 
-            {/* Toolbar */}
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+            {/* Under the board: the turn, a hint, and where to start the line */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -1711,7 +1456,7 @@ export const LessonsView: React.FC<LessonsViewProps> = ({ initialLessonId, initi
               {isLessonComplete ? (
                 <div className="flex items-center gap-2 text-xs font-semibold text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-3 py-1.5 rounded-lg">
                   <Sparkles className="w-4 h-4" />
-                  <span>Lesson Completed! Every decision has been scheduled.</span>
+                  <span>Lesson Completed! Its moves will come back for review.</span>
                 </div>
               ) : (
                 <div className="text-xs text-slate-400">
@@ -1730,6 +1475,43 @@ export const LessonsView: React.FC<LessonsViewProps> = ({ initialLessonId, initi
                   )}
                 </div>
               )}
+            </div>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold text-slate-300">
+              <button
+                type="button"
+                data-action="restart"
+                onClick={() => setupLessonBoard(currentLesson, 0, { vary: true })}
+                title="Play the whole line from the first move; the opponent may now choose another known reply"
+                className="underline-offset-4 hover:text-slate-50 hover:underline"
+              >
+                Start again
+              </button>
+              {(currentLesson.startPly ?? 0) > 0 && (
+                <button
+                  type="button"
+                  data-action="drill-point"
+                  onClick={() => setupLessonBoard(currentLesson, undefined, { vary: true })}
+                  title="Skip the moves that are given and start where you have to think"
+                  className="underline-offset-4 hover:text-slate-50 hover:underline"
+                >
+                  Skip to the first decision
+                </button>
+              )}
+              {speedMoves(currentLesson) >= SPEED_MIN_MOVES && (
+                <button
+                  type="button"
+                  data-action="speed-run"
+                  onClick={() => setSpeedOpen(true)}
+                  title="Play this lesson's main line against the clock, the opponent's replies at once"
+                  className="underline-offset-4 hover:text-slate-50 hover:underline"
+                >
+                  Speed run
+                </button>
+              )}
+              <label className="flex items-center gap-2 font-normal" title="What their last move attacks, what is undefended, or how many checks they have">
+                <input type="checkbox" data-toggle="cct-gate" checked={gateEnabled} onChange={(e) => toggleGate(e.target.checked)} className="h-4 w-4 accent-brass-400" />
+                Ask me about the board before each move
+              </label>
             </div>
             </div>
 
@@ -1762,7 +1544,7 @@ export const LessonsView: React.FC<LessonsViewProps> = ({ initialLessonId, initi
                   type="button"
                   data-action="next-exercise"
                   onClick={handleNextExercise}
-                  className="mt-3 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold"
+                  className="mt-3 px-3 py-1.5 rounded-lg bg-brass-400 hover:bg-brass-300 text-ink text-xs font-semibold"
                 >
                   {exerciseIndex + 1 < exercisesToPractise(currentLesson).length ? 'Next exercise' : 'Finish lesson'}
                 </button>
@@ -1779,7 +1561,7 @@ export const LessonsView: React.FC<LessonsViewProps> = ({ initialLessonId, initi
               >
                 <AlertTriangle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
                 <div className="flex-1">
-                  <div className="font-bold text-red-300 text-xs uppercase tracking-wider mb-0.5">Instructional Mistake Feedback</div>
+                  <div className="font-bold text-red-300 text-xs uppercase tracking-wider mb-0.5">Not that one</div>
                   <p className="text-sm leading-relaxed">{wrongFeedback}</p>
                 </div>
               </div>
@@ -1794,7 +1576,7 @@ export const LessonsView: React.FC<LessonsViewProps> = ({ initialLessonId, initi
               >
                 <CheckCircle2 className="w-5 h-5 text-emerald-400 flex-shrink-0 mt-0.5" />
                 <div className="flex-1">
-                  <div className="font-bold text-emerald-300 text-xs uppercase tracking-wider mb-0.5">Well Done!</div>
+                  <div className="font-bold text-emerald-300 text-xs uppercase tracking-wider mb-0.5">Correct</div>
                   <p className="text-sm leading-relaxed">{correctFeedback}</p>
                 </div>
               </div>
@@ -1822,7 +1604,7 @@ export const LessonsView: React.FC<LessonsViewProps> = ({ initialLessonId, initi
               >
                 <div className="flex items-center gap-2 font-bold text-amber-300 text-xs uppercase tracking-wider mb-1">
                   <Lightbulb className="w-4 h-4 text-amber-400" />
-                  Progressive Hint (Level {hintLevel} of 3)
+                  Hint {hintLevel} of 3
                 </div>
                 {hintLevel === 1 && <p className="text-sm">{hintTarget.hintTheme || autoTheme(hintTarget)}</p>}
                 {hintLevel === 2 && (
@@ -1834,7 +1616,7 @@ export const LessonsView: React.FC<LessonsViewProps> = ({ initialLessonId, initi
                 {hintLevel >= 3 && (
                   <p className="text-sm">
                     Move your <strong className="text-amber-100">{hintTarget.hintPiece || 'piece'}</strong> toward{' '}
-                    <strong className="text-white font-mono bg-amber-900/60 px-1.5 py-0.5 rounded">{hintTarget.hintSquare}</strong>.
+                    <strong className="text-ink font-mono bg-amber-900/60 px-1.5 py-0.5 rounded">{hintTarget.hintSquare}</strong>.
                     {hintTarget.arrows && hintTarget.arrows.length > 0 ? ' The arrows on the board show the idea.' : ''}
                   </p>
                 )}
@@ -1866,7 +1648,7 @@ export const LessonsView: React.FC<LessonsViewProps> = ({ initialLessonId, initi
                     type="button"
                     data-action="next-drill"
                     onClick={() => handleSelectLesson(nextDrill)}
-                    className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold"
+                    className="px-3 py-1.5 rounded-lg bg-brass-400 hover:bg-brass-300 text-ink text-xs font-semibold"
                   >
                     Next position
                   </button>
@@ -1907,7 +1689,7 @@ export const LessonsView: React.FC<LessonsViewProps> = ({ initialLessonId, initi
                     type="button"
                     data-action="end-session"
                     onClick={handleEndSession}
-                    className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold"
+                    className="px-3 py-1.5 rounded-lg bg-brass-400 hover:bg-brass-300 text-ink text-xs font-semibold"
                   >
                     Back to the lessons
                   </button>
@@ -1941,22 +1723,20 @@ export const LessonsView: React.FC<LessonsViewProps> = ({ initialLessonId, initi
               </div>
             )}
 
-            {/* Spaced repetition: each decision is scheduled on its own card as it is played */}
-            <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-md" data-section="srs">
-              <div>
-                <div className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                  <Award className="w-4 h-4 text-amber-400" />
-                  <span>Spaced Repetition Review (FSRS)</span>
-                </div>
-                <div className="text-[11px] text-slate-400 mt-0.5">
-                  {reviewLog.length === 0
-                    ? 'Each decision you play is scheduled on its own card: a quick, clean answer pushes its next review further out; a slip or a hint brings it back sooner.'
-                    : `${reviewLog.length} decision${reviewLog.length === 1 ? '' : 's'} scheduled this run: ${ratingSummary}.`}
-                </div>
+            {/* What comes back for review, the attempt on paper, and where the lesson is from */}
+            <div className="space-y-3 border-t border-slate-800 pt-4 text-sm text-slate-400" data-section="srs">
+              <div {...(!session && lessonCards.size > 0 ? { 'data-lesson-cards': lessonCards.size } : {})}>
+                <p>
+                  {reviewLog.length > 0
+                    ? `${reviewLog.length} decision${reviewLog.length === 1 ? '' : 's'} scheduled this run: ${ratingSummary}.`
+                    : `Each decision you play is scheduled on its own card${
+                        !session && lessonCards.size > 0 ? ` (${lessonCards.size} here${lessonDueCount > 0 ? `, ${lessonDueCount} due` : ''})` : ''
+                      }: a clean answer comes back later, a slip sooner.`}
+                </p>
                 {srsMessage && (
-                  <div className="text-xs font-semibold text-emerald-400 mt-1 animate-fadeIn" data-srs-message>
-                    ✓ {srsMessage}
-                  </div>
+                  <p className="mt-1 font-semibold text-emerald-300" data-srs-message>
+                    {srsMessage}
+                  </p>
                 )}
               </div>
 
@@ -1980,6 +1760,52 @@ export const LessonsView: React.FC<LessonsViewProps> = ({ initialLessonId, initi
                   </span>
                 ))}
               </div>
+
+              {!session && lessonCards.size > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5" data-section="paper-attempt">
+                  {paperDone === currentLesson.id ? (
+                    <span className="text-emerald-300" data-paper-recorded>
+                      Paper attempt recorded on {lessonCards.size} card{lessonCards.size === 1 ? '' : 's'}.
+                    </span>
+                  ) : (
+                    <>
+                      <span className="mr-1">Solved its sheet in the book?</span>
+                      {(
+                        [
+                          ['good', 'All right'],
+                          ['hard', 'Some trouble'],
+                          ['again', 'Missed'],
+                        ] as Array<[CardRating, string]>
+                      ).map(([rating, label]) => (
+                        <button
+                          key={rating}
+                          type="button"
+                          data-paper={rating}
+                          onClick={async () => {
+                            const now = Date.now();
+                            try {
+                              for (const c of lessonCards.values()) await CardService.review(c.id, rating, { now, lessonId: currentLesson.id, sessionId: 'paper' });
+                            } catch (err) {
+                              console.warn('Error recording the paper attempt:', err);
+                            }
+                            setPaperDone(currentLesson.id);
+                            await loadLessonCards(currentLesson);
+                            await refreshDue();
+                          }}
+                          className="rounded-md px-2 py-1 font-semibold text-slate-200 ring-1 ring-inset ring-slate-700 hover:bg-slate-800"
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </>
+                  )}
+                </div>
+              )}
+
+              <p>
+                Source: {currentLesson.sourceBook}, {currentLesson.author}
+                {currentLesson.pagesRef ? ` (${currentLesson.pagesRef})` : ''}
+              </p>
             </div>
             </div>
           </div>

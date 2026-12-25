@@ -8,7 +8,7 @@ describe('LessonsView Component', () => {
 
     expect(html).toContain('lessons-view');
     expect(html).toContain('data-view="lessons"');
-    expect(html).toContain('Interactive Repertoire &amp; Curriculum Lessons');
+    expect(html).toContain('>Lessons<');
   });
 
   it('renders lesson cards with data-lesson-id and button.lesson-item', () => {
@@ -78,11 +78,11 @@ describe('LessonsView Component', () => {
     expect(html).toContain('Hint');
   });
 
-  it('labels the scheduler as FSRS (deliberate change from the SM-2 / Leitner label)', () => {
+  it('says in plain words that each decision comes back for review, without naming the scheduler', () => {
     const html = renderToString(<LessonsView />);
 
-    expect(html).toContain('Spaced Repetition Review (FSRS)');
-    expect(html).toContain('Spaced Repetition (FSRS)');
-    expect(html).not.toContain('SM-2');
+    expect(html).toContain('data-section="srs"');
+    expect(html).toContain('a clean answer comes back later, a slip sooner');
+    expect(html).not.toMatch(/SM-2|FSRS/);
   });
 });

@@ -1,6 +1,6 @@
 import React from 'react';
 import { HumanElo } from '../types/engine';
-import { Bot, Cpu, Zap, Activity, Brain } from 'lucide-react';
+import { Activity } from 'lucide-react';
 
 export interface EngineControlsProps {
   elo: HumanElo;
@@ -50,28 +50,25 @@ export const EngineControls: React.FC<EngineControlsProps> = ({
       {/* Header with Maia branding & status */}
       <div className="flex items-center justify-between pb-2 border-b border-slate-700 mb-3">
         <div className="flex items-center gap-2">
-          <Brain className="w-4 h-4 text-emerald-400" />
-          <span className="text-xs font-bold text-white tracking-wide uppercase">
-            Maia Human Engine
-          </span>
+          <span className="text-base font-bold text-white">Maia</span>
         </div>
         <div className="flex items-center gap-1.5">
           <span
             className={`w-2 h-2 rounded-full ${
-              modelLoaded ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'
+              modelLoaded ? 'bg-emerald-400' : 'bg-amber-400'
             }`}
           />
-          <span className="text-[11px] text-slate-400">
-            {modelLoaded ? 'Maia Neural ONNX' : 'Opening Book + Heuristic'}
+          <span className="text-xs text-slate-400" data-model={modelLoaded ? 'ready' : 'loading'}>
+            {modelLoaded ? 'Plays like a person' : 'Loading; opening moves only'}
           </span>
         </div>
       </div>
 
       {/* Opponent & Color selection */}
-      <div className="grid grid-cols-2 gap-2 mb-3">
+      <div className="hidden lg:grid grid-cols-2 gap-3 mb-3">
         <div>
           <label className="block text-[11px] font-medium text-slate-400 mb-1">
-            Engine Plays
+            You play
           </label>
           <div className="flex rounded-md bg-slate-900 p-0.5 border border-slate-700">
             <button
@@ -84,7 +81,7 @@ export const EngineControls: React.FC<EngineControlsProps> = ({
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              Black
+              White
             </button>
             <button
               type="button"
@@ -96,7 +93,7 @@ export const EngineControls: React.FC<EngineControlsProps> = ({
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              White
+              Black
             </button>
             <button
               type="button"
@@ -108,7 +105,7 @@ export const EngineControls: React.FC<EngineControlsProps> = ({
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              Off
+              Both
             </button>
           </div>
         </div>
@@ -116,7 +113,7 @@ export const EngineControls: React.FC<EngineControlsProps> = ({
         {/* Human Elo rating tier selector */}
         <div>
           <label className="block text-[11px] font-medium text-slate-400 mb-1">
-            Human Rating Tier
+            Its rating
           </label>
           <select
             data-select="elo"
@@ -138,16 +135,15 @@ export const EngineControls: React.FC<EngineControlsProps> = ({
         <div className="flex items-center gap-2">
           {isThinking ? (
             <>
-              <div className="w-3.5 h-3.5 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin" />
-              <span className="text-emerald-300 font-medium">Predicting human move...</span>
+              <div className="w-3.5 h-3.5 border-2 border-brass-400 border-t-transparent rounded-full animate-spin" />
+              <span className="text-brass-300 font-medium">Maia is thinking</span>
             </>
           ) : (
             <>
-              <Bot className="w-3.5 h-3.5 text-slate-400" />
               <span className="text-slate-300">
                 {engineColor === 'none'
-                  ? 'Two-player / Free analysis mode'
-                  : `Waiting for ${engineColor === 'w' ? 'Black' : 'White'} move`}
+                  ? 'You move both sides'
+                  : `You have ${engineColor === 'w' ? 'Black' : 'White'}`}
               </span>
             </>
           )}
@@ -164,12 +160,10 @@ export const EngineControls: React.FC<EngineControlsProps> = ({
       {/* Active Tier badge & Force move button */}
       <div className="flex items-center justify-between text-[11px]">
         <div className="flex items-center gap-1 text-slate-400">
-          <Zap className="w-3 h-3 text-amber-400" />
           <span>
-            {tierUsed === 'human_opening_book' && 'Tier 1: Human Opening Book'}
-            {tierUsed === 'maia_neural' && 'Tier 2: Maia Neural Prediction'}
-            {tierUsed === 'heuristic_fallback' && 'Tier 3: Heuristic Engine'}
-            {!tierUsed && 'Tier: Ready'}
+            {tierUsed === 'human_opening_book' && 'Last move: from the openings your opponents play'}
+            {tierUsed === 'maia_neural' && 'Last move: Maia'}
+            {tierUsed === 'heuristic_fallback' && 'Last move: a quick search, Maia was busy'}
           </span>
         </div>
 
@@ -181,8 +175,7 @@ export const EngineControls: React.FC<EngineControlsProps> = ({
             onClick={onRequestEngineMove}
             className="flex items-center gap-1 px-2 py-1 rounded bg-slate-700/70 hover:bg-slate-700 disabled:opacity-30 disabled:hover:bg-slate-700/70 text-slate-300 hover:text-white transition-colors"
           >
-            <Cpu className="w-3 h-3" />
-            <span>Move Now</span>
+            <span>Make Maia move</span>
           </button>
         )}
       </div>

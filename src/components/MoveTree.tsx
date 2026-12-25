@@ -63,7 +63,7 @@ export const MoveTree: React.FC<MoveTreeProps> = ({ lesson, currentPath, onSelec
   const nodeButtonClass = (current: boolean, user: boolean, prefix: boolean) =>
     `px-1.5 py-0.5 rounded font-mono text-xs transition-colors ${
       current
-        ? 'bg-emerald-600 text-white font-semibold'
+        ? 'bg-slate-100 text-slate-950 font-semibold'
         : prefix
           ? 'text-slate-500 hover:bg-slate-700/50'
           : user

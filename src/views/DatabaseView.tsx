@@ -40,7 +40,7 @@ interface DatabaseViewProps {
 
 // Rows drawn at once, and added by "Show more": a full archive is thousands of games, and drawing every
 // row froze the tab for over half a second
-export const ROWS_AT_ONCE = 500;
+export const ROWS_AT_ONCE = 50;
 const DATE_FORMAT = new Intl.DateTimeFormat(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
 
 export const DatabaseView: React.FC<DatabaseViewProps> = ({ onSpar, openGame }) => {
@@ -282,21 +282,15 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ onSpar, openGame }) 
   };
 
   return (
-    <div className="database-view flex flex-col h-full bg-slate-900 text-slate-100 p-4 md:p-6 overflow-y-auto" data-view="database">
+    <div className="database-view flex h-full flex-col text-slate-100" data-view="database">
       {/* Header bar */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-6 border-b border-slate-800">
         <div>
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-              <Database className="w-6 h-6" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold text-white tracking-tight">Game Archive & Database</h1>
-              <p className="text-sm text-slate-400">
-                Persistent client-side storage for <span className="font-semibold text-emerald-400">hoot65</span> and custom PGNs
-              </p>
-            </div>
-          </div>
+          <h1 className="text-2xl font-bold text-slate-50">Your games</h1>
+          <p className="mt-1 text-sm text-slate-400">
+            <span data-stat="filtered-games">{stats.count}</span> shown of <span data-stat="db-games">{totalDbCount}</span>:{' '}
+            {stats.wins} won, {stats.losses} lost, {stats.draws} drawn ({stats.winRate}% won). Kept in this browser.
+          </p>
         </div>
 
         {/* Action Buttons */}
@@ -305,7 +299,7 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ onSpar, openGame }) 
             onClick={handleSyncChessCom}
             disabled={isSyncing}
             data-action="sync-chesscom"
-            className="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 text-white font-medium text-sm transition shadow-sm hover:shadow-emerald-500/20"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-brass-400 hover:bg-brass-300 disabled:bg-slate-800 disabled:text-slate-500 text-ink font-medium text-sm transition shadow-sm"
           >
             <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin' : ''}`} />
             <span>{isSyncing ? 'Syncing...' : 'Sync Chess.com'}</span>
@@ -392,37 +386,8 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ onSpar, openGame }) 
         </div>
       )}
 
-      {/* Stats and Filter Summary Row */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 my-5">
-        <div className="p-3.5 rounded-xl bg-slate-800/60 border border-slate-800">
-          <div className="text-xs text-slate-400 uppercase font-medium">Filtered Games</div>
-          <div className="text-xl font-bold text-white mt-1">
-            <span data-stat="filtered-games">{stats.count}</span>{' '}
-            <span className="text-xs font-normal text-slate-500">
-              / <span data-stat="db-games">{totalDbCount}</span> in DB
-            </span>
-          </div>
-        </div>
-        <div className="p-3.5 rounded-xl bg-slate-800/60 border border-slate-800">
-          <div className="text-xs text-slate-400 uppercase font-medium">Win Rate</div>
-          <div className="text-xl font-bold text-emerald-400 mt-1">{stats.winRate}%</div>
-        </div>
-        <div className="p-3.5 rounded-xl bg-slate-800/60 border border-slate-800">
-          <div className="text-xs text-slate-400 uppercase font-medium">Wins / Losses</div>
-          <div className="text-xl font-bold text-white mt-1">
-            <span className="text-emerald-400">{stats.wins}</span>
-            <span className="text-slate-500 mx-1.5">/</span>
-            <span className="text-rose-400">{stats.losses}</span>
-          </div>
-        </div>
-        <div className="p-3.5 rounded-xl bg-slate-800/60 border border-slate-800">
-          <div className="text-xs text-slate-400 uppercase font-medium">Draws</div>
-          <div className="text-xl font-bold text-amber-300 mt-1">{stats.draws}</div>
-        </div>
-      </div>
-
       {/* Filter Controls Bar */}
-      <div className="p-4 rounded-xl bg-slate-800/40 border border-slate-800 mb-5 flex flex-wrap items-center gap-3">
+      <div className="my-5 flex flex-wrap items-center gap-3">
         {/* Search Input */}
         <div className="relative flex-1 min-w-[200px]">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -449,7 +414,7 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ onSpar, openGame }) 
               aria-pressed={filterColor === c}
               onClick={() => setFilterColor(c)}
               className={`px-2.5 py-1 rounded capitalize transition ${
-                filterColor === c ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'
+                filterColor === c ? 'bg-slate-100 text-slate-950' : 'text-slate-400 hover:text-white'
               }`}
             >
               {c}
@@ -469,7 +434,7 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ onSpar, openGame }) 
               aria-pressed={filterResult === r}
               onClick={() => setFilterResult(r)}
               className={`px-2.5 py-1 rounded capitalize transition ${
-                filterResult === r ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'
+                filterResult === r ? 'bg-slate-100 text-slate-950' : 'text-slate-400 hover:text-white'
               }`}
             >
               {r}
@@ -489,7 +454,7 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ onSpar, openGame }) 
               aria-pressed={filterTimeClass === t}
               onClick={() => setFilterTimeClass(t)}
               className={`px-2.5 py-1 rounded capitalize transition ${
-                filterTimeClass === t ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'
+                filterTimeClass === t ? 'bg-slate-100 text-slate-950' : 'text-slate-400 hover:text-white'
               }`}
             >
               {t}
@@ -639,7 +604,7 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ onSpar, openGame }) 
                             e.stopPropagation();
                             setSelectedGame(game);
                           }}
-                          className="px-2.5 py-1 rounded bg-slate-700 hover:bg-emerald-600 text-slate-200 hover:text-white text-xs font-medium transition inline-flex items-center gap-1"
+                          className="px-2.5 py-1 rounded bg-slate-700 hover:bg-brass-300 text-slate-200 hover:text-white text-xs font-medium transition inline-flex items-center gap-1"
                         >
                           <Play className="w-3 h-3 fill-current" />
                           <span>Replay</span>
@@ -730,7 +695,7 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ onSpar, openGame }) 
                   onClick={() => handlePgnImport(pastedPgn)}
                   disabled={!pastedPgn.trim()}
                   data-action="confirm-upload"
-                  className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 text-white text-sm font-medium transition"
+                  className="px-4 py-2 rounded-lg bg-brass-400 hover:bg-brass-300 disabled:bg-slate-800 disabled:text-slate-500 text-ink text-sm font-medium transition"
                 >
                   Import PGN
                 </button>
@@ -1089,7 +1054,7 @@ const GameReplayModal: React.FC<GameReplayModalProps> = ({ game, onClose, onSpar
                         onClick={() => setCurrentPly(whitePly)}
                         className={`text-left px-2 py-1 rounded flex items-center justify-between font-mono transition ${
                           currentPly === whitePly
-                            ? 'bg-emerald-600 text-white font-bold'
+                            ? 'bg-slate-100 text-slate-950 font-bold'
                             : 'hover:bg-slate-800 text-slate-300'
                         }`}
                       >
@@ -1103,7 +1068,7 @@ const GameReplayModal: React.FC<GameReplayModalProps> = ({ game, onClose, onSpar
                           onClick={() => setCurrentPly(blackPly)}
                           className={`text-left px-2 py-1 rounded font-mono transition ${
                             currentPly === blackPly
-                              ? 'bg-emerald-600 text-white font-bold'
+                              ? 'bg-slate-100 text-slate-950 font-bold'
                               : 'hover:bg-slate-800 text-slate-300'
                           }`}
                         >

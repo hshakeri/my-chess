@@ -114,7 +114,7 @@ export const SparPanel: React.FC<SparPanelProps> = ({ request, startFen, moves, 
           data-action="spar-review"
           onClick={onReview}
           disabled={reviewing || ownMoves === 0}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold text-white disabled:opacity-50 ${ownMoves >= SPAR_MOVES ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-slate-700 hover:bg-slate-600'}`}
+          className={`px-3 py-1.5 rounded-lg text-xs font-semibold disabled:opacity-50 ${ownMoves >= SPAR_MOVES ? 'bg-brass-400 text-ink hover:bg-brass-300' : 'bg-slate-700 text-white hover:bg-slate-600'}`}
         >
           {review ? 'Review again' : ownMoves >= SPAR_MOVES ? 'Ten moves played: review the spar' : 'Review the spar now'}
         </button>

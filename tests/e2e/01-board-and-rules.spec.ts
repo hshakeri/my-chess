@@ -278,7 +278,7 @@ test.describe('01d. The board question in games (CL-5)', () => {
     // Two players on the board first: the step gives Maia the other side
     await page.locator('[data-tab="play"]').click();
     await page.locator('button[data-engine-color="none"]').click();
-    await page.locator('[data-tab="lessons"]').click();
+    await page.locator('[data-tab="practice"]').click();
     const step = page.locator('[data-section="today"] [data-today="game"]');
     await expect(step).toHaveAttribute('data-done', 'false');
     await step.click();
@@ -361,7 +361,7 @@ test.describe('01b. Phone play (iPhone viewport)', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
   test('Shows a compact engine strip above the board, taps move pieces, and the engine answers', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/#/play');
     const strip = page.locator('[data-section="mobile-engine-strip"]');
     await expect(strip).toBeVisible();
     const board = page.locator('[data-square="a8"]').first();
@@ -371,8 +371,9 @@ test.describe('01b. Phone play (iPhone viewport)', () => {
     // No horizontal page scroll
     const widths = await page.evaluate(() => ({ doc: document.documentElement.scrollWidth, win: window.innerWidth }));
     expect(widths.doc).toBeLessThanOrEqual(widths.win);
-    // The tab bar is scrollable and uses short labels
+    // The sections are a bar at the foot of the screen
     await expect(page.locator('[data-tab="lessons"]')).toContainText('Lessons');
+    expect((await page.locator('[data-tab="lessons"]').boundingBox())!.y).toBeGreaterThan(boardBox.y);
 
     await page.locator('[data-square="e2"]').tap();
     await page.locator('[data-square="e4"]').tap();
@@ -383,7 +384,7 @@ test.describe('01b. Phone play (iPhone viewport)', () => {
   });
 
   test('Choosing to play Black turns the board and lets Maia open', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/#/play');
     await page.locator('[data-mobile-engine-color="w"]').tap();
     // Black's pieces are now at the bottom and White (Maia) opens
     const a1 = (await page.locator('[data-square="a1"]').boundingBox())!;

@@ -190,7 +190,7 @@ export const SpeedRunPanel: React.FC<SpeedRunPanelProps> = ({ lesson, onClose })
                     Your best: {seconds(best.totalMs)} for {best.moves} moves{best.errors ? `, ${best.errors} wrong` : ''}.
                   </p>
                 )}
-                <button type="button" data-action="speed-start" onClick={start} className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium">
+                <button type="button" data-action="speed-start" onClick={start} className="px-3 py-1.5 rounded-lg bg-brass-400 hover:bg-brass-300 text-ink font-medium">
                   Start
                 </button>
               </>
@@ -223,7 +223,7 @@ export const SpeedRunPanel: React.FC<SpeedRunPanelProps> = ({ lesson, onClose })
                   {SPEED_TARGET_MS / 1000} s, {errors} wrong.
                 </p>
                 {best && <p className="text-xs text-slate-400">Your best so far: {seconds(best.totalMs)}.</p>}
-                <button type="button" data-action="speed-again" onClick={start} className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium">
+                <button type="button" data-action="speed-again" onClick={start} className="px-3 py-1.5 rounded-lg bg-brass-400 hover:bg-brass-300 text-ink font-medium">
                   Again
                 </button>
               </div>

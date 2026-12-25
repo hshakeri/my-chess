@@ -299,7 +299,7 @@ export const MistakePatternsPanel: React.FC<{ games: StoredGame[] }> = ({ games 
             data-action="batch-review"
             onClick={() => void start()}
             disabled={!reviews || waiting === 0}
-            className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-sm font-medium"
+            className="px-3 py-1.5 rounded-lg bg-brass-400 hover:bg-brass-300 disabled:opacity-50 text-ink text-sm font-medium"
           >
             Start
           </button>

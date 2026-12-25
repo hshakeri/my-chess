@@ -41,7 +41,7 @@ export const POINTS_ROWS: PointsRow[] = [
     habit: 'Before every move, look for an enemy piece that nothing defends, and take it',
     points: '2.6 to 3.6',
     group: 'pattern-take-what-is-free',
-    also: 'and the Tactics deck on the Lessons tab',
+    also: 'and the tactics on the Rematch page',
   },
   { key: 'clock', habit: 'Keep pace with the clock: play prepared opening moves at once, cap a think at 30 seconds', points: '3.1', clock: true, also: 'the practice clock on the Play tab, the speed run on the Lessons tab' },
   { key: 'resign', habit: 'Do not resign unless a rook or more down', points: '1.7', clock: true },

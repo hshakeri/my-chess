@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   Printer,
-  FileText,
   BookOpen,
   Award,
   AlertCircle,
@@ -167,29 +166,16 @@ export const WorksheetsView: React.FC<{ initialWorksheetId?: string }> = ({ init
   return (
     <div className="worksheets-view w-full max-w-7xl mx-auto flex flex-col gap-6" data-view="worksheets">
       {/* Interactive Controls Bar (hidden during print) */}
-      <div className="no-print print:hidden bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="no-print print:hidden flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 uppercase tracking-wider">
-              Physical-Board Practice
-            </span>
-            <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/30">
-              @media print Optimized
-            </span>
-          </div>
-          <h2 className="text-xl font-bold text-white tracking-tight flex items-center gap-2">
-            <Printer className="w-5 h-5 text-emerald-400" />
-            Printable Worksheets & Physical-Board Studies
-          </h2>
-          <p className="text-xs text-slate-400 mt-1">
-            Select an opening curriculum lesson or a personalized hoot65 weakness drill to generate a clean, print-ready paper worksheet with crisp 2D board diagrams, guided fill-in exercises, and a separate answer key.
-          </p>
+          <h2 className="text-2xl font-bold text-slate-50">Worksheets</h2>
+          <p className="mt-1 text-sm text-slate-400">Print one and solve it over a real board. The answers are on a page of their own.</p>
         </div>
 
         <button
           type="button"
           onClick={handlePrint}
-          className="no-print print:hidden px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors shadow-lg shadow-emerald-700/40 whitespace-nowrap"
+          className="no-print print:hidden px-5 py-2.5 rounded-xl bg-brass-400 hover:bg-brass-300 text-ink font-bold text-sm flex items-center justify-center gap-2 transition-colors shadow-lg whitespace-nowrap"
         >
           <Printer className="w-4 h-4" />
           <span>Print Worksheet</span>
@@ -201,12 +187,9 @@ export const WorksheetsView: React.FC<{ initialWorksheetId?: string }> = ({ init
         {/* Left Column: Worksheet Selector (no-print) */}
         <div className="no-print print:hidden lg:col-span-4 flex flex-col gap-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
-              <FileText className="w-4 h-4 text-emerald-400" />
-              Worksheet Choices
-            </h3>
+            <h3 className="text-base font-bold text-slate-50">Choose a sheet</h3>
             <span className="text-xs text-slate-500 font-mono">
-              {filteredWorksheets.length} Available
+              {filteredWorksheets.length} worksheets
             </span>
           </div>
           <button
@@ -257,7 +240,7 @@ export const WorksheetsView: React.FC<{ initialWorksheetId?: string }> = ({ init
               onClick={() => setFilterType('all')}
               className={`flex-1 py-1 rounded font-medium transition-colors ${
                 filterType === 'all'
-                  ? 'bg-emerald-600 text-white shadow-sm'
+                  ? 'bg-slate-100 text-slate-950 shadow-sm'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -268,7 +251,7 @@ export const WorksheetsView: React.FC<{ initialWorksheetId?: string }> = ({ init
               onClick={() => setFilterType('curriculum_lesson')}
               className={`flex-1 py-1 rounded font-medium transition-colors ${
                 filterType === 'curriculum_lesson'
-                  ? 'bg-emerald-600 text-white shadow-sm'
+                  ? 'bg-slate-100 text-slate-950 shadow-sm'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -279,7 +262,7 @@ export const WorksheetsView: React.FC<{ initialWorksheetId?: string }> = ({ init
               onClick={() => setFilterType('hoot65_drill')}
               className={`flex-1 py-1 rounded font-medium transition-colors ${
                 filterType === 'hoot65_drill'
-                  ? 'bg-emerald-600 text-white shadow-sm'
+                  ? 'bg-slate-100 text-slate-950 shadow-sm'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -591,7 +574,7 @@ export const WorksheetsView: React.FC<{ initialWorksheetId?: string }> = ({ init
                       <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">
                         Exercise {ans.exerciseIndex} Solution
                       </span>
-                      <span className="font-mono font-extrabold text-base px-2.5 py-0.5 rounded bg-emerald-600 text-white shadow-sm">
+                      <span className="font-mono font-extrabold text-base px-2.5 py-0.5 rounded bg-slate-100 text-slate-950 shadow-sm">
                         {ans.solutionSan}
                       </span>
                     </div>

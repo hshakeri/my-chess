@@ -1,13 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { Chess } from 'chess.js';
-import {
-  Gamepad2,
-  Database,
-  Activity,
-  GraduationCap,
-  Printer,
-  BookOpen,
-} from 'lucide-react';
+import { Activity, BookOpen, Database, Ellipsis, Gamepad2, GraduationCap, Printer, Swords, type LucideIcon } from 'lucide-react';
 
 import { RulesEngine } from './engine/rules';
 import { EngineClient } from './engine/worker/engineClient';
@@ -31,6 +24,7 @@ import { summarizeClock } from './analytics/clock';
 import { MoveList } from './components/MoveList';
 import { PositionSetupModal } from './components/PositionSetupModal';
 import { EngineControls } from './components/EngineControls';
+import { PracticeView } from './views/PracticeView';
 import { DatabaseView } from './views/DatabaseView';
 import { DiagnosticsView } from './views/DiagnosticsView';
 import { LessonsView } from './views/LessonsView';
@@ -48,13 +42,24 @@ import { EngineContext } from './engine/EngineContext';
 import { SparPanel, type SparReview } from './components/SparPanel';
 import { DEFAULT_MILESTONES, evaluateMilestones } from './analytics/planMilestones';
 import { logSpar, type SparRequest } from './services/sparLog';
-import { formatRoute, parseHash, type Route } from './router';
+import { formatRoute, parseHash, type Route, type View } from './router';
 import { allCurriculumLessons } from './curriculum';
 import type { ReviewProgress } from './engine/worker/engineClient';
 
 const seedGames = seedGamesRaw as unknown as StoredGame[];
 
-type ActiveTab = 'play' | 'database' | 'diagnostics' | 'lessons' | 'worksheets' | 'book';
+type ActiveTab = View;
+
+/** The sections, the ones used most first; on a phone the rest wait behind "More". */
+const SECTIONS: Array<{ tab: ActiveTab; label: string; icon: LucideIcon; more?: boolean }> = [
+  { tab: 'practice', label: 'Rematch', icon: Swords },
+  { tab: 'lessons', label: 'Lessons', icon: GraduationCap },
+  { tab: 'play', label: 'Play', icon: Gamepad2 },
+  { tab: 'database', label: 'Games', icon: Database },
+  { tab: 'diagnostics', label: 'Insights', icon: Activity, more: true },
+  { tab: 'worksheets', label: 'Worksheets', icon: Printer, more: true },
+  { tab: 'book', label: 'Book', icon: BookOpen, more: true },
+];
 
 const ADOPTED_REPERTOIRES_KEY = 'my_chess_adopted_repertoires_v1';
 
@@ -73,13 +78,14 @@ const initialRoute: Route | null = typeof window === 'undefined' ? null : parseH
 const isAuthoredLesson = (id: string) => allCurriculumLessons.some((l) => l.id === id);
 
 export const App: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<ActiveTab>(() => initialRoute?.view ?? 'play');
+  const [activeTab, setActiveTab] = useState<ActiveTab>(() => initialRoute?.view ?? 'practice');
+  const [moreOpen, setMoreOpen] = useState(false);
 
   // Live game archive from IndexedDB (seeded on first run), shared with Diagnostics
   const [dbGames, setDbGames] = useState<StoredGame[] | null>(null);
   // A lesson handed over from Diagnostics: an authored one by id, or one built on the fly
   // `seq` tells two hand-offs of the same lesson apart, so a second link to it reopens it
-  const [pendingLesson, setPendingLesson] = useState<{ id?: string; lesson?: CurriculumLesson; seq?: number } | null>(() =>
+  const [pendingLesson, setPendingLesson] = useState<{ id?: string; lesson?: CurriculumLesson; seq?: number; review?: boolean } | null>(() =>
     initialRoute?.lessonId && isAuthoredLesson(initialRoute.lessonId) ? { id: initialRoute.lessonId } : null
   );
   // The lesson on screen in the Lessons tab, for the URL hash
@@ -123,7 +129,9 @@ export const App: React.FC = () => {
   // A manual tab click clears any lesson hand-off so the Lessons tab opens on its default again
   const selectTab = useCallback((tab: ActiveTab) => {
     setPendingLesson(null);
+    setMoreOpen(false);
     setActiveTab(tab);
+    document.documentElement.scrollTop = 0;
   }, []);
 
   // A repertoire line opens its authored lesson when one exists, otherwise a lesson built from the line itself
@@ -734,130 +742,76 @@ export const App: React.FC = () => {
       : { result: flagged === 'w' ? '0-1' : '1-0', reason: `${name(flagged)} lost on time` };
   })();
 
+  const sectionButton = ({ tab, label, icon: Icon, more }: (typeof SECTIONS)[number]) => {
+    const active = activeTab === tab;
+    return (
+      <button
+        key={tab}
+        type="button"
+        data-tab={tab}
+        data-tab-nav={tab}
+        aria-current={active ? 'page' : undefined}
+        onClick={() => selectTab(tab)}
+        className={`relative flex items-center font-semibold transition-colors sm:flex-none sm:flex-row sm:gap-2 sm:px-3 sm:py-4 sm:text-sm ${
+          more ? 'gap-3 px-4 py-3 text-base' : 'flex-1 flex-col gap-1 px-1 py-2 text-[11px]'
+        } ${
+          active
+            ? 'text-brass-300 sm:text-slate-50 sm:after:absolute sm:after:inset-x-3 sm:after:bottom-0 sm:after:h-[3px] sm:after:rounded-t sm:after:bg-brass-400'
+            : 'text-slate-400 hover:text-slate-100'
+        }`}
+      >
+        <Icon className={more ? 'h-5 w-5 sm:hidden' : 'h-6 w-6 sm:hidden'} />
+        {label}
+      </button>
+    );
+  };
+
   return (
     <EngineContext.Provider value={engineClient}>
-    <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100 font-sans">
-      {/* Top Navigation Bar */}
-      <header className="no-print print:hidden app-navbar border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-40 px-3 sm:px-4 py-2">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
-          {/* Logo & App Title */}
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-600/30 font-bold text-white text-lg">
-              ♟
+    <div className="baize min-h-screen flex flex-col text-slate-100 font-sans">
+      {/* The sections: along the top, and within the thumb's reach at the foot of a phone */}
+      <header className="no-print print:hidden app-navbar fixed inset-x-0 bottom-0 z-40 border-t border-slate-800 bg-slate-950 pb-[env(safe-area-inset-bottom)] sm:sticky sm:inset-x-auto sm:bottom-auto sm:top-0 sm:border-b sm:border-t-0 sm:pb-0">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 sm:px-6">
+          <div className="poster hidden text-2xl text-slate-50 md:block">My Chess</div>
+          <nav className="relative flex w-full sm:w-auto sm:gap-1" aria-label="Sections">
+            {SECTIONS.filter((x) => !x.more).map(sectionButton)}
+            <div
+              className={`${
+                moreOpen ? 'absolute bottom-full right-2 mb-2 flex w-44 flex-col overflow-hidden rounded-xl border border-slate-700 bg-slate-900 shadow-2xl' : 'hidden'
+              } sm:contents`}
+            >
+              {SECTIONS.filter((x) => x.more).map(sectionButton)}
             </div>
-            <div className="hidden sm:block">
-              <h1 className="text-base font-bold text-white tracking-tight flex items-center gap-2">
-                My Chess <span className="text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Coach</span>
-              </h1>
-              <p className="text-[11px] text-slate-400 hidden sm:block">
-                Personalized 2D Chess & Human-Like AI Opponent
-              </p>
-            </div>
-          </div>
-
-          {/* Navigation Tabs */}
-          <nav className="flex items-center flex-nowrap gap-1 overflow-x-auto custom-scrollbar min-w-0" aria-label="Sections">
             <button
               type="button"
-              data-tab="play"
-              data-tab-nav="play"
-              onClick={() => selectTab('play')}
-              className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
-                activeTab === 'play'
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'text-slate-300 hover:text-white hover:bg-slate-800'
+              data-action="more-sections"
+              aria-expanded={moreOpen}
+              onClick={() => setMoreOpen((open) => !open)}
+              className={`flex flex-1 flex-col items-center gap-1 px-1 py-2 text-[11px] font-semibold sm:hidden ${
+                SECTIONS.some((x) => x.more && x.tab === activeTab) ? 'text-brass-300' : 'text-slate-400'
               }`}
             >
-              <Gamepad2 className="w-4 h-4" />
-              <span className="hidden sm:inline">Play vs Maia</span>
-              <span className="sm:hidden">Play</span>
-            </button>
-
-            <button
-              type="button"
-              data-tab="database"
-              data-tab-nav="database"
-              onClick={() => selectTab('database')}
-              className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
-                activeTab === 'database'
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'text-slate-300 hover:text-white hover:bg-slate-800'
-              }`}
-            >
-              <Database className="w-4 h-4" />
-              <span className="hidden sm:inline">Game Database</span>
-              <span className="sm:hidden">Games</span>
-            </button>
-
-            <button
-              type="button"
-              data-tab="diagnostics"
-              data-tab-nav="diagnostics"
-              onClick={() => selectTab('diagnostics')}
-              className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
-                activeTab === 'diagnostics'
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'text-slate-300 hover:text-white hover:bg-slate-800'
-              }`}
-            >
-              <Activity className="w-4 h-4" />
-              <span className="hidden sm:inline">Opening Diagnostics</span>
-              <span className="sm:hidden">Diagnostics</span>
-            </button>
-
-            <button
-              type="button"
-              data-tab="lessons"
-              data-tab-nav="lessons"
-              onClick={() => selectTab('lessons')}
-              className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
-                activeTab === 'lessons'
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'text-slate-300 hover:text-white hover:bg-slate-800'
-              }`}
-            >
-              <GraduationCap className="w-4 h-4" />
-              <span className="hidden sm:inline">Interactive Lessons</span>
-              <span className="sm:hidden">Lessons</span>
-            </button>
-
-            <button
-              type="button"
-              data-tab="worksheets"
-              data-tab-nav="worksheets"
-              onClick={() => selectTab('worksheets')}
-              className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
-                activeTab === 'worksheets'
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'text-slate-300 hover:text-white hover:bg-slate-800'
-              }`}
-            >
-              <Printer className="w-4 h-4" />
-              <span className="hidden sm:inline">Printable Worksheets</span>
-              <span className="sm:hidden">Worksheets</span>
-            </button>
-
-            <button
-              type="button"
-              data-tab="book"
-              data-tab-nav="book"
-              onClick={() => selectTab('book')}
-              className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
-                activeTab === 'book'
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'text-slate-300 hover:text-white hover:bg-slate-800'
-              }`}
-            >
-              <BookOpen className="w-4 h-4" />
-              <span className="hidden sm:inline">Lesson Book</span>
-              <span className="sm:hidden">Book</span>
+              <Ellipsis className="h-6 w-6" />
+              More
             </button>
           </nav>
         </div>
       </header>
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 flex flex-col">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 pt-4 pb-24 sm:p-6 lg:pt-8 flex flex-col print:p-0">
+        {activeTab === 'practice' && (
+          <PracticeView
+            onReviewSession={() => {
+              setPendingLesson({ review: true, seq: Date.now() });
+              setActiveTab('lessons');
+            }}
+            onOpenLessons={() => selectTab('lessons')}
+            onPlayWithChecks={playWithChecks}
+            onSpar={startSpar}
+          />
+        )}
+
         {activeTab === 'play' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left Column: 2D Chessboard & Board Controls */}
@@ -927,14 +881,6 @@ export const App: React.FC = () => {
                 store={clockStore.current}
                 pace={rulesRef.current.getInitialFen() === START_POSITION ? pace : undefined}
               />
-              <label className="w-full max-w-[560px] flex items-center gap-1.5 text-xs text-slate-300" title="Before each of your moves: which of your pieces does the engine's last move attack?">
-                <input type="checkbox" data-toggle="play-gate" checked={playGateOn} onChange={(e) => togglePlayGate(e.target.checked)} className="accent-sky-500" />
-                Board question before each of your moves
-              </label>
-              <label className="w-full max-w-[560px] flex items-center gap-1.5 text-xs text-slate-300" title="Before each of your moves is played: can your opponent then take something for free, or mate?">
-                <input type="checkbox" data-toggle="play-safety" checked={safetyOn} onChange={(e) => toggleSafety(e.target.checked)} className="accent-sky-500" />
-                Safety check before each of your moves is played
-              </label>
               {playGateHere && (
                 <div className="w-full max-w-[560px]">
                   <BoardQuestion question={playGateHere.question} fen={playGateHere.fen} picked={playGateHere.picked} status={playGateHere.status} onSubmit={submitPlayGate} />
@@ -978,7 +924,7 @@ export const App: React.FC = () => {
                       {safetyHere.verdict?.safe === false ? (
                         <span className="text-slate-300">Make another move on the board, or</span>
                       ) : (
-                        <button type="button" data-action="safety-play" onClick={() => { setSafety(null); playMove(safetyHere.move); }} className="px-2.5 py-1 rounded-md font-semibold bg-emerald-600 hover:bg-emerald-500 text-white">
+                        <button type="button" data-action="safety-play" onClick={() => { setSafety(null); playMove(safetyHere.move); }} className="px-2.5 py-1 rounded-md font-semibold bg-brass-400 hover:bg-brass-300 text-ink">
                           Play {safetyHere.san}
                         </button>
                       )}
@@ -1070,7 +1016,25 @@ export const App: React.FC = () => {
                 canRequestEngineMove={!rulesRef.current.isGameOver() && currentPly === history.length}
               />
 
-              {/* Move Notation List */}
+              <section className="space-y-3 rounded-lg border border-slate-700 bg-slate-800/90 p-4" data-section="play-checks">
+                <h2 className="text-base font-bold text-slate-50">Ask me before each move</h2>
+                <label className="flex items-start gap-3 text-sm text-slate-200">
+                  <input type="checkbox" data-toggle="play-gate" checked={playGateOn} onChange={(e) => togglePlayGate(e.target.checked)} className="mt-0.5 h-4 w-4 accent-brass-400" />
+                  <span>
+                    What did their move attack?
+                    <span className="block text-slate-400">You point at the piece before you may move.</span>
+                  </span>
+                </label>
+                <label className="flex items-start gap-3 text-sm text-slate-200">
+                  <input type="checkbox" data-toggle="play-safety" checked={safetyOn} onChange={(e) => toggleSafety(e.target.checked)} className="mt-0.5 h-4 w-4 accent-brass-400" />
+                  <span>
+                    Is my move safe?
+                    <span className="block text-slate-400">You say so first, then it is checked and played.</span>
+                  </span>
+                </label>
+              </section>
+
+              {/* The moves */}
               <MoveList
                 history={history}
                 currentPly={currentPly}
@@ -1106,9 +1070,9 @@ export const App: React.FC = () => {
             key={`${pendingLesson?.id ?? (pendingLesson?.lesson ? 'built' : 'default')}:${pendingLesson?.seq ?? 0}`}
             initialLessonId={pendingLesson?.id}
             initialLesson={pendingLesson?.lesson}
+            startReview={pendingLesson?.review}
             onSpar={startSpar}
             onLessonChange={setShownLessonId}
-            onPlayWithChecks={playWithChecks}
           />
         )}
 

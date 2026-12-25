@@ -180,7 +180,7 @@ describe('Study path: every core lesson once, grouped by a pattern its lessons r
       const head = html.indexOf(`data-pattern-group="${g.id}"`);
       for (const id of g.lessonIds) expect(html.indexOf(`data-lesson-id="${id}"`), id).toBeGreaterThan(head);
     }
-    expect(html).toContain('Check:');
+    for (const g of patternPath) expect(html).toContain(renderToString(<>{g.check}</>));
     // Each drill set is one row of numbered tiles, not a card per position
     for (const set of [missedThreatLessons, freePieceLessons, hangingMoveLessons, allowedMateLessons]) {
       const row = html.slice(html.indexOf(`data-drill-set="${set[0].id}"`));

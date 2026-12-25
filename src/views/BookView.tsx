@@ -258,7 +258,7 @@ export const BookView: React.FC = () => {
         href={BOOK_PDF_URL}
         download="lesson-book.pdf"
         data-book-download
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white"
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-brass-400 hover:bg-brass-300 text-ink"
       >
         <Download className="w-3.5 h-3.5" /> Download PDF
       </a>

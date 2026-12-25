@@ -210,7 +210,7 @@ export const PositionSetupModal: React.FC<PositionSetupModalProps> = ({
             type="button"
             data-action="apply-position"
             onClick={() => (activeTab === 'fen' ? handleApplyFen() : handleApplyPgn())}
-            className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition-colors shadow-md"
+            className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-brass-400 hover:bg-brass-300 text-ink transition-colors shadow-md"
           >
             <Check className="w-4 h-4" />
             <span>Load Position</span>

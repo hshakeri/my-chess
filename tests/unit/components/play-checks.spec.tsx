@@ -73,6 +73,7 @@ describe("The Play tab's checks stay with their position", () => {
     localStorage.setItem('my_chess_play_gate', 'on');
     mocks.replies = ['e5', 'c5'];
     const { container: c } = render(<App />);
+    fireEvent.click(c.querySelector('[data-tab="play"]')!); // the app opens on Rematch
     await waitFor(() => expect(piece(c, 'e2')).toBe('wp'));
     move(c, 'e2', 'e4');
     await waitFor(() => expect(questions(c)[0]?.textContent).toContain('does e5 attack'), { timeout: 5000 });
@@ -90,6 +91,7 @@ describe("The Play tab's checks stay with their position", () => {
     mocks.replies = ['h3', 'a3'];
     mocks.safetyDelay = 400;
     const { container: c } = render(<App />);
+    fireEvent.click(c.querySelector('[data-tab="play"]')!); // the app opens on Rematch
     await waitFor(() => expect(piece(c, 'e2')).toBe('wp'));
     await playAsBlack(FEN);
     await waitFor(() => expect(piece(c, 'h3')).toBe('wp'), { timeout: 5000 });
@@ -110,6 +112,7 @@ describe("The Play tab's checks stay with their position", () => {
     localStorage.setItem('my_chess_play_safety', 'on');
     mocks.replies = ['h3', 'a3'];
     const { container: c } = render(<App />);
+    fireEvent.click(c.querySelector('[data-tab="play"]')!); // the app opens on Rematch
     await waitFor(() => expect(piece(c, 'e2')).toBe('wp'));
     await playAsBlack(FEN);
     await waitFor(() => expect(piece(c, 'h3')).toBe('wp'), { timeout: 5000 });
@@ -127,6 +130,7 @@ describe("The Play tab's checks stay with their position", () => {
   it('a safe move that leaves a free piece is not played at once: the check names the capture', async () => {
     localStorage.setItem('my_chess_play_safety', 'on');
     const { container: c } = render(<App />);
+    fireEvent.click(c.querySelector('[data-tab="play"]')!); // the app opens on Rematch
     await waitFor(() => expect(piece(c, 'e2')).toBe('wp'));
     // 1.e4 e5 2.Nf3 Qh4??, White to move: the queen on h4 can be taken
     await act(async () => {

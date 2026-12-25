@@ -157,7 +157,7 @@ test.describe('09. Tier 4 Real-World User Scenarios (Journeys 1 - 15)', () => {
     await diagTab.click();
 
     const view = page.locator('.diagnostics-view, [data-view="diagnostics"]').first();
-    await view.getByText('Tailored Opening Repertoires').click();
+    await view.locator('[data-diag-tab="repertoires"]').click();
     const adoptBtn = page.locator('button[data-action="adopt-repertoire"]').first();
     await expect(adoptBtn).toHaveAttribute('data-adopted', 'false');
     await adoptBtn.click();
@@ -166,7 +166,7 @@ test.describe('09. Tier 4 Real-World User Scenarios (Journeys 1 - 15)', () => {
     await expect(page.locator('.lessons-view, [data-view="lessons"]').first()).toBeVisible();
     await expect(page.locator('[data-square="d5"] img')).toBeVisible();
     await diagTab.click();
-    await view.getByText('Tailored Opening Repertoires').click();
+    await view.locator('[data-diag-tab="repertoires"]').click();
     await expect(page.locator('button[data-action="adopt-repertoire"]').first()).toHaveAttribute('data-adopted', 'true');
     await expect(page.locator('button[data-action="adopt-repertoire"]').first()).toContainText('Adopted');
   });

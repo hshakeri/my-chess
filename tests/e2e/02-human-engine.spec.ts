@@ -67,11 +67,13 @@ test.describe('02. Human-Like Maia Engine Opponent (F05 - F06)', () => {
     expect(moveText?.trim()).toMatch(/^(e4|d4|c4|Nf3)/);
   });
 
-  test('Displays engine tier indicators (Opening Book / Neural / Heuristic)', async ({ page }) => {
-    // Check that engine tier info is displayed
-    const tierPanel = page.locator('.engine-controls-panel');
-    await expect(tierPanel).toBeVisible();
-    await expect(tierPanel.getByText(/Tier|Book|Heuristic|Neural/i).first()).toBeVisible();
+  test('Says who you play, whether Maia is ready, and where its last move came from', async ({ page }) => {
+    const panel = page.locator('.engine-controls-panel');
+    await expect(panel).toContainText('You have White');
+    await expect(panel.locator('[data-model]')).toBeVisible();
+    await page.locator('[data-square="e2"]').click();
+    await page.locator('[data-square="e4"]').click();
+    await expect(panel).toContainText('Last move: from the openings your opponents play', { timeout: 15000 });
   });
 
   test('Supports manual "Move Now" engine trigger', async ({ page }) => {
@@ -122,8 +124,8 @@ test('02. The Maia model loads with one ONNX runtime wasm file, served by the si
   // The context sees the engine worker's requests too, not only the page's
   page.context().on('request', (req) => requests.push(req.url()));
 
-  await page.goto('/');
-  await expect(page.getByText('Maia Neural ONNX')).toBeVisible({ timeout: 60000 });
+  await page.goto('/#/play');
+  await expect(page.locator('[data-model="ready"]')).toBeVisible({ timeout: 60000 });
 
   const paths = requests.filter((u) => u.startsWith('http')).map((u) => new URL(u).pathname);
   const wasm = paths.filter((p) => p.endsWith('.wasm'));

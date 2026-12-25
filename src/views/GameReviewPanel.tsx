@@ -320,7 +320,7 @@ export const GameReviewPanel: React.FC<GameReviewPanelProps> = ({ game, currentP
             type="button"
             data-action="review-start"
             onClick={beginReview}
-            className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium"
+            className="px-3 py-1.5 rounded-lg bg-brass-400 hover:bg-brass-300 text-ink text-sm font-medium"
           >
             Start the review
           </button>
@@ -376,7 +376,7 @@ export const GameReviewPanel: React.FC<GameReviewPanelProps> = ({ game, currentP
               data-action="review-reveal"
               disabled={revealWanted}
               onClick={askReveal}
-              className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white text-sm font-medium"
+              className="px-3 py-1.5 rounded-lg bg-brass-400 hover:bg-brass-300 disabled:opacity-60 text-ink text-sm font-medium"
             >
               Show the engine's review
             </button>

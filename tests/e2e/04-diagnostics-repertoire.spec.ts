@@ -75,7 +75,7 @@ test.describe('04. Personalized Diagnostics & Repertoire Recommendation (F13 - F
 
   test('Practice Line hands the selected repertoire line over to the matching lesson', async ({ page }) => {
     const view = page.locator('.diagnostics-view, [data-view="diagnostics"]').first();
-    await view.getByText('Tailored Opening Repertoires').click();
+    await view.locator('[data-diag-tab="repertoires"]').click();
 
     const practiceBtn = page.locator('button[data-action="practice-line"]').first();
     await expect(practiceBtn).toBeVisible();
@@ -83,13 +83,13 @@ test.describe('04. Personalized Diagnostics & Repertoire Recommendation (F13 - F
 
     // The Anti-Scandinavian line opens the Scandinavian drill at its drill point (after 1.e4 d5)
     await expect(page.locator('.lessons-view, [data-view="lessons"]').first()).toBeVisible();
-    await expect(page.locator('[data-lesson-id="lesson-scandinavian-refutation-drill"]')).toHaveClass(/border-emerald-500/);
+    await expect(page.locator('[data-lesson-id="lesson-scandinavian-refutation-drill"]')).toHaveAttribute('data-selected', 'true');
     await expect(page.locator('[data-square="d5"] img')).toBeVisible();
   });
 
   test('Adopt Repertoire remembers the plan and opens its first line as a lesson', async ({ page }) => {
     const view = page.locator('.diagnostics-view, [data-view="diagnostics"]').first();
-    await view.getByText('Tailored Opening Repertoires').click();
+    await view.locator('[data-diag-tab="repertoires"]').click();
 
     const adoptBtn = page.locator('button[data-action="adopt-repertoire"]').first();
     await expect(adoptBtn).toBeVisible();
@@ -98,7 +98,7 @@ test.describe('04. Personalized Diagnostics & Repertoire Recommendation (F13 - F
 
     // The White plan's first line is the Anti-Scandinavian: its drill opens at the drill point (after 1.e4 d5)
     await expect(page.locator('.lessons-view, [data-view="lessons"]').first()).toBeVisible();
-    await expect(page.locator('[data-lesson-id="lesson-scandinavian-refutation-drill"]')).toHaveClass(/border-emerald-500/);
+    await expect(page.locator('[data-lesson-id="lesson-scandinavian-refutation-drill"]')).toHaveAttribute('data-selected', 'true');
     await expect(page.locator('[data-square="d5"] img')).toBeVisible();
   });
 
@@ -116,8 +116,8 @@ test.describe('04. Personalized Diagnostics & Repertoire Recommendation (F13 - F
 
     // A drill at that very position: White to move after 1.e4 d5, the answer never printed in the title
     await expect(page.locator('.lessons-view, [data-view="lessons"]').first()).toBeVisible();
-    await expect(page.locator('h3').first()).toContainText(/Repertoire drill/);
-    await expect(page.locator('h3').first()).not.toContainText('exd5');
+    await expect(page.locator('[data-section="lesson-title"]')).toContainText(/Repertoire drill/);
+    await expect(page.locator('[data-section="lesson-title"]')).not.toContainText('exd5');
     await expect(page.locator('[data-square="d5"] img[alt="Black p"]')).toBeVisible();
     await expect(page.locator('[data-square="e4"] img[alt="White p"]')).toBeVisible();
     await page.locator('[data-square="e4"]').click();

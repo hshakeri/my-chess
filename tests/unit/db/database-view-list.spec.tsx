@@ -34,16 +34,20 @@ describe('Games tab on a big archive', () => {
     // Newest first, as the archive is read
     expect(container.querySelector('tr.game-row')?.getAttribute('data-game-id')).toBe(`upload:${ROWS_AT_ONCE + 119}`);
     expect(container.querySelector('[data-stat="filtered-games"]')?.textContent).toBe(String(ROWS_AT_ONCE + 120));
-    const more = container.querySelector('[data-action="more-games"]') as HTMLButtonElement;
-    expect(more.textContent).toBe('Show 120 more (120 not shown)');
-    fireEvent.click(more);
+    const more = () => container.querySelector('[data-action="more-games"]') as HTMLButtonElement;
+    expect(more().textContent).toBe(`Show ${ROWS_AT_ONCE} more (120 not shown)`);
+    fireEvent.click(more());
+    await waitFor(() => expect(container.querySelectorAll('tr.game-row').length).toBe(2 * ROWS_AT_ONCE));
+    fireEvent.click(more());
+    await waitFor(() => expect(more().textContent).toBe('Show 20 more (20 not shown)'));
+    fireEvent.click(more());
     await waitFor(() => expect(container.querySelectorAll('tr.game-row').length).toBe(ROWS_AT_ONCE + 120));
     expect(container.querySelector('[data-action="more-games"]')).toBeNull();
 
     // A search finds games beyond the drawn rows: one game in ten has "Najdorf" in the opponent's name
     fireEvent.change(container.querySelector('input[placeholder^="Search opponent"]')!, { target: { value: 'najdorf' } });
-    await waitFor(() => expect(container.querySelectorAll('tr.game-row').length).toBe(62));
-    expect(container.querySelector('[data-stat="filtered-games"]')?.textContent).toBe('62');
+    await waitFor(() => expect(container.querySelectorAll('tr.game-row').length).toBe(17));
+    expect(container.querySelector('[data-stat="filtered-games"]')?.textContent).toBe('17');
   });
 
   it('a restored game whose timestamp is no date shows "Unknown" instead of emptying the list', async () => {

@@ -23,10 +23,9 @@ describe('DiagnosticsView Component', () => {
     const html = render();
 
     expect(html).toContain('hoot65');
-    expect(html).toContain('Personalized Diagnostics');
-    expect(html).toContain('Games Analyzed');
-    expect(html).toContain('White Win Rate');
-    expect(html).toContain('Black Win Rate');
+    expect(html).toContain('>Insights<');
+    expect(html).toContain('data-stat="white-score"');
+    expect(html).toContain('data-stat="black-score"');
     expect(html).toContain('draws count half');
     // Exactly the fixture games, nothing injected
     expect(html).toContain(`data-stat="games-analyzed">${CANONICAL_HOOT65_GAMES.length}<`);
@@ -98,11 +97,15 @@ describe('DiagnosticsView Component', () => {
     expect(section).toContain('4 games as white');
   });
 
-  it('displays tailored repertoire recommendation titles', () => {
+  it('offers the five sections by their short names, leaks first', () => {
     const html = render();
+    expect([...html.matchAll(/data-diag-tab="(\w+)"/g)].map((m) => m[1])).toEqual(['leaks', 'mistakes', 'clock', 'openings', 'repertoires']);
+  });
 
-    expect(html).toContain('Italian Game &amp; Anti-Scandinavian');
-    expect(html).toContain('Caro-Kann &amp; the c6-d5 Wall');
+  it('lists the first leaks only, with the rest behind "Show all"', () => {
+    const shown = [...render().matchAll(/data-leak-game=/g)].length;
+    expect(shown).toBeLessThanOrEqual(8);
+    expect(shown).toBeGreaterThan(0);
   });
 
   it('renders the shared 2D chessboard for the decision point with played and better-move arrows', () => {

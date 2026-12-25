@@ -182,7 +182,8 @@ describe('LessonsView interactions (jsdom)', () => {
     // The card arrives as its own position, with no lesson name in the title
     await waitFor(() => expect(document.querySelector('[data-session-progress]')?.textContent).toMatch(/card 1 of 1/));
     await waitFor(() => expect(sq('d6').querySelector('img[alt="White q"]')).toBeTruthy());
-    expect(document.querySelector('h3')?.textContent).not.toMatch(/Stalemate/);
+    expect(document.querySelector('[data-section="lesson-title"]')).toBeTruthy();
+    expect(document.querySelector('[data-section="lesson-title"]')?.textContent).not.toMatch(/Stalemate/);
     expect(document.querySelector('[data-tree="lesson"]')).toBeNull();
 
     clickMove('d6', 'd8');
@@ -198,7 +199,6 @@ describe('LessonsView interactions (jsdom)', () => {
     expect(document.querySelector('[data-section="session-summary"] button[data-action="session-tactics"]')?.textContent).toBe('Now ten tactics');
     // And of the plans due (a fresh profile has every opening plan due)
     expect(document.querySelector('[data-section="session-summary"] button[data-action="session-plans"]')?.textContent).toMatch(/^Then the plans \(\d+ due\)$/);
-    expect(document.querySelector('[data-due-count]')?.getAttribute('data-due-count')).toBe('0');
     // No further "Next card" once the session is over: the count cannot be inflated
     expect(document.querySelector('button[data-action="next-card"]')).toBeNull();
     // The review was logged under the source lesson, not the ad-hoc card lesson
@@ -207,7 +207,10 @@ describe('LessonsView interactions (jsdom)', () => {
 
     fireEvent.click(document.querySelector('[data-section="session-summary"] button[data-action="end-session"]')!);
     await waitFor(() => expect(document.querySelector('[data-section="session-summary"]')).toBeNull());
-    expect(document.querySelector('h3')?.textContent).toMatch(/Legal/);
+    expect(document.querySelector('[data-section="lesson-title"]')?.textContent).toMatch(/Legal/);
+    // The session is over, and nothing is left to review
+    expect(document.querySelector('[data-due-count]')?.getAttribute('data-due-count')).toBe('0');
+    expect((document.querySelector('button[data-action="review-due"]') as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('clicking a node of the lesson tree jumps to that position, branches included', async () => {
@@ -239,7 +242,7 @@ describe('LessonsView interactions (jsdom)', () => {
     expect(card('lesson-scotch-gambit-breakthrough')).toBeTruthy();
     expect(document.querySelector('[data-lesson-id="lesson-siberian-trap"]')).toBeTruthy();
     expect(document.querySelector('[data-lesson-id="lesson-evans-gambit-destruction"]')).toBeNull();
-    await waitFor(() => expect(document.querySelector('h3')?.textContent).toMatch(/Scotch Gambit/));
+    await waitFor(() => expect(document.querySelector('[data-section="lesson-title"]')?.textContent).toMatch(/Scotch Gambit/));
   });
   it('a drill position from the games: the game move replays its capture, a right move offers the next position', async () => {
     // The newest threat drill: after 6...Ne5 the queen on f3 is attacked; the game went 7.Bxf7+ Nxf7
@@ -262,7 +265,7 @@ describe('LessonsView interactions (jsdom)', () => {
     expect(screen.getByText(/took the bishop on f7/)).toBeTruthy();
     expect(document.querySelector('[data-section="drill-next"]')?.textContent).toMatch(/Position 1 of 16/);
     fireEvent.click(document.querySelector('button[data-action="next-drill"]') as HTMLButtonElement);
-    await waitFor(() => expect(document.querySelector(`[data-lesson-id="${second.id}"]`)?.className).toMatch(/border-emerald-500/));
+    await waitFor(() => expect(document.querySelector(`[data-lesson-id="${second.id}"]`)?.getAttribute('data-selected')).toBe('true'));
   });
   it('a board question comes before the move: the board waits for the answer, and the right answer leaves the grade alone (CL-5)', async () => {
     window.localStorage.setItem('my_chess_cct_gate', 'on');

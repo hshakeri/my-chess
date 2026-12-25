@@ -12,6 +12,8 @@ test.describe('10. Post-game review (CL-3)', () => {
     await page.goto('/');
     await page.locator('[data-tab="database"]').click();
     const row = page.locator(`[data-game-id="${GAME}"]`);
+    // An older game, not among the first rows drawn: look the opponent up
+    await page.locator('input[placeholder^="Search opponent"]').fill('chestrine2');
     await row.scrollIntoViewIfNeeded();
     await row.click();
 
@@ -53,10 +55,12 @@ test.describe('10. Post-game review (CL-3)', () => {
     // The mistakes come first among the new cards of Today's session
     await page.locator('[data-tab="lessons"]').click();
     await page.locator('button[data-action="review-due"]').click();
-    await expect(page.locator('h3').first()).toContainText('Your game vs chestrine2, move');
+    await expect(page.locator('[data-section="lesson-title"]')).toContainText('Your game vs chestrine2, move');
 
     // A moment can be played again against Maia, from the move before it, on the Play tab
     await page.locator('[data-tab="database"]').click();
+    // An older game, not among the first rows drawn: look the opponent up
+    await page.locator('input[placeholder^="Search opponent"]').fill('chestrine2');
     await row.scrollIntoViewIfNeeded();
     await row.click();
     await expect(panel).toHaveAttribute('data-review-phase', 'revealed');
@@ -66,6 +70,6 @@ test.describe('10. Post-game review (CL-3)', () => {
     await expect(spar).toContainText('Your game vs chestrine2, move 23');
     await expect(spar).toContainText('Play on from your game');
     await expect(spar).toContainText('You have Black against Maia 1100');
-    await expect(page.getByText('45 plies')).toBeVisible();
+    await expect(page.locator('.move-list-panel').getByText('23 moves')).toBeVisible();
   });
 });

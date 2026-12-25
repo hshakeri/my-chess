@@ -154,7 +154,7 @@ export const BoardControls: React.FC<BoardControlsProps> = ({
           data-action="new-game"
           title="Start fresh game"
           onClick={onNewGame}
-          className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded bg-emerald-600 hover:bg-emerald-500 text-white transition-colors shadow-sm"
+          className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded bg-brass-400 hover:bg-brass-300 text-ink transition-colors shadow-sm"
         >
           <PlusCircle className="w-3.5 h-3.5" />
           <span>New Game</span>

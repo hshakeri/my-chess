@@ -302,7 +302,7 @@ export const WarmupPanel: React.FC<WarmupPanelProps> = ({ onClose }) => {
               ))}
             </ul>
             <div className="flex gap-3">
-              <button type="button" data-action="warmup-again" onClick={restart} className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-sm font-medium">
+              <button type="button" data-action="warmup-again" onClick={restart} className="px-3 py-1.5 rounded-lg bg-brass-400 hover:bg-brass-300 text-ink text-sm font-medium">
                 Again
               </button>
               <button type="button" onClick={onClose} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-sm">

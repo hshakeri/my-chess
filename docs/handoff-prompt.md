@@ -18,7 +18,7 @@ also runs on every push to another branch).
   for scheduling; maia3-js + onnxruntime-web in a Web Worker for the human-like engine.
 - Tests: Vitest (`npm test`, 561 tests: SSR `renderToString` specs, jsdom interaction specs under
   `tests/unit/curriculum/lessons-view-interactions.spec.tsx`, fake-indexeddb for the database) and
-  Playwright (`npm run test:e2e`, 116 tests incl. iPhone-viewport tests). Keep both green or update
+  Playwright (`npm run test:e2e`, 119 tests incl. iPhone-viewport tests). Keep both green or update
   tests deliberately and say why. The board question before each lesson move (CL-5) is on by default:
   a test that plays lesson moves either answers it or sets localStorage `my_chess_cct_gate` to `off`
   first (`page.addInitScript` in e2e, the jsdom spec's beforeEach). No `if (await ...isVisible())` guards in specs: a missing control
@@ -37,25 +37,42 @@ also runs on every push to another branch).
 
 ## What exists today
 
+- **Rematch** (`#/practice`, `src/views/PracticeView.tsx`, `src/services/rematch.ts`), the page the app
+  opens on: hoot65 today against the hoot65 who played the game. The pool is 103 positions from real
+  games (the four drill sets and the missed wins of the tactics deck). The board opens one move early,
+  the opponent's move is played, and the first move made decides the point; the game's own move is
+  answered with the reply that punished it. A set is eight positions; a lost one is back the next day,
+  a won one after 3, 10, 30 and 90 days, and three new ones always get into a set. Results are kept in
+  localStorage (`my_chess_rematch_v1`, in the backup) and also rate the drill's FSRS card or the tactic.
+  Below the board: the longer exercises (review session, a game with both checks, ten tactics, warm-up,
+  plans, a lesson), positions beaten out of the pool, and the week's practice days. No streaks and no
+  count of what is overdue: the page shows what was won, not what is owed.
+- **Look**: one typeface (Archivo variable, condensed for scores through the `.poster` class), a green
+  baize page, cream text, and brass (`bg-brass-400 text-ink`) for the one main action of a screen. The
+  Tailwind colour names are mapped to these hues in `tailwind.config.js` (slate, sky and indigo are
+  baize; amber is brass; emerald means right; rose means wrong), so use the names, not new hex values.
+  Pieces glide (`piecesMoved` in `src/components/Chessboard.tsx`) unless reduced motion is asked for.
+- **Sections** (`SECTIONS` in `src/App.tsx`): Rematch, Lessons, Play, Games, Insights, Worksheets, Book;
+  along the top, and on a phone a bar at the foot with the last three behind "More".
 - **Play vs Maia** (worker engine with opening book, Maia neural net, heuristic fallback; a
   main-thread fallback answers within 4 s if the worker is slow). Phone layout has an engine strip
   above the board. The opening book is the archive opponents' moves; a practice clock (off by
   default) runs 10+0, 5+0 or 3+2 with a cue after 30 seconds on one move and the pace against the
   opponents; a switch asks the board question (what the engine's last move attacks) before each move.
-- **Game Database**: Chess.com sync, PGN upload, replay, JSON export/import (schema v2 with FSRS
+- **Games** (the `database` route): Chess.com sync, PGN upload, replay, JSON export/import (schema v2 with FSRS
   cards and review log).
-- **Opening Diagnostics** (`src/analytics/diagnostics.ts`, `repertoire.ts`): measured habit
+- **Insights** (the `diagnostics` route; `src/analytics/diagnostics.ts`, `repertoire.ts`): measured habit
   detectors (Scandinavian 2.e5, early queen sortie, ...Bg4 aftermath, Blackburne-Shilling
   handling, mated/lost on time while ahead), repertoire trees for both colours with first-divergence
   detection ("Where you leave the repertoire"), "Practice this" (one-decision drill from a deviation
   via `src/curriculum/factories.ts`) and "Adopt Repertoire". The first tab opens with "Where your
-  points go" (the archive analysis's six habits, each linked to its drill). Tabs "Your Mistake Patterns" (reviewed
-  games counted, batch review, habit scorecard) and "Clock & Endings" (time losses, pace against the
+  points go" (the archive analysis's six habits, each linked to its drill). Tabs "Mistakes" (reviewed
+  games counted, batch review, habit scorecard) and "Clock and endings" (time losses, pace against the
   opponents, how games ended, resignations playable on against Maia).
-- **Interactive Lessons** (`src/views/LessonsView.tsx`): branching lessons, lesson tree beside the
+- **Lessons** (`src/views/LessonsView.tsx`): branching lessons, lesson tree beside the
   board (click a node to jump there), hint ladder theme/piece/square, refutation playback on
   mistakes, exercises, per-decision FSRS cards (`src/services/cards.ts`, `sessionQueue.ts`,
-  `fenKey.ts`) with inferred ratings, "Due today" review sessions. Phone: lesson picker above the
+  `fenKey.ts`) with inferred ratings, review sessions of the due cards. Phone: lesson picker above the
   board. The default list ("My Lessons") is the study path in `src/curriculum/patternPath.ts`:
   four drill sets from hoot65's own games, then the core lessons in five groups (the last, "Finish
   the game", has the queen and rook mates, king and pawn against king and stalemate), each group
@@ -257,15 +274,15 @@ Next: the roadmap below.
 - DC-2 tactics deck done (2026-11-02): 234 tactics from the archive, right after a mistake by
   either player, one clearly winning move by Stockfish 19, plus 23 quiet control positions (nothing
   to win, several solid moves) and 23 keep-the-lead positions (ahead, several safe moves) (`scripts/game-analysis/tactics.mjs`,
-  `tactics-pick.mjs`, `src/data/tactics_deck.json`), Woodpecker-lite in the Lessons header
+  `tactics-pick.mjs`, `src/data/tactics_deck.json`), Woodpecker-lite on the Rematch page
   (`src/views/TacticsDeckPanel.tsx`): graded by solve time, Again first, retired after three Good
   solves in a row; a Worksheets sheet (also as "two moves ahead", a visualization format) and three
-  lesson-book sheets. The Lessons header shows the
-  day's routine (warm-up, due cards, ten tactics, plans, and a game with the Play tab's two checks,
-  ticked after thirty answers in games) with each step ticked when done.
+  lesson-book sheets. The Rematch page lists
+  the day's longer exercises (warm-up, due cards, ten tactics, plans, and a game with the Play tab's two
+  checks, done after thirty answers in games), each marked when done.
 - A full archive stays responsive (2026-11-02, checked on all 4,097 of hoot65's games): Diagnostics
   reads the openings in 1.6 s instead of 10.7 (each position and move parsed once for the archive),
-  in slices between frames beyond 800 games; the Games tab filters in memory and draws 500 rows at a
+  in slices between frames beyond 800 games; the Games tab filters in memory and draws 50 rows at a
   time. The lesson book's "How to use" page carries a card of the checks in the order they come up
   at the board, with their points.
 - DC-6 archive half done (2026-11-02): Maia's opening book is the archive opponents' moves
