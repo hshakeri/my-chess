@@ -6,11 +6,11 @@ import { Chess } from 'chess.js';
 import { PracticeView } from '../../../src/views/PracticeView';
 import { db } from '../../../src/db/database';
 import { canonicalFenKey } from '../../../src/services/fenKey';
-import { readRematchLog, rematchPool, type RematchPosition } from '../../../src/services/rematch';
+import { archivePool, readRematchLog, type RematchPosition } from '../../../src/services/rematch';
 import { readTacticStates } from '../../../src/services/tacticsDeck';
 
-const drill = rematchPool.find((p) => p.kind === 'hang' && p.refutation && p.lesson)!;
-const tactic = rematchPool.find((p) => p.tactic && !p.answers[0].includes('='))!;
+const drill = archivePool.find((p) => p.kind === 'hang' && p.refutation && p.lesson)!;
+const tactic = archivePool.find((p) => p.tactic && !p.answers[0].includes('='))!;
 
 const phase = () => document.querySelector('[data-view="practice"]')?.getAttribute('data-phase');
 const score = () => document.querySelector('[data-score]')?.getAttribute('data-score');

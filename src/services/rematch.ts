@@ -1,10 +1,11 @@
 import { Chess } from 'chess.js';
-import { missedThreatLessons, freePieceLessons, hangingMoveLessons, allowedMateLessons, gameDrillData, type GameDrill } from '../curriculum/gameDrills';
+import { missedThreatLessons, freePieceLessons, hangingMoveLessons, allowedMateLessons, gameDrillData, lessonFromGameDrill, type GameDrill } from '../curriculum/gameDrills';
 import { plyLabel } from '../curriculum/builder';
 import { isLessonMastered } from '../curriculum/itemCodes';
 import { CurriculumLesson } from '../types/curriculum';
 import { missedInGame, numberLine, practiceDeck, readTacticSessions, type TacticPosition } from './tacticsDeck';
 import { readCctLog } from './cctLog';
+import { recentMistakes, type RecentMistake } from './recentMistakes';
 import { startOfDay } from './today';
 
 /**
@@ -13,8 +14,8 @@ import { startOfDay } from './today';
  * keeps it with a wrong one. A set is eight positions; a lost one is back the next day, a won one after
  * 3, 10, 30 and 90 days.
  *
- * The pool is the four drill sets of the archive (`gameDrills.ts`) and the wins of the tactics deck that
- * hoot65 had on the board and did not play.
+ * The pool is the four drill sets of the archive (`gameDrills.ts`), the wins of the tactics deck that
+ * hoot65 had on the board and did not play, and the mistakes of the games since (`recentMistakes.ts`).
  */
 
 export type RematchKind = 'hang' | 'threat' | 'free' | 'mate' | 'win';
@@ -126,8 +127,49 @@ function fromTactic(t: TacticPosition): RematchPosition | null {
   };
 }
 
-/** Every position of the pool, by kind and newest first within it, less the ones on the mastered list. */
-export const rematchPool: RematchPosition[] = [
+/**
+ * A mistake from the latest games. Its text is the drill's own, which is worked out from the position and
+ * throws when the data disagrees with the board: such a position is left out.
+ */
+function fromRecent(m: RecentMistake): RematchPosition | null {
+  try {
+    if (m.kind !== 'win') {
+      const drill: GameDrill = { ...m, url: m.url ?? '' };
+      const { lesson: _none, ...position } = fromDrill(drill, lessonFromGameDrill(drill, m.kind), m.kind);
+      return { ...position, id: `recent:${m.id}`, url: m.url };
+    }
+    const board = new Chess(m.fenBefore);
+    const last = board.move(m.lastSan);
+    const fen = board.fen();
+    const playedLabel = plyLabel(fen, 0, m.played);
+    for (const san of m.accepted) new Chess(fen).move(san);
+    if (!m.accepted.length || board.turn() !== (m.color === 'white' ? 'w' : 'b')) return null;
+    const line = m.line && m.line.length > 1 ? ` The line runs ${numberLine(fen, m.line)}.` : '';
+    return {
+      id: `recent:${m.id}`,
+      kind: 'win',
+      color: board.turn(),
+      fenBefore: m.fenBefore,
+      lastSan: last.san,
+      lastLabel: plyLabel(m.fenBefore, 0, last.san),
+      fen,
+      answers: m.accepted,
+      playedSan: new Chess(fen).move(m.played).san,
+      playedLabel,
+      opponent: m.opponent,
+      date: m.date,
+      url: m.url,
+      right: `${m.mateIn === 1 ? 'It is mate.' : m.mateIn ? 'It forces mate.' : 'It wins.'} In the game you played ${playedLabel} and missed it.${line}`,
+      wrong: (san) => (san === m.played ? 'This is what you played in the game. There is a win here.' : `Not ${san}. There is a win here, and that is not it.`),
+      question: /[x+#]/.test(m.accepted[0]) ? 'There is a win here. Look at your checks and captures first.' : 'There is a win here, and it is a quiet move: no check, no capture.',
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** Every position of the archive, by kind and newest first within it, less the ones on the mastered list. */
+export const archivePool: RematchPosition[] = [
   ...missedPairs('hang', hangingMoveLessons),
   ...missedPairs('threat', missedThreatLessons),
   ...missedPairs('free', freePieceLessons),
@@ -138,6 +180,26 @@ export const rematchPool: RematchPosition[] = [
 function missedPairs(kind: 'hang' | 'threat' | 'free' | 'mate', lessons: CurriculumLesson[]): RematchPosition[] {
   const drills = gameDrillData[kind] ?? [];
   return lessons.map((lesson, k) => fromDrill(drills[k], lesson, kind)).filter((p) => !isLessonMastered(p.id));
+}
+
+/** Built once: a position never changes, and the pool is read on every visit to the page. */
+const builtRecent = new Map<string, RematchPosition | null>();
+function recentPosition(m: RecentMistake): RematchPosition | null {
+  if (!builtRecent.has(m.id)) builtRecent.set(m.id, fromRecent(m));
+  return builtRecent.get(m.id)!;
+}
+
+/** The game and the move a position is from. */
+const placeOf = (id: string) => /[^-:]+-\d+$/.exec(id)?.[0] ?? id;
+
+/** The whole pool now: the latest games' mistakes, then the archive, no move of a game twice. */
+export function rematchPool(): RematchPosition[] {
+  const seen = new Set(archivePool.map((p) => placeOf(p.id)));
+  const recent = recentMistakes().filter((m) => {
+    const place = placeOf(m.id);
+    return !seen.has(place) && !!seen.add(place);
+  });
+  return [...recent.map(recentPosition).filter((p): p is RematchPosition => p !== null), ...archivePool];
 }
 
 // ---- The record ---------------------------------------------------------------------------------

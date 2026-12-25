@@ -104,8 +104,12 @@ app build. The results and what they mean are in `docs/game-analysis.md`.
    out of the archive: every position of the first 16 plies where the opponent was to move and that
    came up 10 times or more, with the opponents' replies as shares (a game's weight halves every
    year; a reply needs two games and 2%).
+13. **New games** (`../recent-mistakes.ts`): the positions Rematch ships from the games after the archive.
+   It runs the app's own finder (`src/analytics/mineGame.ts`) and keeps a find when the full Stockfish
+   agrees. It needs only the downloaded months, not the steps above.
 
 Weights: a game's weight halves every 180 days (`HALF_LIFE` environment variable).
+
 Ratings: Maia is trained on Lichess games, so Chess.com ratings get +400 before they reach Maia
 (`maia-pass.mjs`, `cands.mjs`, `simlist.py`). That is an assumption; it moves the absolute expected
 scores more than the comparisons between moves.
@@ -128,6 +132,14 @@ node maia-pass.mjs games.jsonl 0 2 pass1-0.jsonl 400 & node maia-pass.mjs games.
 node simulate.mjs sim-starts.json sim-out.json 12 14 1 && .venv/bin/python simsum.py && .venv/bin/python table.py
 for i in 0 1 2 3 4 5 6; do node drills.mjs scan games.jsonl features.csv drills-$i.json 120 $i 7 & done; wait
 node drills.mjs pick ../../src/data/game_drills.json 12 drills-*.json
+```
+
+For the new games alone, download the months and, from the repository, run four parts at once and merge
+them (114 games took 8 minutes on 4 cores at depth 16):
+
+```bash
+for i in 0 1 2 3; do DEPTH=16 npx tsx scripts/recent-mistakes.ts <months> 2026-10-31 part-$i.json $i 4 & done; wait
+npx tsx scripts/recent-mistakes.ts merge src/data/recent_mistakes.json part-*.json
 ```
 
 On an 8-core laptop the Maia pass over 230,000 positions takes about 20 minutes, the candidate

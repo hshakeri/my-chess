@@ -66,8 +66,8 @@ test.describe('07. Git Configuration, .gitignore & GitHub Pages Static Deploymen
     // Wait for the board to render
     await expect(page.locator('[data-square="e4"]').first()).toBeVisible({ timeout: 10000 });
 
-    // Verify SVG piece image loaded successfully
-    const samplePiece = page.locator('[data-square="e1"] img');
+    // Verify SVG piece image loaded successfully (any piece: which position opens the app changes with the games)
+    const samplePiece = page.locator('[data-square] img').first();
     await expect(samplePiece).toBeVisible();
 
     const naturalWidth = await samplePiece.evaluate((img: HTMLImageElement) => img.naturalWidth);

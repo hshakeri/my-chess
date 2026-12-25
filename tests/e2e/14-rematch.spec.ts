@@ -3,12 +3,13 @@ import { Chess } from 'chess.js';
 import { readFileSync } from 'node:fs';
 import type { GameDrill } from '../../src/curriculum/gameDrills';
 
-const gameDrills: Record<string, GameDrill[]> = JSON.parse(readFileSync('src/data/game_drills.json', 'utf8'));
+type Position = Pick<GameDrill, 'id' | 'fenBefore' | 'lastSan' | 'accepted' | 'played' | 'opponent'>;
+const gameDrills: Record<string, Position[]> = JSON.parse(readFileSync('src/data/game_drills.json', 'utf8'));
+const latest: { positions: Position[] } = JSON.parse(readFileSync('src/data/recent_mistakes.json', 'utf8'));
 
-/** The drills of the archive by lesson id: enough to answer a position of the page without looking inside the app. */
+/** The mistakes of the latest games and the drills of the archive by id: enough to answer the page without looking inside the app. */
 const drills = new Map(
-  ['threat', 'free', 'hang', 'mate']
-    .flatMap((kind) => gameDrills[kind])
+  [...latest.positions, ...['threat', 'free', 'hang', 'mate'].flatMap((kind) => gameDrills[kind])]
     .map((d) => {
       const board = new Chess(d.fenBefore);
       board.move(d.lastSan);
@@ -34,8 +35,9 @@ test.describe('14. Rematch, the page the app opens on', () => {
     await expect(page).toHaveURL(/#\/practice$/);
     await expect(page.locator('[data-tab="practice"]')).toHaveAttribute('aria-current', 'page');
 
-    // The first two positions of a first set are drills from the archive
+    // A first set opens with the latest games
     const first = (await drillOnBoard(page))!;
+    expect(latest.positions.map((p) => p.id)).toContain(first.id);
     await expect(view.locator('h1')).toContainText(first.opponent);
     await play(page, first.fen, first.accepted[0]);
     await expect(view.locator('[data-score]')).toHaveAttribute('data-score', '1-0');

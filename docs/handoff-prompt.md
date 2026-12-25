@@ -16,9 +16,9 @@ also runs on every push to another branch).
 
 - React 18 + Vite 6 + TypeScript (strict) + Tailwind; chess.js 1.4; Dexie 4 (IndexedDB); ts-fsrs 5
   for scheduling; maia3-js + onnxruntime-web in a Web Worker for the human-like engine.
-- Tests: Vitest (`npm test`, 561 tests: SSR `renderToString` specs, jsdom interaction specs under
+- Tests: Vitest (`npm test`, 602 tests: SSR `renderToString` specs, jsdom interaction specs under
   `tests/unit/curriculum/lessons-view-interactions.spec.tsx`, fake-indexeddb for the database) and
-  Playwright (`npm run test:e2e`, 119 tests incl. iPhone-viewport tests). Keep both green or update
+  Playwright (`npm run test:e2e`, 122 tests incl. iPhone-viewport tests). Keep both green or update
   tests deliberately and say why. The board question before each lesson move (CL-5) is on by default:
   a test that plays lesson moves either answers it or sets localStorage `my_chess_cct_gate` to `off`
   first (`page.addInitScript` in e2e, the jsdom spec's beforeEach). No `if (await ...isVisible())` guards in specs: a missing control
@@ -38,8 +38,9 @@ also runs on every push to another branch).
 ## What exists today
 
 - **Rematch** (`#/practice`, `src/views/PracticeView.tsx`, `src/services/rematch.ts`), the page the app
-  opens on: hoot65 today against the hoot65 who played the game. The pool is 103 positions from real
-  games (the four drill sets and the missed wins of the tactics deck). The board opens one move early,
+  opens on: hoot65 today against the hoot65 who played the game. The pool is the archive's 103
+  positions from real games (the four drill sets and the missed wins of the tactics deck) and, before
+  them, the mistakes of the latest games (next point). The board opens one move early,
   the opponent's move is played, and the first move made decides the point; the game's own move is
   answered with the reply that punished it. A set is eight positions; a lost one is back the next day,
   a won one after 3, 10, 30 and 90 days, and three new ones always get into a set. Results are kept in
@@ -47,6 +48,15 @@ also runs on every push to another branch).
   Below the board: the longer exercises (review session, a game with both checks, ten tactics, warm-up,
   plans, a lesson), positions beaten out of the pool, and the week's practice days. No streaks and no
   count of what is overdue: the page shows what was won, not what is owed.
+- **New games feed Rematch** (`src/services/recentMistakes.ts`, `src/analytics/mineGame.ts`,
+  `src/engine/stockfish.ts`): "Get my new games" on the Rematch page, and Sync on the Games page, read
+  the games since the last one searched; Stockfish 19 (the 1.8 MB lite single-threaded build in
+  `public/engine`, GPL-3, in a worker of its own, loaded only for this) scores each game, and simple board
+  checks name the mistakes a player could have seen. Finds are kept in localStorage
+  (`my_chess_found_mistakes_v1`, in the backup). The app ships with the finds up to `through` in
+  `src/data/recent_mistakes.json`; to move that date on, download the months
+  (`scripts/game-analysis/download.mjs`) and run `scripts/recent-mistakes.ts` (same finder, full
+  Stockfish). These positions have no lesson, item code or review card: only Rematch uses them.
 - **Look**: one typeface (Archivo variable, condensed for scores through the `.poster` class), a green
   baize page, cream text, and brass (`bg-brass-400 text-ink`) for the one main action of a screen. The
   Tailwind colour names are mapped to these hues in `tailwind.config.js` (slate, sky and indigo are

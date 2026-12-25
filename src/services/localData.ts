@@ -8,6 +8,7 @@ export const BACKED_UP_KEYS = [
   'my_chess_adopted_repertoires_v1',
   'my_chess_cct_gate',
   'my_chess_cct_log_v1',
+  'my_chess_found_mistakes_v1',
   'my_chess_idea_cards_v1',
   'my_chess_play_gate',
   'my_chess_play_safety',

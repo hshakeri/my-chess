@@ -13,7 +13,7 @@ import {
   practiceWeek,
   readRematchLog,
   readSetProgress,
-  rematchPool,
+  rematchPool as readPool,
   rematchStates,
   writeSetProgress,
   type RematchResult,
@@ -21,6 +21,7 @@ import {
 import { startOfDay } from '../../../src/services/today';
 import { BACKED_UP_KEYS } from '../../../src/services/localData';
 
+const rematchPool = readPool();
 const DAY = 24 * 60 * 60 * 1000;
 const NOON = new Date(2026, 11, 23, 12).getTime(); // a Wednesday
 const played = (id: string, won: boolean, at: number): RematchResult => ({ id, won, at, san: 'x', ms: 5000 });

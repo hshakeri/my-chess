@@ -28,6 +28,8 @@ export interface SyncResult {
   gamesAdded: number;
   duplicatesSkipped: number;
   latestGameDate?: string;
+  /** Months ("2026/11") Chess.com did not send, so their games may be missing. */
+  failedArchives: string[];
 }
 
 export interface BatchInsertResult {

@@ -212,3 +212,32 @@ Playing the move from the game shows what it cost: the capture that followed (or
 played out on the board. The sixteen newest positions of each kind are kept, one per game (the
 threat set has no more sound positions than that); the book prints the newest twelve of each on one
 sheet. Re-run the scan, the vetting and `pick` as more games are played.
+
+## Mistakes from new games
+
+The drill sets stop at the end of October 2026. Later games feed Rematch without a new analysis: the app
+reads them from Chess.com and looks for mistakes itself (`src/analytics/mineGame.ts`), with Stockfish 19
+in its lite single-threaded build. For each game it scores every position (depth 11). Where a move of
+hoot65's gave up 1.5 pawns or more, in a game that was not lost before it (-2.5) nor still easily won
+after it (+3), simple board checks ask what a player could have seen: a mate allowed, a piece to take, a
+threat left standing, a piece left hanging, or else one clearly winning move (or a mate in three or
+fewer) that was missed. Only then is every legal move scored (depth 12); an answer passes the board
+check and comes within 1.5 pawns of the best move or still wins by 3, and any move within half a pawn of
+the best is right as well. A mistake that is none of these is left out: there would be no question to
+ask about it. At most one position of each kind is kept per game, the costliest.
+
+Two earlier versions show why the engine is there. The material search of the drill scan, run on the
+moves Maia flagged, found 22 positions in 177 games (October to December 2026), and the full Stockfish
+found a flaw in 11 of them: an answer that loses, or a game that was lost already. With the lite engine
+checking those finds, 19 were left. With the lite engine looking for the mistakes too, there are 68, at
+about three seconds a game. The full Stockfish 19 (depth 16, up to 20 seconds a position) then scored
+every legal move of all 68: each one was a real mistake (at least one pawn), the main answer was never
+more than two pawns below the best move unless it still won by three, 340 of the 362 accepted answers
+met the same bar, one position was below -3 for hoot65 before the move, and in one a move as good as the
+best was refused. A rule added after that check leaves out wins missed while in check (3 of the 68).
+
+The positions the app ships with (`src/data/recent_mistakes.json`, from the 114 games of 31 October to
+25 December 2026) come from the same finder, and the full Stockfish had to agree with each find
+and set its answers (`scripts/recent-mistakes.ts`). There are 42: 17 missed wins, 13 pieces
+left hanging, 8 free pieces not taken, 3 threats missed and 1 mate allowed. Five of the 13 hanging
+pieces took a pawn first, three of them a bishop on f7, the same mistake as in the archive's third set.

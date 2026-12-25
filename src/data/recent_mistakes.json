@@ -1,0 +1,1017 @@
+{
+ "through": 1798170581000,
+ "positions": [
+  {
+   "kind": "hang",
+   "ply": 37,
+   "fenBefore": "1rb1k3/p2pn2R/2p1p1p1/q7/3BP3/2P2r2/P1P2PP1/2KR1B2 w - - 4 19",
+   "lastSan": "gxf3",
+   "played": "Qh5",
+   "accepted": [
+    "e5",
+    "Ng8"
+   ],
+   "target": "h5",
+   "refutation": "Rxh5",
+   "refutationPlayed": true,
+   "id": "hang-190196826618-37",
+   "url": "https://www.chess.com/game/live/190196826618",
+   "date": "2026-12-20",
+   "opponent": "Shaneb41",
+   "color": "black"
+  },
+  {
+   "kind": "threat",
+   "ply": 43,
+   "fenBefore": "1rb1k3/p2p4/2p1p1n1/7p/3BP3/2PB1P2/P1P2P2/2KR4 w - - 2 22",
+   "lastSan": "e5",
+   "played": "Bb7",
+   "accepted": [
+    "Kf7",
+    "Nf4"
+   ],
+   "target": "g6",
+   "refutation": "Bxg6+",
+   "refutationPlayed": true,
+   "id": "threat-190196826618-43",
+   "url": "https://www.chess.com/game/live/190196826618",
+   "date": "2026-12-20",
+   "opponent": "Shaneb41",
+   "color": "black"
+  },
+  {
+   "kind": "win",
+   "ply": 9,
+   "fenBefore": "rnbq1b1r/pp2pkpp/2pp1n2/8/3PP3/8/PPP2PPP/RNBQK1NR w KQ - 1 5",
+   "lastSan": "e5",
+   "played": "Ng4",
+   "target": "",
+   "line": [
+    "dxe5",
+    "Nf3",
+    "exd4",
+    "O-O",
+    "Kg8"
+   ],
+   "accepted": [
+    "dxe5"
+   ],
+   "id": "win-189991200890-9",
+   "url": "https://www.chess.com/game/live/189991200890",
+   "date": "2026-12-18",
+   "opponent": "geegee210",
+   "color": "black"
+  },
+  {
+   "kind": "win",
+   "ply": 18,
+   "fenBefore": "1rbqkb1r/1p2n1pp/p1np1p2/2pNp2Q/2B1P2N/3P4/PPP2PPP/R1B2RK1 b k - 5 9",
+   "lastSan": "g6",
+   "played": "Qf3",
+   "target": "",
+   "line": [
+    "Nxf6#"
+   ],
+   "accepted": [
+    "Nxf6#"
+   ],
+   "mateIn": 1,
+   "id": "win-189577603770-18",
+   "url": "https://www.chess.com/game/live/189577603770",
+   "date": "2026-12-14",
+   "opponent": "erwinerwin13",
+   "color": "white"
+  },
+  {
+   "kind": "hang",
+   "ply": 10,
+   "fenBefore": "rn1qkb1r/ppp2ppp/3p1n2/4p3/2B1P1P1/5N2/PPPP1PP1/RNBQK2R b KQkq - 0 5",
+   "lastSan": "Nxg4",
+   "played": "Ng5",
+   "accepted": [
+    "d4",
+    "Nc3",
+    "a4",
+    "d3",
+    "a3",
+    "Qe2",
+    "Bb3",
+    "c3",
+    "g3",
+    "Nh2",
+    "Rh3",
+    "Kf1",
+    "Bd5",
+    "b4",
+    "b3",
+    "O-O",
+    "Na3",
+    "Nh4",
+    "Rf1",
+    "Be2",
+    "Ng1",
+    "Bd3",
+    "Bb5+",
+    "Rh4",
+    "Rg1",
+    "Rh5",
+    "Ke2",
+    "Bf1"
+   ],
+   "target": "g5",
+   "refutation": "Qxg5",
+   "refutationPlayed": false,
+   "id": "hang-189383959354-10",
+   "url": "https://www.chess.com/game/live/189383959354",
+   "date": "2026-12-12",
+   "opponent": "Noah10999",
+   "color": "white"
+  },
+  {
+   "kind": "free",
+   "ply": 18,
+   "fenBefore": "r1bq2nr/pppp1kpp/2n5/2bQ4/4P3/2p2N2/P4PPP/RNB2RK1 b - - 1 9",
+   "lastSan": "Kf8",
+   "played": "Ng5",
+   "accepted": [
+    "Qxc5+"
+   ],
+   "target": "c5",
+   "reply": "Qf6",
+   "id": "free-189189850900-18",
+   "url": "https://www.chess.com/game/live/189189850900",
+   "date": "2026-12-10",
+   "opponent": "jeremypnixon",
+   "color": "white"
+  },
+  {
+   "kind": "hang",
+   "ply": 11,
+   "fenBefore": "rnbqk2r/pp3ppp/3b1n2/4p3/2P5/2N5/PP2PPPP/R1BQKBNR w KQkq - 0 6",
+   "lastSan": "e4",
+   "played": "Qa5",
+   "accepted": [
+    "Nc6",
+    "O-O",
+    "Qb6",
+    "Be6",
+    "a5",
+    "Na6",
+    "h6",
+    "a6",
+    "b6",
+    "Bg4",
+    "Bb4",
+    "Qe7",
+    "h5",
+    "Bc5",
+    "Qc7",
+    "Be7",
+    "g6",
+    "Qd7",
+    "Bc7",
+    "Bf8"
+   ],
+   "target": "d6",
+   "refutation": "Qxd6",
+   "refutationPlayed": false,
+   "id": "hang-189278455624-11",
+   "url": "https://www.chess.com/game/live/189278455624",
+   "date": "2026-12-10",
+   "opponent": "rustlogan",
+   "color": "black"
+  },
+  {
+   "kind": "free",
+   "ply": 39,
+   "fenBefore": "r5k1/pb5p/1p1pp1pb/2p3q1/3P2N1/P1P1P3/1P1NQ1PP/5RK1 w - - 1 20",
+   "lastSan": "Qf3",
+   "played": "Bg7",
+   "accepted": [
+    "Bxf3"
+   ],
+   "target": "f3",
+   "reply": "Qxb7",
+   "id": "free-189087377350-39",
+   "url": "https://www.chess.com/game/live/189087377350",
+   "date": "2026-12-08",
+   "opponent": "Julius_gatel11",
+   "color": "black"
+  },
+  {
+   "kind": "win",
+   "ply": 17,
+   "fenBefore": "r1bqk2r/p2pnpbp/1p2p1p1/n1p1P3/2BP4/1QP1BN2/PP3PPP/RN2K2R w KQkq - 3 9",
+   "lastSan": "Qb5",
+   "played": "Nxc4",
+   "target": "",
+   "line": [
+    "a6",
+    "Qa4",
+    "b5",
+    "Bxb5",
+    "axb5"
+   ],
+   "accepted": [
+    "a6"
+   ],
+   "id": "win-189087377350-17",
+   "url": "https://www.chess.com/game/live/189087377350",
+   "date": "2026-12-08",
+   "opponent": "Julius_gatel11",
+   "color": "black"
+  },
+  {
+   "kind": "free",
+   "ply": 32,
+   "fenBefore": "r4k1r/1bq1bp1p/p4n2/1p1PnN2/5Q2/3B4/PPP2PPP/RN2R1K1 b - - 0 16",
+   "lastSan": "Nxd3",
+   "played": "Rxe7",
+   "accepted": [
+    "Qxc7"
+   ],
+   "target": "c7",
+   "reply": "Qxf4",
+   "id": "free-188924582356-32",
+   "url": "https://www.chess.com/game/live/188924582356",
+   "date": "2026-12-07",
+   "opponent": "MarkoRadas",
+   "color": "white"
+  },
+  {
+   "kind": "hang",
+   "ply": 14,
+   "fenBefore": "r1bqk1nr/pppp1ppp/1bn5/4P3/2B1P3/2P2N2/P4PPP/RNBQK2R b KQkq - 0 7",
+   "lastSan": "d6",
+   "played": "Bxf7+",
+   "accepted": [
+    "Na3",
+    "exd6",
+    "a4",
+    "Ba3",
+    "Bb5",
+    "O-O",
+    "Bf4",
+    "Qd3",
+    "Bg5",
+    "h3",
+    "Bd5",
+    "Bb3",
+    "Qa4",
+    "Qb3",
+    "Nbd2",
+    "Qe2",
+    "h4",
+    "Bb2",
+    "Qc2",
+    "Qd2",
+    "a3",
+    "Kf1",
+    "Be2",
+    "Be3",
+    "Bf1"
+   ],
+   "target": "f7",
+   "refutation": "Kxf7",
+   "refutationPlayed": true,
+   "id": "hang-188991478708-14",
+   "url": "https://www.chess.com/game/live/188991478708",
+   "date": "2026-12-07",
+   "opponent": "DebonairViolin",
+   "color": "white"
+  },
+  {
+   "kind": "threat",
+   "ply": 20,
+   "fenBefore": "rn2k2r/1bqpbppp/p3pn2/1p6/3NPB2/3B1Q2/PPP2PPP/RN3RK1 b kq - 8 10",
+   "lastSan": "e5",
+   "played": "Nf5",
+   "accepted": [
+    "Bg3"
+   ],
+   "target": "f4",
+   "refutation": "exf4",
+   "refutationPlayed": true,
+   "id": "threat-188924582356-20",
+   "url": "https://www.chess.com/game/live/188924582356",
+   "date": "2026-12-07",
+   "opponent": "MarkoRadas",
+   "color": "white"
+  },
+  {
+   "kind": "win",
+   "ply": 12,
+   "fenBefore": "r1bqkb1r/pppp1pp1/2n2n1p/8/2BpP3/5N2/PPP2PPP/RNBQR1K1 b kq - 1 6",
+   "lastSan": "Bd6",
+   "played": "Nxd4",
+   "target": "",
+   "line": [
+    "e5",
+    "Bxe5",
+    "Nxe5",
+    "O-O",
+    "Nxc6"
+   ],
+   "accepted": [
+    "e5"
+   ],
+   "id": "win-188933806378-12",
+   "url": "https://www.chess.com/game/live/188933806378",
+   "date": "2026-12-07",
+   "opponent": "ARIYABHATT",
+   "color": "white"
+  },
+  {
+   "kind": "win",
+   "ply": 38,
+   "fenBefore": "rn1k2BN/pp4R1/2pp3p/8/4P3/3P1q1P/PPPQ1b2/2KR4 b - - 0 19",
+   "lastSan": "Be3",
+   "played": "Rf7",
+   "target": "",
+   "line": [
+    "Nf7+",
+    "Kc8",
+    "Nxd6+",
+    "Kd8",
+    "Nxb7+"
+   ],
+   "accepted": [
+    "Nf7+"
+   ],
+   "id": "win-188998187970-38",
+   "url": "https://www.chess.com/game/live/188998187970",
+   "date": "2026-12-07",
+   "opponent": "tankieletuka",
+   "color": "white"
+  },
+  {
+   "kind": "free",
+   "ply": 36,
+   "fenBefore": "r1bb1rk1/1p4pp/p2p2q1/2pNpp2/2P1P3/4P3/PPP2QPP/3R1RK1 b - - 1 18",
+   "lastSan": "Bh4",
+   "played": "g3",
+   "accepted": [
+    "Qxh4"
+   ],
+   "target": "h4",
+   "reply": "Bg5",
+   "id": "free-188846535490-36",
+   "url": "https://www.chess.com/game/live/188846535490",
+   "date": "2026-12-06",
+   "opponent": "leobravo84",
+   "color": "white"
+  },
+  {
+   "kind": "threat",
+   "ply": 30,
+   "fenBefore": "r2qkr2/pp2bpQ1/3p3B/1N2n3/8/8/PPP2PPP/R3R1K1 b q - 0 15",
+   "lastSan": "Qd7",
+   "played": "Rad1",
+   "accepted": [
+    "Rxe5",
+    "Nxd6+",
+    "a4",
+    "Nd4",
+    "Qh7"
+   ],
+   "target": "b5",
+   "refutation": "Qxb5",
+   "refutationPlayed": false,
+   "id": "threat-188845364006-30",
+   "url": "https://www.chess.com/game/live/188845364006",
+   "date": "2026-12-06",
+   "opponent": "Blueskoes",
+   "color": "white"
+  },
+  {
+   "kind": "free",
+   "ply": 11,
+   "fenBefore": "rnb1k1nr/pp1p1pbp/4p1p1/2p3q1/2B1P3/5Q2/PPPP1PPP/RNB1K2R w KQkq - 0 6",
+   "lastSan": "d4",
+   "played": "Ne7",
+   "accepted": [
+    "Qxc1+"
+   ],
+   "target": "c1",
+   "reply": "Bxg5",
+   "id": "free-188758092834-11",
+   "url": "https://www.chess.com/game/live/188758092834",
+   "date": "2026-12-05",
+   "opponent": "Asis_kdl",
+   "color": "black"
+  },
+  {
+   "kind": "win",
+   "ply": 32,
+   "fenBefore": "rn3rk1/pp3ppp/5q2/4nP2/B1p5/2N1R3/P1P2PPP/R2Q2K1 b - - 0 16",
+   "lastSan": "Qxf5",
+   "played": "Qe2",
+   "target": "",
+   "line": [
+    "Qd5",
+    "Na6",
+    "Rxe5",
+    "Qc8",
+    "Rd1"
+   ],
+   "accepted": [
+    "Qd5"
+   ],
+   "id": "win-188817210062-32",
+   "url": "https://www.chess.com/game/live/188817210062",
+   "date": "2026-12-05",
+   "opponent": "imgs07",
+   "color": "white"
+  },
+  {
+   "kind": "hang",
+   "ply": 19,
+   "fenBefore": "rnbq1rk1/pp2npb1/6pp/2pp2B1/8/1BNP1N2/PPP2PPP/R2Q1RK1 w - - 0 10",
+   "lastSan": "Bh4",
+   "played": "Nf5",
+   "accepted": [
+    "g5",
+    "f6",
+    "Bxc3"
+   ],
+   "target": "d8",
+   "refutation": "Bxd8",
+   "refutationPlayed": true,
+   "id": "hang-188265948020-19",
+   "url": "https://www.chess.com/game/live/188265948020",
+   "date": "2026-11-29",
+   "opponent": "everton32",
+   "color": "black"
+  },
+  {
+   "kind": "hang",
+   "ply": 25,
+   "fenBefore": "r2q1rk1/pp1n1pbp/6p1/2pp4/7n/3P1N2/PPPN1PPP/R1BQR1K1 w - - 6 13",
+   "lastSan": "c3",
+   "played": "Nf6",
+   "accepted": [
+    "Nxf3+",
+    "Nf5",
+    "a6",
+    "Qf6",
+    "d4",
+    "h6",
+    "b6",
+    "Nb6",
+    "h5",
+    "Rc8",
+    "Rb8",
+    "a5",
+    "Bf6",
+    "b5",
+    "Bh8",
+    "Kh8",
+    "c4",
+    "Nb8",
+    "g5"
+   ],
+   "target": "h4",
+   "refutation": "Nxh4",
+   "refutationPlayed": false,
+   "id": "hang-188224998258-25",
+   "url": "https://www.chess.com/game/live/188224998258",
+   "date": "2026-11-28",
+   "opponent": "AdrianoCzarJr",
+   "color": "black"
+  },
+  {
+   "kind": "win",
+   "ply": 16,
+   "fenBefore": "rnb1k1nr/pp3pp1/2pp1q1p/4p3/2BBP3/2NP1N2/PPP1QPPP/R3K2R b KQkq - 0 8",
+   "lastSan": "exd4",
+   "played": "Nb1",
+   "target": "",
+   "line": [
+    "e5",
+    "dxe5",
+    "Ne4",
+    "Qe7",
+    "Nxe5"
+   ],
+   "accepted": [
+    "e5"
+   ],
+   "id": "win-188164188914-16",
+   "url": "https://www.chess.com/game/live/188164188914",
+   "date": "2026-11-27",
+   "opponent": "omer4131ohaoha",
+   "color": "white"
+  },
+  {
+   "kind": "hang",
+   "ply": 18,
+   "fenBefore": "r1b1k2r/ppppqppp/2n5/4P3/2BN2n1/8/PPP2PPP/RN1Q1RK1 b kq - 0 9",
+   "lastSan": "Qh4",
+   "played": "Bxf7+",
+   "accepted": [
+    "Nf3",
+    "h3"
+   ],
+   "target": "f7",
+   "refutation": "Kxf7",
+   "refutationPlayed": false,
+   "id": "hang-187648314838-18",
+   "url": "https://www.chess.com/game/live/187648314838",
+   "date": "2026-11-20",
+   "opponent": "daguerdi",
+   "color": "white"
+  },
+  {
+   "kind": "hang",
+   "ply": 23,
+   "fenBefore": "r3k2r/p3ppbp/2p1bnp1/2p5/1P6/P1N2N2/1RPP1P1P/2B1K2R w Kkq - 3 12",
+   "lastSan": "bxc5",
+   "played": "Ne4",
+   "accepted": [
+    "Nd5",
+    "Nd7",
+    "Bh3"
+   ],
+   "target": "e4",
+   "refutation": "Nxe4",
+   "refutationPlayed": false,
+   "id": "hang-187655632502-23",
+   "url": "https://www.chess.com/game/live/187655632502",
+   "date": "2026-11-20",
+   "opponent": "chaomaga",
+   "color": "black"
+  },
+  {
+   "kind": "win",
+   "ply": 34,
+   "fenBefore": "r3kb1r/1p3p2/p2q1N2/2p1p2p/P1Bn4/3P1Q2/1PP2PPP/R3R1K1 b kq - 0 17",
+   "lastSan": "Kd8",
+   "played": "Bb3",
+   "target": "",
+   "line": [
+    "Qxb7",
+    "Rc8",
+    "Qxf7",
+    "Nxc2",
+    "d4"
+   ],
+   "accepted": [
+    "Qxb7"
+   ],
+   "id": "win-187589383190-34",
+   "url": "https://www.chess.com/game/live/187589383190",
+   "date": "2026-11-20",
+   "opponent": "edalat001",
+   "color": "white"
+  },
+  {
+   "kind": "free",
+   "ply": 16,
+   "fenBefore": "r1b1k1nr/pppp1p1p/5qp1/2bNp3/2B1P3/3Q4/PPnP1PPP/R1BK2NR b kq - 1 8",
+   "lastSan": "Qxf2",
+   "played": "Nxc7+",
+   "accepted": [
+    "Kxc2"
+   ],
+   "target": "c2",
+   "reply": "Ke7",
+   "id": "free-187575090576-16",
+   "url": "https://www.chess.com/game/live/187575090576",
+   "date": "2026-11-19",
+   "opponent": "andres8818",
+   "color": "white"
+  },
+  {
+   "kind": "hang",
+   "ply": 18,
+   "fenBefore": "r1bqk2r/pppp1ppn/2n4p/4P3/1bBp4/2P2N2/P4PPP/RNBQR1K1 b kq - 0 9",
+   "lastSan": "dxc3",
+   "played": "Bxf7+",
+   "accepted": [
+    "Qb3",
+    "a3",
+    "Qc2",
+    "Re3",
+    "Qa4",
+    "Qd3"
+   ],
+   "target": "f7",
+   "refutation": "Kxf7",
+   "refutationPlayed": true,
+   "id": "hang-187302067076-18",
+   "url": "https://www.chess.com/game/live/187302067076",
+   "date": "2026-11-16",
+   "opponent": "AramReal",
+   "color": "white"
+  },
+  {
+   "kind": "mate",
+   "ply": 119,
+   "fenBefore": "8/8/R7/8/8/6pk/6r1/6K1 w - - 1 60",
+   "lastSan": "Kf1",
+   "played": "Kh2",
+   "accepted": [
+    "Rf2+",
+    "Rh2",
+    "Rc2",
+    "Rb2",
+    "Rd2"
+   ],
+   "target": "h6",
+   "refutation": "Rh6#",
+   "refutationPlayed": true,
+   "id": "mate-187363572452-119",
+   "url": "https://www.chess.com/game/live/187363572452",
+   "date": "2026-11-16",
+   "opponent": "Amr-Hassan2",
+   "color": "black"
+  },
+  {
+   "kind": "free",
+   "ply": 51,
+   "fenBefore": "r3k3/pp3p2/4b1Np/3p4/4p1Q1/1Bq1n2P/P4PP1/3R2K1 w - - 1 26",
+   "lastSan": "Qh4",
+   "played": "Nf5",
+   "accepted": [
+    "fxg6"
+   ],
+   "target": "g6",
+   "reply": "Qf6",
+   "id": "free-187281281682-51",
+   "url": "https://www.chess.com/game/live/187281281682",
+   "date": "2026-11-15",
+   "opponent": "Alexandr_nnov",
+   "color": "black"
+  },
+  {
+   "kind": "win",
+   "ply": 29,
+   "fenBefore": "r1b1kb1r/4pp1p/p2p1qp1/2p5/8/1N6/P1PN1PPP/R2Q1RK1 w kq - 0 15",
+   "lastSan": "Ne4",
+   "played": "Qe5",
+   "target": "",
+   "line": [
+    "Qf5",
+    "Re1",
+    "Be6",
+    "Rb1",
+    "Bg7"
+   ],
+   "accepted": [
+    "Qf5"
+   ],
+   "id": "win-187235386806-29",
+   "url": "https://www.chess.com/game/live/187235386806",
+   "date": "2026-11-15",
+   "opponent": "muawieh",
+   "color": "black"
+  },
+  {
+   "kind": "win",
+   "ply": 17,
+   "fenBefore": "r1b1k2r/ppqpnpbp/4p1p1/2p1n3/5B2/1BPP4/PP2QPPP/RN2K1NR w KQkq - 1 9",
+   "lastSan": "Nf3",
+   "played": "d6",
+   "target": "",
+   "line": [
+    "Nxd3+",
+    "Qxd3",
+    "Qxf4",
+    "Nbd2",
+    "O-O"
+   ],
+   "accepted": [
+    "Nxd3+"
+   ],
+   "id": "win-187281281682-17",
+   "url": "https://www.chess.com/game/live/187281281682",
+   "date": "2026-11-15",
+   "opponent": "Alexandr_nnov",
+   "color": "black"
+  },
+  {
+   "kind": "win",
+   "ply": 44,
+   "fenBefore": "4k2r/p1r2ppp/4pn2/1B6/2p5/1P6/PK3PPP/3R3R b k - 0 22",
+   "lastSan": "Nd7",
+   "played": "Bxc4",
+   "target": "",
+   "line": [
+    "Rxd7",
+    "Rxd7",
+    "Rd1",
+    "cxb3",
+    "Rxd7"
+   ],
+   "accepted": [
+    "Rxd7"
+   ],
+   "id": "win-187158510400-44",
+   "url": "https://www.chess.com/game/live/187158510400",
+   "date": "2026-11-13",
+   "opponent": "MrPOA",
+   "color": "white"
+  },
+  {
+   "kind": "hang",
+   "ply": 16,
+   "fenBefore": "r1bqk1nr/ppp2ppp/1bnp4/4P3/2B1P3/2P2N2/P4PPP/RNBQ1RK1 b kq - 0 8",
+   "lastSan": "dxe5",
+   "played": "Nxe5",
+   "accepted": [
+    "Qxd8+",
+    "Qb3",
+    "Nbd2",
+    "Bd5",
+    "Qc2",
+    "Qe2",
+    "Qa4",
+    "Qd2",
+    "Qe1",
+    "Bb5",
+    "Bd3",
+    "Na3",
+    "a4",
+    "Ba3",
+    "Qd5",
+    "Bb3",
+    "Nfd2",
+    "Ng5"
+   ],
+   "target": "e5",
+   "refutation": "Nxe5",
+   "refutationPlayed": false,
+   "id": "hang-186954512972-16",
+   "url": "https://www.chess.com/game/live/186954512972",
+   "date": "2026-11-11",
+   "opponent": "Puntus5",
+   "color": "white"
+  },
+  {
+   "kind": "hang",
+   "ply": 22,
+   "fenBefore": "rn1q1rk1/ppp1bppp/4b3/4B3/8/3B1Q2/PPP2PPP/RN2R1K1 b - - 2 11",
+   "lastSan": "Nc6",
+   "played": "Bxh7+",
+   "accepted": [
+    "Bc3",
+    "Bg3",
+    "Bf4",
+    "Qe4",
+    "Nc3",
+    "Qe3",
+    "Qg3",
+    "Qf4",
+    "Qe2",
+    "Nd2",
+    "c3"
+   ],
+   "target": "h7",
+   "refutation": "Kxh7",
+   "refutationPlayed": true,
+   "id": "hang-187012440216-22",
+   "url": "https://www.chess.com/game/live/187012440216",
+   "date": "2026-11-11",
+   "opponent": "bikmitchim",
+   "color": "white"
+  },
+  {
+   "kind": "win",
+   "ply": 12,
+   "fenBefore": "rnbqk2r/ppp1bppp/3p4/4p3/2BPn3/5N2/PPP2PPP/RNBQR1K1 b kq - 1 6",
+   "lastSan": "Ng5",
+   "played": "dxe5",
+   "target": "",
+   "line": [
+    "Nxg5",
+    "d5",
+    "Qh5",
+    "g6",
+    "Qh6"
+   ],
+   "accepted": [
+    "Nxg5"
+   ],
+   "id": "win-187012440216-12",
+   "url": "https://www.chess.com/game/live/187012440216",
+   "date": "2026-11-11",
+   "opponent": "bikmitchim",
+   "color": "white"
+  },
+  {
+   "kind": "win",
+   "ply": 45,
+   "fenBefore": "1k1r1r2/ppp1nQpp/3q4/8/4B3/2BPp3/PPP1P3/2K3R1 w - - 1 23",
+   "lastSan": "Qxg7",
+   "played": "Nd5",
+   "target": "",
+   "line": [
+    "Rg8",
+    "Rh1",
+    "Rxg7",
+    "Bxg7",
+    "Rg8"
+   ],
+   "accepted": [
+    "Rg8"
+   ],
+   "id": "win-186944321576-45",
+   "url": "https://www.chess.com/game/live/186944321576",
+   "date": "2026-11-10",
+   "opponent": "hema500555",
+   "color": "black"
+  },
+  {
+   "kind": "win",
+   "ply": 32,
+   "fenBefore": "r4rk1/pp1n1pp1/2pbbn1B/2q1p2N/2B5/2NP1Q1P/PPP2PP1/R3R1K1 b - - 0 16",
+   "lastSan": "Nxh5",
+   "played": "Qxh5",
+   "target": "",
+   "line": [
+    "Ne4",
+    "Qb4",
+    "Bxe6",
+    "fxe6",
+    "Qxh5"
+   ],
+   "accepted": [
+    "Ne4"
+   ],
+   "id": "win-186843410864-32",
+   "url": "https://www.chess.com/game/live/186843410864",
+   "date": "2026-11-09",
+   "opponent": "jeovane98",
+   "color": "white"
+  },
+  {
+   "kind": "hang",
+   "ply": 65,
+   "fenBefore": "8/3Q1pkp/3p4/1p1p2p1/8/P3P2P/5PP1/1q4K1 w - - 4 33",
+   "lastSan": "Kh2",
+   "played": "Qf5",
+   "accepted": [
+    "Qf1",
+    "Qb2",
+    "Qd3",
+    "h6",
+    "h5",
+    "Qa2",
+    "d4",
+    "Qc2",
+    "b4",
+    "Qe1",
+    "Qc1",
+    "Qb3",
+    "Qa1",
+    "Kg6",
+    "Qd1",
+    "Kf6",
+    "Qe4"
+   ],
+   "target": "f5",
+   "refutation": "Qxf5",
+   "refutationPlayed": true,
+   "id": "hang-186687674062-65",
+   "url": "https://www.chess.com/game/live/186687674062",
+   "date": "2026-11-07",
+   "opponent": "kaptain19",
+   "color": "black"
+  },
+  {
+   "kind": "win",
+   "ply": 60,
+   "fenBefore": "6k1/5p1p/6PP/2ppn1N1/1p6/1P6/r1PK4/7R b - - 0 30",
+   "lastSan": "fxg6",
+   "played": "Ne6",
+   "target": "",
+   "line": [
+    "Re1",
+    "Nf3+",
+    "Nxf3",
+    "Kf8",
+    "Ng5"
+   ],
+   "accepted": [
+    "Re1"
+   ],
+   "id": "win-186691762342-60",
+   "url": "https://www.chess.com/game/live/186691762342",
+   "date": "2026-11-07",
+   "opponent": "fornais",
+   "color": "white"
+  },
+  {
+   "kind": "free",
+   "ply": 47,
+   "fenBefore": "r5k1/1p3ppp/2p5/4q3/1P2n3/P1n5/5PPP/2R1QRK1 w - - 0 24",
+   "lastSan": "Rxc3",
+   "played": "Re8",
+   "accepted": [
+    "Qxc3"
+   ],
+   "target": "c3",
+   "reply": "Re3",
+   "id": "free-186372546848-47",
+   "url": "https://www.chess.com/game/live/186372546848",
+   "date": "2026-11-02",
+   "opponent": "MR_SANTU10",
+   "color": "black"
+  },
+  {
+   "kind": "win",
+   "ply": 35,
+   "fenBefore": "r3kb1r/pp3p2/1qpp1np1/4p3/2B1P3/2NP1b1N/PPPQ1P1R/2K2R2 w kq - 0 18",
+   "lastSan": "Qg5",
+   "played": "Be7",
+   "target": "",
+   "line": [
+    "Bh6",
+    "Na4",
+    "Qa5",
+    "Nf4",
+    "Bxg5"
+   ],
+   "accepted": [
+    "Bh6"
+   ],
+   "id": "win-186365351930-35",
+   "url": "https://www.chess.com/game/live/186365351930",
+   "date": "2026-11-01",
+   "opponent": "ProfPillay",
+   "color": "black"
+  },
+  {
+   "kind": "hang",
+   "ply": 57,
+   "fenBefore": "7r/pp2kp1p/1q3p2/1r2p3/2p1B3/5PbP/P1P1Q1P1/R6K w - - 4 29",
+   "lastSan": "c3",
+   "played": "Rb1+",
+   "accepted": [
+    "Rd8",
+    "Rb2",
+    "a5",
+    "Rf8",
+    "Rg8",
+    "Rb8",
+    "Bf4",
+    "Rc8",
+    "Qa5",
+    "Qc7",
+    "h5",
+    "Rc5",
+    "Qc5",
+    "a6",
+    "Qe6",
+    "Re8",
+    "h6",
+    "Ra5",
+    "f5",
+    "Ra8",
+    "Qa6",
+    "Qf2",
+    "Kd8",
+    "Ke6",
+    "Qd6",
+    "Kd6",
+    "Bf2",
+    "Kf8",
+    "Kd7",
+    "Ke8",
+    "Qd8",
+    "Bh4"
+   ],
+   "target": "b1",
+   "refutation": "Bxb1",
+   "refutationPlayed": true,
+   "id": "hang-186258437076-57",
+   "url": "https://www.chess.com/game/live/186258437076",
+   "date": "2026-10-31",
+   "opponent": "Cayne187",
+   "color": "black"
+  },
+  {
+   "kind": "win",
+   "ply": 66,
+   "fenBefore": "2k4r/R6p/1p1p2p1/8/1P4P1/n1P4P/4KP2/8 b - - 1 33",
+   "lastSan": "Nb5",
+   "played": "Ra6",
+   "target": "",
+   "line": [
+    "Ra8+",
+    "Kd7",
+    "Rxh8",
+    "Nxc3+",
+    "Ke1"
+   ],
+   "accepted": [
+    "Ra8+"
+   ],
+   "id": "win-186303081170-66",
+   "url": "https://www.chess.com/game/live/186303081170",
+   "date": "2026-10-31",
+   "opponent": "gamelcio",
+   "color": "white"
+  }
+ ]
+}

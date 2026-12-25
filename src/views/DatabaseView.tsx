@@ -28,6 +28,7 @@ import { ChessPiece } from '../components/ChessPiece';
 import { GameReviewPanel } from './GameReviewPanel';
 import seedGamesRaw from '../data/seed_hoot65_games.json';
 import type { SparRequest } from '../services/sparLog';
+import { gamesToSearch, missesNewGames, searchNewGames } from '../services/recentMistakes';
 
 const seedGames = seedGamesRaw as unknown as StoredGame[];
 
@@ -152,11 +153,21 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ onSpar, openGame }) 
         onProgress: (p) => setSyncProgress(p),
       });
       await reloadGames();
+      // The games since the last search feed Rematch, in the background; not past a month that is missing
+      const missing = missesNewGames(res.failedArchives);
+      const toSearch = missing ? 0 : gamesToSearch(await gamesRepo.getAllGames()).length;
+      if (toSearch) void searchNewGames();
       setFeedbackModal({
         type: 'success',
         title: 'Chess.com Sync Complete',
-        message: `Successfully synchronized ${res.syncedArchives} monthly archives for hoot65.`,
-        details: `Added: ${res.gamesAdded} new games\nDuplicates Skipped: ${res.duplicatesSkipped}\nLatest Game Date: ${res.latestGameDate || 'Up to date'}`,
+        message: `Successfully synchronized ${res.syncedArchives - res.failedArchives.length} monthly archives for hoot65.`,
+        details: [
+          `Added: ${res.gamesAdded} new games`,
+          `Duplicates Skipped: ${res.duplicatesSkipped}`,
+          `Latest Game Date: ${res.latestGameDate || 'Up to date'}`,
+          ...(res.failedArchives.length ? [`Not received: ${res.failedArchives.join(', ')}. Sync again in a minute.`] : []),
+          ...(toSearch ? [`Rematch: Stockfish is looking through ${toSearch} new ${toSearch === 1 ? 'game' : 'games'} for positions to play again.`] : []),
+        ].join('\n'),
       });
     } catch (err: any) {
       setFeedbackModal({

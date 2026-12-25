@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { ArrowRight, Check, X } from 'lucide-react';
 import { Chessboard, type BoardArrow } from '../components/Chessboard';
 import { RulesEngine } from '../engine/rules';
@@ -21,6 +21,7 @@ import {
   type RematchPosition,
   type SetProgress,
 } from '../services/rematch';
+import { clearSearch, getNewGames, onSearch, readFound, searchState } from '../services/recentMistakes';
 import { readCctLog } from '../services/cctLog';
 import { dueIdeas } from '../services/ideaCards';
 import { readSessionDoneAt, todayRoutine, type TodayKey } from '../services/today';
@@ -120,7 +121,20 @@ const Pips: React.FC<{ total: number; results: Results; index: number }> = ({ to
   </ol>
 );
 
-export const PracticeView: React.FC<PracticeViewProps> = ({ pool = rematchPool, onReviewSession, onOpenLessons, onPlayWithChecks, onSpar }) => {
+/** The pool, read again when a search through new games ends. */
+function usePool(given?: RematchPosition[]): RematchPosition[] {
+  const [pool, setPool] = useState(() => given ?? rematchPool());
+  useEffect(() => {
+    if (given) return;
+    return onSearch(() => {
+      if (searchState().step === 'done') setPool(rematchPool());
+    });
+  }, [given]);
+  return given ?? pool;
+}
+
+export const PracticeView: React.FC<PracticeViewProps> = ({ pool: givenPool, onReviewSession, onOpenLessons, onPlayWithChecks, onSpar }) => {
+  const pool = usePool(givenPool);
   const [{ set, resumed }, setSet] = useState(() => {
     const now = Date.now();
     const saved = readSetProgress(pool, now);
@@ -241,7 +255,9 @@ export const PracticeView: React.FC<PracticeViewProps> = ({ pool = rematchPool, 
   };
 
   const anotherSet = () => {
+    clearTimers();
     const next = pickSet(pool, readRematchLog(), Date.now());
+    writeSetProgress(next, [], Date.now());
     setSet({ set: next, resumed: [] });
     setResults([]);
     setIndex(0);
@@ -445,6 +461,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({ pool = rematchPool, 
               <div className="h-full rounded-full bg-brass-400 transition-[width] duration-500" style={{ width: `${(100 * record.beaten) / Math.max(1, pool.length)}%` }} />
             </div>
             <p className="mt-2 text-sm text-slate-400">Every one is from a game you played. Win a position and it comes back later, to check that it stuck.</p>
+            <NewGames onPlay={anotherSet} />
           </div>
           <div>
             <h2 className="text-lg font-bold text-slate-50">This week</h2>
@@ -467,6 +484,51 @@ export const PracticeView: React.FC<PracticeViewProps> = ({ pool = rematchPool, 
           </div>
         </section>
       </div>
+    </div>
+  );
+};
+
+/** How recent the positions are, and the button that reads the games since. */
+const NewGames: React.FC<{ onPlay: () => void }> = ({ onPlay }) => {
+  const state = useSyncExternalStore(onSearch, searchState);
+  const through = longDate(new Date(readFound().through).toISOString().slice(0, 10));
+  const busy = state.step === 'syncing' || state.step === 'searching';
+  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+  const text =
+    state.step === 'syncing'
+      ? 'Reading your new games from Chess.com.'
+      : state.step === 'searching'
+      ? `Stockfish is looking through your new games${state.games ? `, ${state.game} of ${state.games}` : ''}. You can keep playing.`
+      : state.step === 'failed'
+      ? `That did not work. ${state.message}`
+      : state.step === 'done' && state.games === 0
+      ? `No new games since ${through}.`
+      : state.step === 'done'
+      ? `${plural(state.games, 'new game', 'new games')} read. ${state.found ? `${plural(state.found, 'position', 'positions')} added.` : 'No clear mistake to play again.'}`
+      : `Your games up to ${through} are in here.`;
+  return (
+    <div className="mt-5 space-y-3" data-section="new-games" data-step={state.step}>
+      <p className="text-sm text-slate-300" aria-live="polite">
+        {text}
+      </p>
+      {state.step === 'done' && state.found > 0 ? (
+        <button
+          type="button"
+          data-action="play-new"
+          onClick={() => {
+            onPlay();
+            clearSearch();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          className="btn-quiet"
+        >
+          Play a set with the new ones
+        </button>
+      ) : (
+        <button type="button" data-action="get-new-games" onClick={() => void getNewGames()} disabled={busy} className="btn-quiet">
+          {state.step === 'failed' ? 'Try again' : 'Get my new games'}
+        </button>
+      )}
     </div>
   );
 };

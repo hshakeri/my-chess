@@ -264,6 +264,7 @@ export async function syncPlayerGames(options: SyncOptions = {}): Promise<SyncRe
   let totalAdded = 0;
   let totalDuplicates = 0;
   let latestGameDate: string | undefined = undefined;
+  const failedArchives: string[] = [];
 
   for (let i = 0; i < reversedArchives.length; i++) {
     const archiveUrl = reversedArchives[i];
@@ -285,7 +286,7 @@ export async function syncPlayerGames(options: SyncOptions = {}): Promise<SyncRe
       if (rawGames.length > 0) {
         const storedGames = rawGames.map((g) => parseChessComGame(g, username));
         if (!latestGameDate && storedGames[0]) {
-          latestGameDate = new Date(storedGames[0].timestamp).toISOString().split('T')[0];
+          latestGameDate = new Date(Math.max(...storedGames.map((g) => g.timestamp))).toISOString().split('T')[0];
         }
 
         const batchRes = await repo.batchAddGames(storedGames);
@@ -294,6 +295,7 @@ export async function syncPlayerGames(options: SyncOptions = {}): Promise<SyncRe
       }
     } catch (err: any) {
       console.warn(`Error syncing archive ${archiveUrl}:`, err);
+      failedArchives.push(archiveName);
     }
   }
 
@@ -303,6 +305,7 @@ export async function syncPlayerGames(options: SyncOptions = {}): Promise<SyncRe
     gamesAdded: totalAdded,
     duplicatesSkipped: totalDuplicates,
     latestGameDate,
+    failedArchives,
   };
 
   onProgress({
