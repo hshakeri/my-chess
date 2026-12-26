@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { allCurriculumLessons } from '../../../src/curriculum';
 import seedGamesRaw from '../../../src/data/seed_hoot65_games.json';
 import type { StoredGame } from '../../../src/types/db';
+import { gamesAt, points as pointsOf } from '../../fixtures/yearOpenings';
 
 const seed = seedGamesRaw as unknown as StoredGame[];
 const points = (games: StoredGame[]) => games.reduce((n, g) => n + (g.userResult === 'win' ? 1 : g.userResult === 'draw' ? 0.5 : 0), 0);
@@ -22,12 +23,13 @@ describe('The moves hoot65 plays instead of the repertoire\'s, answered with the
     for (const l of wall) expect(l.moves[1].wrongMoveFeedback?.Nf6, l.id).toMatch(/29 of your 30 games against 1\.d4 \(11 points\)/);
   });
 
-  it('as White: 4.O-O against 3...Bc5 scored none in 3 and the Evans 6 in 7', () => {
+  it('as White, in the last year: 4.O-O against 3...Bc5 scored 1 in 6 and the Evans 9 in 12', () => {
     const pre = ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5'];
-    expect([games('white', [...pre, 'b4']).length, points(games('white', [...pre, 'b4']))]).toEqual([7, 6]);
-    expect([games('white', [...pre, 'O-O']).length, points(games('white', [...pre, 'O-O']))]).toEqual([3, 0]);
+    const played = (san: string) => gamesAt('w', pre.join(' ')).filter((g) => g.next === san);
+    expect([played('b4').length, pointsOf(played('b4'))]).toEqual([12, 9]);
+    expect([played('O-O').length, pointsOf(played('O-O'))]).toEqual([6, 1]);
     const evans = lesson('lesson-evans-gambit-destruction');
     const b4 = evans.moves.find((m, k) => m.san === 'b4' && pre.every((p, j) => evans.moves[j].san === p) && k === pre.length)!;
-    expect(b4.wrongMoveFeedback?.['O-O']).toMatch(/4\.b4 scored 6 points in 7 and 4\.O-O none in 3/);
+    expect(b4.wrongMoveFeedback?.['O-O']).toMatch(/4\.b4 scored 9 points in 12 and 4\.O-O 1 point in 6/);
   });
 });

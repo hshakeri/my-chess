@@ -144,15 +144,18 @@ checks.
 ## The lesson order
 
 The default lesson list ("My Lessons"), the phone picker and Part I of the lesson book follow
-`src/curriculum/patternPath.ts`: five groups whose lessons repeat one pattern, so the second and
+`src/curriculum/patternPath.ts`: after the drill sets from the games, six groups whose lessons repeat one pattern, so the second and
 third lesson of a group practise what the first introduced, often from the other colour. Each group
 heading shows the check that catches the pattern at the board.
 
+0. **Castle, d4, e5** (since 2026-12-25, and first because hoot65 plays it most). The Italian against
+   3...h6, the Two Knights, 2...d6, and the Evans. One plan against 1...e5; the pawn on h6 decides whether
+   a knight on g4 is trapped (h3) or can go home (Bf4 guards e5).
 1. **The undefended piece on g4.** The Scandinavian drill, Meeting the Sicilian, and the Caro-Kann
    lesson on when ...Bg4 is safe. The answer is Qxg4 in all three.
 2. **Loose pieces on the long lines.** The wall against the London, 2.c4, and 1.c4 or 1.Nf3, and the
    Caro-Kann Advance: the b2 pawn, the queen on c2, the bishops on d3 and b5.
-3. **The king in the centre.** The Evans Gambit, Legal's mate, the wall against 2.Nc3 and 2.Bg5,
+3. **The king in the centre.** Legal's mate, the wall against 2.Nc3 and 2.Bg5,
    and the Blackburne-Shilling drill: knight mates against a king that has not castled.
 4. **The Caro-Kann bishop from both sides.** The Classical as Black, then the same line as White.
 5. **Finish the game.** Mate with the queen, mate with the rook (rook on the seventh, king to the
@@ -161,6 +164,23 @@ heading shows the check that catches the pattern at the board.
 The first two groups train the most expensive checks in the games: a piece left where it can be
 taken, a threat not answered, a free piece not taken. The third trains the costliest single error,
 allowing mate in one.
+
+## The Italian in the last year's games
+
+What the last year's 544 games (25 December 2025 to 25 December 2026) show about hoot65's most played
+opening, by position. Evaluations are Stockfish 19's, depth 16 to 24.
+
+| Position | Games | Points | hoot65 played | Better |
+|---|---|---|---|---|
+| 3...h6 4.O-O Nf6 | 22 | 9 | 5.Re1 in 7 (2 points), 5.d4 in 15 (7) | 5.d4 (+0.6 against +0.2) |
+| ... 5.d4 exd4 6.e5 Ng4 | 5 | 1 | 7.Re1 in all, then 8.Nxd4 in 3, 8.Re4 against ...Bc5 | 8.h3 (+2.6 to +4), or 8.exd6+ if the d-pawn moved (+4.7) |
+| 3...Nf6 4.d4 exd4 5.O-O Bc5 | 10 | 3 | 6.e5 in 6, 6.b4 in 3, 6.Re1 in 1 | 6.e5 (+0.2 against -0.9 and -0.8) |
+| ... 6.e5 Ng4 | 4 | 1 | 7.Bg5 in all | 7.Bf4 (+0.6 against 0.0) |
+| ... 5...Nxe4 6.Re1 d5 | 3 | 2 | 7.Nxd4 in all | 7.Bxd5 (-0.1 against -0.9) |
+| 3...Bc5 | 20 | 11 | 4.b4 in 12 (9 points), 4.O-O in 6 (1) | about equal by the engine; the points decide |
+| Evans, 7.O-O dxc3 | 6 | 5 | 8.Bxf7+ in all | right: +1.5, 8.Qb3 +1.0 |
+| 3...Nd4 4.Nxd4 exd4 | 4 | 0 | 5.Qf3 in all | 5.O-O |
+| 2...d6 3.Bc4 Bg4 4.h3 Bxf3 5.Qxf3 Nf6 | 2 | 1 | 6.g4, 6.d3 | 6.Qb3 (+1.7) |
 
 ## Drills from the games
 

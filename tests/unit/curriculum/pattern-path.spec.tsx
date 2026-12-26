@@ -41,14 +41,21 @@ describe('Study path: every core lesson once, grouped by a pattern its lessons r
     expect(patternGroupOf('lesson-siberian-trap')).toBeUndefined();
   });
 
-  it('orders the default list by the path: the drill sets from the games, then the Scandinavian drill', () => {
+  it('orders the default list by the path: the drill sets from the games, then the Italian plan', () => {
     const ordered = inPatternOrder(core).map((l) => l.id);
     expect(ordered).toEqual(patternPath.flatMap((g) => g.lessonIds));
     // The path opens with the positions from hoot65's own games (the costliest checks), then the lessons
     const sets = [...missedThreatLessons, ...freePieceLessons, ...hangingMoveLessons, ...allowedMateLessons];
     const drills = sets.length;
     expect(ordered.slice(0, drills)).toEqual(sets.map((l) => l.id));
-    expect(ordered[drills]).toBe('lesson-scandinavian-refutation-drill');
+    // ...with the opening hoot65 plays most first, then the Scandinavian drill
+    expect(ordered.slice(drills, drills + 5)).toEqual([
+      'lesson-italian-vs-h6',
+      'lesson-two-knights-d4',
+      'lesson-white-vs-philidor',
+      'lesson-evans-gambit-destruction',
+      'lesson-scandinavian-refutation-drill',
+    ]);
   });
 
   it('group 1: each lesson has an exercise where the queen takes an undefended piece on g4', () => {

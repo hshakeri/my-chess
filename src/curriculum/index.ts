@@ -45,7 +45,7 @@ export const curriculumCourses: ChessCurriculumCourse[] = [
     targetColor: 'white',
     targetRatingBand: 'beginner',
     description:
-      'hoot65\'s 1.e4 repertoire: the Italian with the Evans Gambit after 3...Bc5 and branches for 3...h6, 3...Nf6 and 3...Nd4 weighted by his own games, and the c3-d4 centre against the Sicilian. The Scotch Gambit and the Adams Attack stay in the pattern library.',
+      'hoot65\'s 1.e4 repertoire: one plan (castle, d4, e5) against 3...h6, 3...Nf6 and 2...d6, the Evans Gambit after 3...Bc5, every branch weighted by hoot65\'s own games, and the c3-d4 centre against the Sicilian. The Scotch Gambit and the Adams Attack stay in the pattern library.',
     sourceAttribution: {
       bookTitle: 'Tactics in Junior Openings & Modernized: The Open Sicilian',
       author: 'Dave / IM Zhanibek Amanov & FM Kostya Kavutskiy',

@@ -3,7 +3,6 @@ import { Chess, type Square } from 'chess.js';
 import { evansGambitDestruction } from '../../../src/curriculum/openings';
 import seedGamesRaw from '../../../src/data/seed_hoot65_games.json';
 import type { StoredGame } from '../../../src/types/db';
-import type { CurriculumMove } from '../../../src/types/curriculum';
 
 const seed = seedGamesRaw as unknown as StoredGame[];
 const after = (...moves: string[]) => {
@@ -65,7 +64,7 @@ describe('The Italian against 3...d6: every fact the branch states, replayed', (
     expect(e6.get('e8')).toMatchObject({ type: 'k', color: 'b' });
   });
 
-  it('the counts come from the seed games, and the weights on the branch are those counts', () => {
+  it('the counts in the text come from the seed games (the weights, from the last year, are checked in italian-plan.spec.ts)', () => {
     const white = seed.filter((g) => g.userColor === 'white' && D6.every((m, k) => g.movesSan[k] === m));
     const count = (prefix: string[]) => white.filter((g) => prefix.every((m, k) => g.movesSan[k] === m)).length;
     // "as you did in three of your four games with 3...d6"
@@ -75,12 +74,6 @@ describe('The Italian against 3...d6: every fact the branch states, replayed', (
     expect([count(BG4), re1.length, re1.map((g) => g.userResult)]).toEqual([2, 2, ['loss', 'loss']]);
     // "Trade the bishops, as in your game"
     expect(count([...D6, 'O-O', 'Be6', 'Bxe6'])).toBe(1);
-
-    const bc5 = evansGambitDestruction.moves[5];
-    const branch = bc5.alternatives!.d6 as CurriculumMove[];
-    expect(branch[0].frequency).toBe(white.length);
-    expect(branch[1].frequency).toBe(count(BG4));
-    expect(branch[1].alternatives!.Be6[0].frequency).toBe(count([...D6, 'O-O', 'Be6']));
   });
 
   it('the exercise is the position after 5.Re1 Nd4, and its title names no move', () => {

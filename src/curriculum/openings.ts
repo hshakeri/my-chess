@@ -1,5 +1,6 @@
 import { CurriculumLesson } from '../types/curriculum';
 import { buildVerifiedLesson } from './builder';
+import { italianPlanLessons } from './italianPlan';
 
 /**
  * Opening Lessons: Scotch Gambit & Italian Attack, Evans Gambit, and Adams Attack
@@ -170,14 +171,16 @@ export const evansGambitDestruction: CurriculumLesson = buildVerifiedLesson({
   eco: 'C51',
   targetColor: 'white',
   targetRatingBand: 'intermediate',
-  // hoot65's best-scoring White line (6 wins in 7 games with 4.b4).
+  // hoot65's best-scoring White line (9 points in 12 games with 4.b4 in the last year).
   relevance: 'core',
   description:
     'Captain William Evans introduced 4.b4! in the 1820s. By deflecting Black’s bishop from c5, White gains crucial tempi with c3 and d4, seizing the center and keeping Black’s king trapped in the middle.',
   thematicObjective: 'Build an ideal pawn center (c3+d4), gain development tempi, and pin or open the e-file.',
   keyTacticalMotif: 'Wing pawn sacrifice for rapid central dominance and king hunt',
-  // Branch frequencies are reply counts from hoot65's archive (src/data/seed_hoot65_games.json,
-  // 150 games as White). A reply without a count was not observed and weighs 1.
+  // `frequency` is the number of hoot65's games of the last year (tests/fixtures/year-openings.json) that
+  // reached the position after the reply, by any move order. A reply without a count was not observed
+  // and weighs 1. The counts in the 3...d6 and 3...f5 texts come from the archive
+  // (src/data/seed_hoot65_games.json, 150 games as White).
   moves: [
     { san: 'e4', isUserMove: true },
     { san: 'e5', isUserMove: false },
@@ -187,53 +190,36 @@ export const evansGambitDestruction: CurriculumLesson = buildVerifiedLesson({
     {
       san: 'Bc5',
       isUserMove: false,
-      // After 3.Bc4 (53 games): ...h6 16, ...Nf6 12, ...Bc5 11, ...Nd4 5, ...d6 4, ...f5 3.
-      frequency: 11,
+      // After 3.Bc4: ...Nf6 31, ...h6 26, ...Bc5 20, ...Nd4 7, ...d6 5, ...f5 3.
+      frequency: 20,
       annotation: 'The Giuoco Piano move. Black develops the bishop to its most active square, and the Evans Gambit is on.',
       alternatives: {
         Nf6: [
           {
-            san: 'd3',
+            san: 'd4',
             isUserMove: true,
-            frequency: 12,
-            annotation:
-              'The Two Knights Defence. 4.d3 keeps e4 defended by a pawn and sets up the quiet Italian plan: c3, O-O, Re1 and Nbd2, with d4 later.',
-            hintTheme: 'Defend e4 and keep the structure',
+            frequency: 31,
+            annotation: 'Your move against the Two Knights in 26 of 31 games: open the centre at once. The Two Knights lesson goes on from here.',
+            hintTheme: 'Strike in the centre',
             wrongMoveFeedback: {
-              d4: '4.d4 was your choice in 10 of these 12 games. It is playable, but after 4...exd4 White has given a pawn and must know the gambit lines; 4.d3 keeps the material and the same attacking setup.',
-              Ng5: '4.Ng5 hits f7, but 4...d5 5.exd5 Na5 6.Bb5+ c6 7.dxc6 bxc6 8.Be2 gives Black active play for the pawn and is a lot to remember. This lesson keeps it simple with 4.d3.',
+              d3: '4.d3 is sound and quiet. This repertoire keeps your 4.d4, so that the plan is the same as against 3...h6.',
+              'O-O': '4.O-O, your move in 5 of these 31 games, lets Black take on e4. 4.d4 opens the centre first.',
+              Ng5: '4.Ng5 hits f7, but 4...d5 5.exd5 Na5 6.Bb5+ c6 7.dxc6 bxc6 8.Be2 gives Black active play for the pawn and is a lot to remember. This repertoire keeps your 4.d4.',
             },
           },
-          {
-            san: 'Bc5',
-            isUserMove: false,
-            annotation: 'Black develops the bishop; the position is a Giuoco Pianissimo.',
-          },
-          {
-            san: 'c3',
-            isUserMove: true,
-            annotation: 'Prepares the d4 advance and takes the b4 and d4 squares away from Black\'s pieces.',
-          },
-          { san: 'd6', isUserMove: false },
+          { san: 'exd4', isUserMove: false, frequency: 18 },
           {
             san: 'O-O',
             isUserMove: true,
-            annotation: 'The king is safe before the centre opens. From here the plan is Re1, Nbd2, Bb3 and d4 at the right moment.',
-          },
-          { san: 'O-O', isUserMove: false },
-          {
-            san: 'Bb3',
-            isUserMove: true,
-            annotation:
-              'Step the bishop back before it is hit by ...d5 or ...Na5. On b3 the a2 pawn guards it and it still aims at f7 through c4, d5 and e6.',
-            hintTheme: 'Keep the bishop safe on the same diagonal',
+            annotation: 'Castle before taking back: the rook is ready for the e-file, and e5 comes next.',
+            hintTheme: 'King to safety, rook to the centre',
           },
         ],
         Nd4: [
           {
             san: 'Nxd4',
             isUserMove: true,
-            frequency: 5,
+            frequency: 7,
             annotation:
               'The Blackburne-Shilling knight. Take it: 4.Nxd4 exd4 leaves Black with an isolated pawn on d4 and nothing developed. Castle next; c3 goes after that pawn.',
             hintTheme: 'Remove the knight before it causes trouble',
@@ -242,14 +228,14 @@ export const evansGambitDestruction: CurriculumLesson = buildVerifiedLesson({
               c3: '4.c3 is also fine (4...Nxf3+ 5.Qxf3), but this lesson keeps the structure simple with 4.Nxd4.',
             },
           },
-          { san: 'exd4', isUserMove: false, annotation: 'Black recaptures. The pawn on d4 is isolated and, for the moment, defended by nothing.' },
+          { san: 'exd4', isUserMove: false, frequency: 4, annotation: 'Black recaptures. The pawn on d4 is isolated and, for the moment, defended by nothing.' },
           {
             san: 'O-O',
             isUserMove: true,
             annotation: 'Castle first. The king is safe before any line opens, and c3 against the d4 pawn, which nothing defends, can come next.',
             hintTheme: 'King safe first, then the d4 pawn',
             wrongMoveFeedback: {
-              Qf3: '5.Qf3 was your move in all three games that reached this position, and all three were lost. It threatens Qxf7#, but a single defensive move stops that (...Qe7 and ...f6 were the replies in your games), and then the queen is out early with no target left. Castle instead; c3 against the d4 pawn comes next.',
+              Qf3: '5.Qf3 was your move in all four games of the last year that reached this position, and all four were lost. It threatens Qxf7#, but a single defensive move stops that (...Qe7 and ...f6 were the replies in your games), and then the queen is out early with no target left. Castle instead; c3 against the d4 pawn comes next.',
               c3: '5.c3 is good too: it attacks the d4 pawn at once. Castling first is a little stronger, and c3 can follow.',
             },
           },
@@ -326,36 +312,19 @@ export const evansGambitDestruction: CurriculumLesson = buildVerifiedLesson({
         ],
         h6: [
           {
-            san: 'd4',
-            isUserMove: true,
-            frequency: 16,
-            annotation: '3...h6 does nothing for development, so open the centre at once.',
-            hintTheme: 'Use the tempo: strike in the centre',
-            wrongMoveFeedback: {
-              'O-O': '4.O-O was your choice in all 16 games with 3...h6. It is sound, but it lets Black catch up; 4.d4 uses the move Black just spent on the h-pawn.',
-            },
-          },
-          { san: 'exd4', isUserMove: false },
-          {
-            san: 'Nxd4',
-            isUserMove: true,
-            annotation: 'Recapture with the knight. Material stays level and the knight stands in the centre.',
-          },
-          { san: 'Nxd4', isUserMove: false, annotation: 'Black trades off the knight that would otherwise have been chased by the queen.' },
-          {
-            san: 'Qxd4',
-            isUserMove: true,
-            annotation:
-              'The queen takes the centre, and Black has no knight left to chase it with ...Nc6. After five moves Black has no piece developed; White has a bishop and the queen out and can castle next move.',
-          },
-          { san: 'd6', isUserMove: false, annotation: 'Black opens the c8 bishop\'s diagonal. Still no black piece is developed.' },
-          {
             san: 'O-O',
             isUserMove: true,
-            annotation:
-              'Castle now. The queen on d4 guards e4, so nothing is loose, and Nc3 and Re1 come next. Black has spent moves on ...h6 and ...d6 and traded the only developed piece.',
-            hintTheme: 'King safety first',
+            frequency: 26,
+            annotation: 'You castle here every time, and it is right. The lesson against 3...h6 goes on from here.',
+            hintTheme: 'King first, rook near the e-file',
+            wrongMoveFeedback: {
+              d4: '4.d4 is just as good (Stockfish +0.6 against +0.4). This repertoire castles first, as you always do.',
+            },
           },
+          { san: 'Nf6', isUserMove: false, frequency: 22 },
+          { san: 'd4', isUserMove: true, annotation: 'Open the centre while Black\'s king is still in it.', hintTheme: 'Strike in the centre' },
+          { san: 'exd4', isUserMove: false, frequency: 12 },
+          { san: 'e5', isUserMove: true, annotation: 'Hit the knight: castle, d4, e5 is the plan you share between 3...h6, 3...Nf6 and 2...d6.', hintTheme: 'Gain time on the knight' },
         ],
         // Stockfish 19 at depth 20-22: 4.O-O +0.37 (4.d4 +0.39, 4.c3 +0.43); after 4...Bg4, 5.h3 +0.53 and
         // 5.Re1 +0.16, after which 5...Nd4 leaves 6.Be2 (+0.20) as the only move that holds
@@ -363,7 +332,7 @@ export const evansGambitDestruction: CurriculumLesson = buildVerifiedLesson({
           {
             san: 'O-O',
             isUserMove: true,
-            frequency: 4,
+            frequency: 5,
             annotation: '3...d6 blocks the f8 bishop\'s diagonal: it can only come out to e7. Castle, as you did in three of your four games with 3...d6.',
             wrongMoveFeedback: {
               d4: '4.d4 is as good (Stockfish rates it about the same). This lesson castles first, as you do.',
@@ -373,8 +342,8 @@ export const evansGambitDestruction: CurriculumLesson = buildVerifiedLesson({
           {
             san: 'Bg4',
             isUserMove: false,
-            // After 4.O-O: ...Bg4 2, ...Be6 1.
-            frequency: 2,
+            // After 4.O-O: ...Bg4 4 (two by another move order), ...Be6 1.
+            frequency: 4,
             annotation: 'The bishop pins the f3 knight to your queen. Nothing defends it on g4.',
             alternatives: {
               Be6: [
@@ -384,7 +353,7 @@ export const evansGambitDestruction: CurriculumLesson = buildVerifiedLesson({
                   frequency: 1,
                   annotation: 'Trade the bishops, as in your game: after ...fxe6 Black has two pawns on the e-file.',
                 },
-                { san: 'fxe6', isUserMove: false },
+                { san: 'fxe6', isUserMove: false, frequency: 1 },
                 {
                   san: 'd4',
                   isUserMove: true,
@@ -412,6 +381,7 @@ export const evansGambitDestruction: CurriculumLesson = buildVerifiedLesson({
                 {
                   san: 'Qxf3',
                   isUserMove: true,
+                  frequency: 1,
                   annotation: 'Take back with the queen: with the c4 bishop it threatens Qxf7#, and you keep the two bishops.',
                 },
               ],
@@ -475,20 +445,30 @@ export const evansGambitDestruction: CurriculumLesson = buildVerifiedLesson({
       hintSquare: 'b4',
       hintTheme: 'Wing sacrifice for central tempo',
       wrongMoveFeedback: {
-        'O-O': '4.O-O is sound (Stockfish even rates it a little higher), but this repertoire plays the Evans Gambit: in your games 4.b4 scored 6 points in 7 and 4.O-O none in 3.',
+        'O-O': '4.O-O is sound (Stockfish even rates it a little higher), but this repertoire plays the Evans Gambit: in your games of the last year 4.b4 scored 9 points in 12 and 4.O-O 1 point in 6.',
       },
     },
     {
       san: 'Bxb4',
       isUserMove: false,
-      // After 4.b4: ...Bxb4 in all 7 games.
-      frequency: 7,
-      annotation: 'Black accepts the pawn, as happened in all seven of your Evans games.',
+      // After 4.b4: ...Bxb4 10, ...Bb6 1, ...d6 1.
+      frequency: 10,
+      annotation: 'Black accepts the pawn, as happened in ten of your twelve Evans games of the last year.',
       alternatives: {
+        d6: [
+          {
+            san: 'bxc5',
+            isUserMove: true,
+            frequency: 1,
+            annotation: 'Black left the bishop where the b-pawn attacks it: take it.',
+            hintTheme: 'What does your last move attack?',
+          },
+        ],
         Bb6: [
           {
             san: 'a4',
             isUserMove: true,
+            frequency: 1,
             annotation:
               'The Evans Gambit Declined. 5.a4 threatens 6.a5, when the bishop on b6 has no retreat square: a7 is blocked by its own pawn, and c5 and d4 are covered by the b4 pawn and the f3 knight.',
             hintTheme: 'Threaten to trap the bishop',
@@ -518,8 +498,8 @@ export const evansGambitDestruction: CurriculumLesson = buildVerifiedLesson({
     {
       san: 'Bc5',
       isUserMove: false,
-      // After 5.c3: ...Bc5 in all 7 games. The book retreat 5...Ba5 has not been seen yet (weight 1).
-      frequency: 7,
+      // After 5.c3: ...Bc5 in all 10 games. The book retreat 5...Ba5 has not been seen yet (weight 1).
+      frequency: 10,
       alternatives: {
         Ba5: [
           {
@@ -566,8 +546,8 @@ export const evansGambitDestruction: CurriculumLesson = buildVerifiedLesson({
       hintPiece: 'Queen Pawn',
       hintSquare: 'd4',
     },
-    // After 6.d4: ...exd4 in all 7 games.
-    { san: 'exd4', isUserMove: false, frequency: 7 },
+    // After 6.d4: ...exd4 in 9 of 10 games.
+    { san: 'exd4', isUserMove: false, frequency: 9 },
     {
       san: 'O-O',
       isUserMove: true,
@@ -579,34 +559,94 @@ export const evansGambitDestruction: CurriculumLesson = buildVerifiedLesson({
     {
       san: 'd6',
       isUserMove: false,
-      // After 7.O-O every archived game (4 of 4) went 7...dxc3; the book reply 7...d6 has not been seen yet.
+      // After 7.O-O every game (6 of 6) went 7...dxc3; the book reply 7...d6 has not been seen yet.
       annotation: 'The book reply: Black returns a pawn to free the c8 bishop and keep the king safe.',
       alternatives: {
         dxc3: [
           {
-            san: 'Qb3',
+            san: 'Bxf7+',
             isUserMove: true,
-            frequency: 4,
+            frequency: 6,
             annotation:
-              'The Compromised Defence: Black is three pawns up with nothing out but the bishop and the c6 knight. 8.Qb3 lines the queen up behind the bishop on the a2-g8 diagonal, so Bxf7+ is a threat, and it attacks b7 as well.',
-            hintTheme: 'Battery against f7',
-          },
-          { san: 'Qf6', isUserMove: false, annotation: 'Defends f7 with the queen.' },
-          {
-            san: 'Bg5',
-            isUserMove: true,
-            annotation: 'Develop with a threat: the bishop attacks the queen.',
-            hintTheme: 'Bring a piece out with a threat',
+              'Your own move, six times of six, for five points. Nothing defends the bishop on c5: give up yours on f7 and win it back with checks (Stockfish +1.5).',
+            hintTheme: 'Check first: the c5 bishop has no defender',
             wrongMoveFeedback: {
-              e5: '9.e5 hits the queen too, but with a pawn; 9.Bg5 hits it with a piece that comes into play, and Stockfish rates it more than a pawn better.',
+              Qb3: '8.Qb3 is the older book move and is good (Stockfish +1.0). Your own 8.Bxf7+ is rated higher (+1.5) and is easier to play: every move is a check or a capture.',
+              Nxc3: '8.Nxc3 develops, but it lets Black catch up (Stockfish +0.3). There is a check first.',
+              Qd5: '8.Qd5? is met by 8...Qe7, and Black holds everything (Stockfish -1.3).',
             },
           },
-          { san: 'Qg6', isUserMove: false },
           {
-            san: 'Nxc3',
+            san: 'Kxf7',
+            isUserMove: false,
+            frequency: 5,
+            alternatives: {
+              Kf8: [
+                {
+                  san: 'Nxc3',
+                  isUserMove: true,
+                  frequency: 1,
+                  annotation: 'The king cannot castle any more. Take the pawn and develop: 9...Kxf7 10.Qd5+ still wins the bishop back (Stockfish +2.3).',
+                  hintTheme: 'Develop: the check on d5 stays',
+                  accept: { san: ['Bxg8'] },
+                },
+              ],
+            },
+          },
+          {
+            san: 'Qd5+',
+            isUserMove: true,
+            annotation: 'Check, and the queen attacks the bishop on c5 at the same time.',
+            hintTheme: 'A check that attacks something else',
+            wrongMoveFeedback: {
+              'Ng5+': '9.Ng5+ checks, but it wins nothing back (Stockfish -4). The queen check on d5 also attacks the bishop.',
+              Nxc3: '9.Nxc3 leaves White a bishop down (Stockfish -2.8). First the check that wins it back.',
+            },
+          },
+          {
+            san: 'Ke8',
+            isUserMove: false,
+            frequency: 4,
+            alternatives: {
+              Kf8: [
+                {
+                  san: 'Qxc5+',
+                  isUserMove: true,
+                  frequency: 1,
+                  annotation: 'Take the bishop, with check again (Stockfish +1.4).',
+                  hintTheme: 'Win the piece back',
+                  wrongMoveFeedback: {
+                    Ng5: '10.Ng5? was your move in the one game that went this way, the only one of the six you lost. It leaves you a bishop down (Stockfish -6). Take the bishop first.',
+                  },
+                },
+              ],
+            },
+          },
+          {
+            san: 'Qh5+',
+            isUserMove: true,
+            annotation: 'One more check, and along the fifth rank the queen still attacks the bishop. If Black blocks with the g-pawn, the long diagonal to h8 opens.',
+            hintTheme: 'One more check, same target',
+            wrongMoveFeedback: {
+              Qxc5: '10.Qxc5 is good too (Stockfish +1.3). Your 10.Qh5+ gives Black a chance to go wrong with 10...g6, as happened in all four games.',
+            },
+          },
+          {
+            san: 'g6',
+            isUserMove: false,
+            frequency: 4,
+            alternatives: {
+              Kf8: [{ san: 'Qxc5+', isUserMove: true, annotation: 'Take the bishop, with check again (Stockfish +1.4).', hintTheme: 'Win the piece back' }],
+            },
+          },
+          { san: 'Qxc5', isUserMove: true, annotation: 'The bishop is back (Stockfish +3.3).', hintTheme: 'Win the piece back' },
+          { san: 'd6', isUserMove: false, frequency: 3 },
+          {
+            san: 'Qxc3',
             isUserMove: true,
             annotation:
-              'Material: Black is two pawns up. Development: White has five pieces out and a castled king; Black has three, and the king is still on e8.',
+              'The queen takes a pawn and looks down the long diagonal at the rook on h8. Black is a pawn up, but the king has lost its cover and can no longer castle (Stockfish +3.4).',
+            hintTheme: 'The long diagonal',
           },
         ],
       },
@@ -641,15 +681,15 @@ export const evansGambitDestruction: CurriculumLesson = buildVerifiedLesson({
     {
       id: 'ex-italian-h6-bishop',
       title: 'A Familiar Developing Move on the Wrong Square',
-      // 1.e4 e5 2.Nf3 Nc6 3.Bc4 h6 4.d4 Bc5
-      fen: 'r1bqk1nr/pppp1pp1/2n4p/2b1p3/2BPP3/5N2/PPP2PPP/RNBQK2R w KQkq - 1 5',
+      // 1.e4 e5 2.Nf3 Nc6 3.Bc4 h6 4.O-O Nf6 5.d4 Bc5
+      fen: 'r1bqk2r/pppp1pp1/2n2n1p/2b1p3/2BPP3/5N2/PPP2PPP/RNBQ1RK1 w kq - 1 6',
       turn: 'w',
       difficultyRating: 1,
       prompt:
-        'White to play. After 3...h6 you met 4.d4 with the bishop developing to its usual Italian square, 4...Bc5. What does White play?',
+        'White to play. After 3...h6 4.O-O Nf6 you met 5.d4 with the bishop developing to its usual Italian square, 5...Bc5. What does White play?',
       solutionSan: ['dxc5'],
       explanation:
-        '5.dxc5 wins a whole bishop: the d4 pawn attacks c5 and no black piece can take back on c5. Against 3...h6 the d4 pawn arrives before Black\'s bishop does, so the usual ...Bc5 is no longer available.',
+        '6.dxc5 wins a whole bishop: the d4 pawn attacks c5 and no black piece can take back on c5. When your pawn reaches d4 before Black\'s bishop comes out, the usual ...Bc5 is no longer available.',
     },
     {
       id: 'ex-italian-d6-two-on-f3',
@@ -662,18 +702,6 @@ export const evansGambitDestruction: CurriculumLesson = buildVerifiedLesson({
       solutionSan: ['Be2', 'Nxe2+', 'Qxe2'],
       explanation:
         '6.Be2! lets the bishop take back on f3, so your g-pawn stays home: 6...Nxf3+ 7.Bxf3, or 6...Nxe2+ 7.Qxe2, and the game is level (Stockfish +0.2). 6.Re3? Bxf3 7.Rxf3 Nxf3+ 8.Qxf3 loses the exchange; 6.c3? or 6.h3? Nxf3+ 7.gxf3 breaks open your king (after 6.h3, 7...Bxh3 also takes a pawn); and 6.Nxd4?? Bxd1 loses the queen.',
-    },
-    {
-      id: 'ex-two-knights-e4-guard',
-      title: 'Why the d3 Pawn Matters',
-      // 1.e4 e5 2.Nf3 Nc6 3.Bc4 Nf6 4.d3 Nxe4
-      fen: 'r1bqkb1r/pppp1ppp/2n5/4p3/2B1n3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 5',
-      turn: 'w',
-      difficultyRating: 1,
-      prompt: 'White to play. After 3...Nf6 4.d3 Black grabbed the e4 pawn with the knight. What does White play?',
-      solutionSan: ['dxe4'],
-      explanation:
-        '5.dxe4 wins a knight for a pawn. This is the point of 4.d3: the pawn on d3 defends e4. After 4.d4 exd4 nothing defends e4, so there ...Nxe4 wins a pawn instead of losing a piece.',
     },
   ],
   mistakesAndTraps: [
@@ -776,13 +804,14 @@ export const adamsAttackSicilian: CurriculumLesson = buildVerifiedLesson({
 });
 
 /**
- * The Two Knights with 4.d4, the move hoot65 plays against 3...Nf6 (the Evans lesson's branch
- * teaches 4.d3, so this drill starts after 4.d4 exd4 and the two never share a decision). Every
- * evaluation quoted is Stockfish 19's at depth 20; the counts are the seed games'.
+ * The Two Knights with 4.d4, the move hoot65 plays against 3...Nf6. The Evans lesson's branch plays
+ * the same moves up to 5.O-O. Evaluations are Stockfish 19's at depth 16 to 20; `frequency` is the
+ * number of hoot65's games of the last year that reached the position after the reply, by any move
+ * order (tests/fixtures/year-openings.json).
  */
 export const twoKnightsD4Lesson: CurriculumLesson = buildVerifiedLesson({
   id: 'lesson-two-knights-d4',
-  title: 'Two Knights with 4.d4: The Pin on the e-File',
+  title: 'The Two Knights: The Pin on the e-File',
   subtitle: 'The open e-file, with Black\'s king still on e8',
   category: 'opening',
   sourceBook: 'Chess.com Live Archive',
@@ -792,56 +821,174 @@ export const twoKnightsD4Lesson: CurriculumLesson = buildVerifiedLesson({
   targetColor: 'white',
   targetRatingBand: 'beginner',
   relevance: 'core',
-  startPly: 8,
+  startPly: 6,
   description:
-    'Against 3...Nf6 you played 4.d4 in 10 of your 12 games (5 points). After 4...exd4 5.O-O Black chose 5...Bc5 (3 games), 5...Nxe4 (2) or 5...d6 (2). Against 5...Bc5 your next move cost about a pawn, and against 5...Nxe4 your seventh did (after 6.Re1 d5 you played 7.Nxd4, not 7.Bxd5). Against 5...d6 you lost both games, though your 6.Re1 there was only a little worse than taking the pawn back. With Black\'s king still on e8, the e-file decides: a rook on e1 pins a knight on e4, and a check on e1 comes first.',
+    'You met 3...Nf6 in 31 games of the last year, more than any other reply, and scored 20 points. You played 4.d4 in 26 of them (17.5 points), and it fits the rest of your plan: d4, castle, e5. Three moves cost you afterwards, each more than once. After 5...Bc5 you played 6.b4 in three games, where 6.e5 hits the knight. After 6.e5 Ng4 you played 7.Bg5 in all four games and scored one point; 7.Bf4 guards the pawn. After 5...Nxe4 6.Re1 d5 you played 7.Nxd4 in all three games; 7.Bxd5 wins the piece back.',
   thematicObjective:
-    'Against 5...Nxe4: 6.Re1 d5 7.Bxd5! Qxd5 8.Nc3 wins the piece back. Against 5...Bc5: 6.e5 d5 7.exf6 dxc4 8.Re1+. Against 5...d6: take the pawn back with 6.Nxd4.',
+    'Against 5...Nxe4: 6.Re1 d5 7.Bxd5! Qxd5 8.Nc3 wins the piece back. Against 5...Bc5: 6.e5, and 6...Ng4 7.Bf4 or 6...d5 7.exf6 dxc4 8.Re1+. Against 5...d6: take the pawn back with 6.Nxd4.',
   keyTacticalMotif: 'A knight on e4 pinned to the king by the rook on e1, attacked again by Nc3',
+  planMilestones: [
+    { kind: 'castle' },
+    { kind: 'pawn_to', square: 'd4', label: 'Open the centre with d4' },
+  ],
   moves: [
     { san: 'e4', isUserMove: true },
     { san: 'e5', isUserMove: false },
     { san: 'Nf3', isUserMove: true },
     { san: 'Nc6', isUserMove: false },
     { san: 'Bc4', isUserMove: true },
-    { san: 'Nf6', isUserMove: false },
-    { san: 'd4', isUserMove: true },
-    // After 4.d4: 4...exd4 7, 4...Bb4+ 1, 4...Bd6 1, 4...d5 1.
-    { san: 'exd4', isUserMove: false, frequency: 7 },
+    { san: 'Nf6', isUserMove: false, frequency: 31, annotation: 'Black attacks e4.' },
+    {
+      san: 'd4',
+      isUserMove: true,
+      annotation: 'Open the centre at once.',
+      hintTheme: 'Strike in the centre',
+      wrongMoveFeedback: {
+        d3: '4.d3 is sound and quiet. This repertoire keeps your 4.d4, so that the plan is the same as against 3...h6.',
+        'O-O': '4.O-O, your move in 5 of these 31 games, lets Black take on e4. 4.d4 opens the centre first.',
+        Ng5: '4.Ng5 hits f7, but 4...d5 5.exd5 Na5 6.Bb5+ c6 7.dxc6 bxc6 8.Be2 gives Black active play for the pawn and is a lot to remember. This repertoire keeps your 4.d4.',
+        Nc3: '4.Nc3 allows 4...Nxe4 5.Nxe4 d5, which wins the piece back. 4.d4 opens the centre first.',
+      },
+    },
+    {
+      san: 'exd4',
+      isUserMove: false,
+      frequency: 18,
+      alternatives: {
+        d5: [
+          { san: 'exd5', isUserMove: true, frequency: 3, annotation: 'Take, as you did in all three games.' },
+          { san: 'Nxd5', isUserMove: false, frequency: 2 },
+          {
+            san: 'O-O',
+            isUserMove: true,
+            annotation: 'Castle: the e-file is about to open, and Black\'s king is still on it (Stockfish +1.1).',
+            hintTheme: 'King to safety, rook to the centre',
+            accept: { san: ['dxe5'] },
+          },
+        ],
+        Bd6: [
+          {
+            san: 'dxe5',
+            isUserMove: true,
+            frequency: 2,
+            annotation: 'Black did not take on d4, so take on e5: the same rule as against 3...h6. The bishop on d6 also blocks Black\'s own d-pawn. Castling first is just as good (Stockfish +0.8 and +1.0).',
+            hintTheme: 'Black did not take on d4',
+            accept: { san: ['O-O', 'c3'] },
+            wrongMoveFeedback: {
+              'Bxf7+': '5.Bxf7+? was your move in one of these two games. It gives a bishop for a pawn (Stockfish -3), even though you won that game.',
+            },
+          },
+        ],
+        Nxe4: [
+          {
+            san: 'dxe5',
+            isUserMove: true,
+            frequency: 1,
+            annotation: 'Black did not take on d4, so take on e5 (Stockfish +0.7).',
+            hintTheme: 'Black did not take on d4',
+          },
+        ],
+        'Bb4+': [
+          {
+            san: 'c3',
+            isUserMove: true,
+            frequency: 1,
+            annotation: 'Block the check and hit the bishop (Stockfish +1.6).',
+            hintTheme: 'Block with a threat',
+          },
+        ],
+      },
+    },
     {
       san: 'O-O',
       isUserMove: true,
       annotation: 'Castle before taking back: the rook is ready for the e-file.',
       hintTheme: 'King to safety, rook to the centre',
       wrongMoveFeedback: {
-        e5: '5.e5 is just as good by Stockfish. This lesson castles first, so that the rook comes to e1 against the king.',
+        e5: '5.e5, your move in 6 of these 18 games, is just as good by Stockfish. This lesson castles first, so that the rook comes to e1 against the king.',
+        Nxd4: '5.Nxd4 Nxe4 gives a pawn away for nothing (Stockfish -0.6). Castle first: then the rook meets a knight on e4.',
+        Ng5: '5.Ng5 moves the same piece twice, and 5...d5 answers it (Stockfish -0.8).',
       },
     },
     {
       san: 'Nxe4',
       isUserMove: false,
-      // After 5.O-O: 5...Bc5 3, 5...Nxe4 2, 5...d6 2.
-      frequency: 2,
+      frequency: 3,
       alternatives: {
         Bc5: [
           {
             san: 'e5',
             isUserMove: true,
-            frequency: 3,
+            frequency: 10,
             annotation: 'Hit the f6 knight at once.',
             hintTheme: 'Gain time on the knight',
             wrongMoveFeedback: {
-              b4: '6.b4 was your move in two of these games; Stockfish rates it about a pawn worse than 6.e5, which hits the f6 knight at once.',
-              Re1: '6.Re1 was your move in one of these games; Stockfish rates it about a pawn worse than 6.e5, which hits the f6 knight at once.',
+              b4: '6.b4 was your move in three of these ten games; Stockfish rates it more than a pawn worse than 6.e5, which hits the f6 knight at once.',
+              Re1: '6.Re1 was your move in one of these ten games; Stockfish rates it almost a pawn worse than 6.e5, which hits the f6 knight at once.',
             },
           },
-          { san: 'd5', isUserMove: false, annotation: 'Black counterattacks the bishop on c4.' },
-          { san: 'exf6', isUserMove: true, annotation: 'Take the knight.' },
-          { san: 'dxc4', isUserMove: false },
+          {
+            san: 'Ng4',
+            isUserMove: false,
+            frequency: 4,
+            annotation: 'The knight attacks e5 and looks at f2. There is no pawn on h6 this time, so it can go home.',
+            alternatives: {
+              d5: [
+                { san: 'exf6', isUserMove: true, frequency: 1, annotation: 'Take the knight.' },
+                { san: 'dxc4', isUserMove: false },
+                {
+                  san: 'Re1+',
+                  isUserMove: true,
+                  annotation: 'Check first, with the king still on e8. 8...Be7?? 9.fxe7 takes the bishop and attacks the queen.',
+                  hintTheme: 'Check on the open file',
+                  accept: { san: ['fxg7'] },
+                },
+              ],
+              Ng8: [
+                {
+                  san: 'Re1',
+                  isUserMove: true,
+                  frequency: 1,
+                  annotation: 'The knight went home, so every black piece but two is still asleep. Bring the rook to the file of the king (Stockfish +2.4).',
+                  hintTheme: 'The e-file again',
+                  accept: { san: ['c3'] },
+                },
+              ],
+            },
+          },
+          {
+            san: 'Bf4',
+            isUserMove: true,
+            annotation: 'Guard e5 with a developing move (Stockfish +0.6).',
+            hintTheme: 'Guard the pawn that is attacked',
+            wrongMoveFeedback: {
+              Bg5: '7.Bg5 was your move in all four of these games, for one point. After 7...Be7 the bishops come off and nothing guards e5 (Stockfish 0.0). 7.Bf4 guards it.',
+              Re1: '7.Re1 is the answer when Black has a pawn on h6. Here 7...d3 opens the bishop\'s diagonal to f2, and Black is better (Stockfish -1.4).',
+              h3: '7.h3 wins the knight when Black has a pawn on h6. Here 7...Ngxe5 simply takes a pawn (Stockfish -1).',
+              c3: '7.c3 is playable (Stockfish +0.3), but it leaves e5 to be guarded later. 7.Bf4 guards it now.',
+            },
+          },
+          {
+            san: 'd6',
+            isUserMove: false,
+            annotation: 'Black attacks e5 again.',
+            alternatives: {
+              'O-O': [
+                {
+                  san: 'h3',
+                  isUserMove: true,
+                  annotation: 'With e5 guarded, h3 sends the knight to the edge: after 8...Nh6 9.Bxh6 Black\'s king loses its cover (Stockfish +0.6).',
+                  hintTheme: 'Now ask the knight',
+                },
+              ],
+            },
+          },
+          { san: 'exd6', isUserMove: true, annotation: 'Take: the e-file opens in front of the king.', hintTheme: 'The d-pawn moved: open the e-file' },
+          { san: 'Bxd6', isUserMove: false },
           {
             san: 'Re1+',
             isUserMove: true,
-            annotation: 'Check first, with the king still on e8. 8...Be7?? 9.fxe7 takes the bishop and attacks the queen.',
+            annotation: 'The rook comes with check (Stockfish +0.7).',
             hintTheme: 'Check on the open file',
           },
         ],
@@ -858,15 +1005,14 @@ export const twoKnightsD4Lesson: CurriculumLesson = buildVerifiedLesson({
       },
     },
     { san: 'Re1', isUserMove: true, annotation: 'The rook comes to the e-file with the knight on e4 in front of the king.', hintTheme: 'The open e-file' },
-    // After 6.Re1: 6...d5 2.
-    { san: 'd5', isUserMove: false, frequency: 2, annotation: 'Black defends the knight with the pawn and attacks the bishop.' },
+    { san: 'd5', isUserMove: false, frequency: 3, annotation: 'Black defends the knight with the pawn and attacks the bishop.' },
     {
       san: 'Bxd5',
       isUserMove: true,
       annotation: 'Take the defender: after 7...Qxd5 the knight on c3 comes with an attack on the queen and on the pinned knight.',
       hintTheme: 'Remove the defender',
       wrongMoveFeedback: {
-        Nxd4: '7.Nxd4 was your move in both of these games; Stockfish rates it about a pawn worse than 7.Bxd5, which gets the piece back.',
+        Nxd4: '7.Nxd4 was your move in all three of these games; Stockfish rates it almost a pawn worse than 7.Bxd5, which gets the piece back.',
       },
     },
     { san: 'Qxd5', isUserMove: false },
@@ -883,7 +1029,7 @@ export const twoKnightsD4Lesson: CurriculumLesson = buildVerifiedLesson({
     {
       id: 'ex-two-knights-remove-defender',
       title: 'The Knight on e4',
-      // 1.e4 e5 2.Nf3 Nc6 3.Bc4 Nf6 4.d4 exd4 5.O-O Nxe4 6.Re1 d5 (your games, where you played 7.Nxd4)
+      // 1.e4 e5 2.Nf3 Nc6 3.Bc4 Nf6 4.d4 exd4 5.O-O Nxe4 6.Re1 d5 (your three games, where you played 7.Nxd4)
       fen: 'r1bqkb1r/ppp2ppp/2n5/3p4/2Bpn3/5N2/PPP2PPP/RNBQR1K1 w kq - 0 7',
       turn: 'w',
       difficultyRating: 2,
@@ -1541,8 +1687,9 @@ export const frenchAdvanceForWhiteLesson: CurriculumLesson = buildVerifiedLesson
 
 export const openingLessons: CurriculumLesson[] = [
   scotchGambitBreakthrough,
-  evansGambitDestruction,
+  ...italianPlanLessons,
   twoKnightsD4Lesson,
+  evansGambitDestruction,
   caroKannForWhiteLesson,
   nimzowitschForWhiteLesson,
   damianoForWhiteLesson,

@@ -14,7 +14,8 @@ import { missedThreatLessons, freePieceLessons, hangingMoveLessons, allowedMateL
  * error). The path opens with those checks drilled on positions from hoot65's own games
  * (src/curriculum/gameDrills.ts), in the order they are made at the board: what the opponent's move
  * attacks, what can be taken, whether the move about to be played leaves anything to take, and
- * whether it allows mate. The two loose-piece groups of the opening lessons follow, then the king in
+ * whether it allows mate. The openings start with what hoot65 plays most, the Italian and its one
+ * shared plan, then the two loose-piece groups follow, then the king in
  * the centre (knight mates against a king that has not castled), the structure group and finishing
  * technique.
  */
@@ -63,6 +64,14 @@ export const patternPath: PatternGroup[] = [
     lessonIds: allowedMateLessons.map((l) => l.id),
   },
   {
+    id: 'pattern-castle-d4-e5',
+    title: 'Castle, d4, e5',
+    idea:
+      'One plan against 1...e5, whatever Black answers: castle, open the centre with d4, and push e5 when a knight stands on f6. It works against 3...h6, 3...Nf6 and 2...d6, and the Evans is the same idea with a pawn thrown in. The rook then comes to e1 against a king that is still on e8. One detail decides what to do next: with a black pawn on h6 a knight on g4 cannot go home, so h3 wins it; without that pawn it can, so guard e5 with Bf4.',
+    check: 'Is Black\'s king still on e8? Then ask: can I castle, can I play d4, can I hit the f6 knight with e5?',
+    lessonIds: ['lesson-italian-vs-h6', 'lesson-two-knights-d4', 'lesson-white-vs-philidor', 'lesson-evans-gambit-destruction'],
+  },
+  {
     id: 'pattern-queen-takes-on-g4',
     title: 'The undefended piece on g4',
     idea:
@@ -89,11 +98,9 @@ export const patternPath: PatternGroup[] = [
     id: 'pattern-king-in-the-centre',
     title: 'The king in the centre',
     idea:
-      'A king that has not castled can be mated by a knight check. In Legal\'s mate nothing can take the knight on d5; against Nd6# and Nf3# the only piece that could take it is pinned. In the Evans, White castles before taking back on d4, in the Two Knights with 4.d4 the rook on e1 pins a knight on e4 to the king, against 1...Nc6 a knight on b5 eyes a check on c7 that forks king and rook, and against 2...f6 the queen checks on h5 along the diagonal the f-pawn opened, which is why, as Black against 2.e5 in the Caro-Kann, the f-pawn stays home; there the queen checks on a5 instead and takes the loose e5 pawn.',
+      'A king that has not castled can be mated by a knight check. In Legal\'s mate nothing can take the knight on d5; against Nd6# and Nf3# the only piece that could take it is pinned. Against 1...Nc6 a knight on b5 eyes a check on c7 that forks king and rook, and against 2...f6 the queen checks on h5 along the diagonal the f-pawn opened, which is why, as Black against 2.e5 in the Caro-Kann, the f-pawn stays home; there the queen checks on a5 instead and takes the loose e5 pawn.',
     check: 'With a king still on e1 or e8: which knight checks are possible, and can each checking knight be taken?',
     lessonIds: [
-      'lesson-evans-gambit-destruction',
-      'lesson-two-knights-d4',
       'lesson-white-vs-nimzowitsch',
       'lesson-white-vs-damiano',
       'lesson-black-caro-vs-e5-d3',

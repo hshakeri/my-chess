@@ -105,7 +105,7 @@ describe('Repertoire Engine & Tailored Repertoire Generator', () => {
         'e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5', 'b4', 'Bxb4', 'c3', 'Bc5',
         'd4', 'exd4', 'O-O', 'd6', 'cxd4', 'Bb6', 'Nc3',
       ]);
-      expect(evans.moves[6].commentary).toContain('6 wins in 7 games');
+      expect(evans.moves[6].commentary).toContain('9 points in 12 games of the last year');
       // The Evans comes before the Giuoco so the tree's book move after 3...Bc5 is 4.b4
       const giuoco = rep.lines.find((l) => l.id === 'white-italian-giuoco-piano')!;
       expect(giuoco.movesSan[6]).toBe('c3');

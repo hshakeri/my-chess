@@ -103,6 +103,9 @@ export const legalsMate: CurriculumLesson = buildVerifiedLesson({
   targetRatingBand: 'beginner',
   // 1.e4 e5 2.Nf3 d6 3.Bc4 Bg4 has occurred in hoot65's own games.
   relevance: 'core',
+  // The drill starts at the sacrifice: after 3...Bg4 the repertoire plays 4.h3 (lesson-white-vs-philidor),
+  // and after 4...Bh5 5.Nc3 the same mate is there.
+  startPly: 8,
   description:
     'Named after Sire de Légal, an 18th-century French player. The f3 knight looks pinned to the queen along the d1-h5 diagonal, but White moves it anyway and gives up the queen: two knights and a bishop then mate the black king.',
   thematicObjective: 'Ignore the pseudo-pin on f3, sacrifice the queen on d1, and deliver checkmate on d5/e7.',

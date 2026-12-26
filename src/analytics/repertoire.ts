@@ -83,14 +83,14 @@ export function getRecommendedWhiteRepertoire(): RepertoirePlan {
     pgn: '1. e4 d5 2. exd5! Qxd5 3. Nc3! Qa5 4. d4 Nf6 5. Nf3 c6 6. Bc4 Bf5 7. Bd2 e6 8. Nd5 Qd8 9. Nxf6+ Qxf6 10. Qe2 Nd7'
   };
 
-  // Line 2: Italian Game - Evans Gambit, the main line after 3...Bc5 (hoot65: 6 wins in 7 games with 4.b4).
+  // Line 2: Italian Game - Evans Gambit, the main line after 3...Bc5 (hoot65: 9 points in 12 games with 4.b4 in the last year).
   // Mirrors the moves of lesson-evans-gambit-destruction so the plan and the lesson agree.
   const evansMoves = [
     'e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5', 'b4', 'Bxb4', 'c3', 'Bc5',
     'd4', 'exd4', 'O-O', 'd6', 'cxd4', 'Bb6', 'Nc3'
   ];
   const evansAnnotations: Record<number, { commentary?: string; annotation?: string; tacticalMotif?: string; isKeyMove?: boolean }> = {
-    7: { commentary: 'The Evans Gambit, the main line after 3...Bc5 and hoot65\'s best-scoring White line (6 wins in 7 games): the b-pawn is offered to gain time on the bishop for c3 and d4.', annotation: '!?', tacticalMotif: 'Wing pawn sacrifice for tempo', isKeyMove: true },
+    7: { commentary: 'The Evans Gambit, the main line after 3...Bc5 and hoot65\'s best-scoring White line (9 points in 12 games of the last year): the b-pawn is offered to gain time on the bishop for c3 and d4.', annotation: '!?', tacticalMotif: 'Wing pawn sacrifice for tempo', isKeyMove: true },
     9: { commentary: 'Hit the bishop again; every bishop move is a free move for the pawn centre.', isKeyMove: true },
     11: { commentary: 'The centre pawn arrives with tempo on the c5 bishop.', isKeyMove: true },
     13: { commentary: 'Castle before recapturing on d4: the king is safe while Black\'s is still in the centre.', isKeyMove: true },
@@ -142,7 +142,56 @@ export function getRecommendedWhiteRepertoire(): RepertoirePlan {
     pgn: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. cxd4 Bb4+ 7. Bd2 Bxd2+ 8. Nbxd2 d5 9. exd5 Nxd5 10. O-O O-O'
   };
 
-  // Line 4: Scotch Gambit
+  // Lines 4 to 6: the shared plan against 1...e5 (castle, d4, e5). Each mirrors the main moves of the
+  // lesson it maps to (src/curriculum/repertoireLessons.ts), so the plan and the lesson agree. There is no
+  // line for 2...d6 3.Bc4 h6: White's fourth and fifth moves have sound alternatives there, and Insights
+  // would report them as mistakes.
+  const planLine = (id: string, name: string, eco: string, line: string, description: string, keyIdeas: string[], notes: Parameters<typeof buildMoveChain>[2]): RepertoireLine => {
+    const movesSan = line.split(' ');
+    return { id, name, eco, movesSan, description, keyIdeas, moves: buildMoveChain(movesSan, initialFen, notes), pgn: toPgn(movesSan) };
+  };
+  const castleD4E5Lines: RepertoireLine[] = [
+    planLine(
+      'white-italian-vs-h6',
+      'Italian Game against 3...h6',
+      'C50',
+      'e4 e5 Nf3 Nc6 Bc4 h6 O-O Nf6 d4 exd4 e5 Ng4 Re1 Bc5 h3 Ngxe5 Nxe5 Nxe5 Rxe5+',
+      'Castle, open the centre with d4 and hit the knight with e5. A knight that goes to g4 is lost, because Black\'s own pawn stands on h6.',
+      ['Castle first, then d4', 'e5 when the knight stands on f6', 'After ...Ng4: Re1, then h3', 'If Black\'s d-pawn moves, take it with check from e1'],
+      {
+        9: { commentary: 'Open the centre while Black\'s king is still in it.', isKeyMove: true },
+        11: { commentary: 'Hit the knight on f6.', tacticalMotif: 'Gain time on the knight', isKeyMove: true },
+        15: { commentary: 'The knight cannot go back: h6 is taken by Black\'s own pawn.', tacticalMotif: 'Trapped piece', isKeyMove: true },
+      }
+    ),
+    planLine(
+      'white-italian-two-knights',
+      'Two Knights Defence',
+      'C55',
+      'e4 e5 Nf3 Nc6 Bc4 Nf6 d4 exd4 O-O Nxe4 Re1 d5 Bxd5 Qxd5 Nc3 Qa5 Nxe4',
+      'The same plan against 3...Nf6: d4 and castle. If Black takes on e4, the rook pins the knight to the king.',
+      ['4.d4 at once, then castle', 'Re1 pins a knight on e4', 'Bxd5 takes the knight\'s defender', 'After 5...Bc5 play e5 and guard it with Bf4'],
+      {
+        9: { commentary: 'Castle before taking back.', isKeyMove: true },
+        11: { commentary: 'The rook pins the knight to the king.', tacticalMotif: 'Pin on the e-file', isKeyMove: true },
+        13: { commentary: 'Take the pawn that defends the knight.', tacticalMotif: 'Remove the defender', isKeyMove: true },
+      }
+    ),
+    planLine(
+      'white-vs-philidor',
+      'Against 2...d6 with 3...Bg4',
+      'C41',
+      'e4 e5 Nf3 d6 Bc4 Bg4 h3 Bxf3 Qxf3 Nf6 Qb3 Nc6 Bxf7+ Ke7 Qe6#',
+      'Ask the pinning bishop with h3. Once it has taken on f3, nothing guards b7, and the queen on b3 hits b7 and f7 together.',
+      ['h3 at once against ...Bg4', 'Take back with the queen', 'Qb3 hits f7 and b7'],
+      {
+        7: { commentary: 'Ask the bishop at once.', isKeyMove: true },
+        11: { commentary: 'Two targets, f7 and b7: Black can guard only one.', tacticalMotif: 'Double attack', isKeyMove: true },
+      }
+    ),
+  ];
+
+  // Line 7: Scotch Gambit
   const scotchMoves = [
     'e4', 'e5', 'Nf3', 'Nc6', 'd4', 'exd4', 'Bc4', 'Nf6', 'e5', 'd5',
     'Bb5', 'Ne4', 'Nxd4', 'Bd7', 'Bxc6', 'bxc6', 'O-O', 'Bc5', 'f3', 'Ng5'
@@ -178,14 +227,15 @@ export function getRecommendedWhiteRepertoire(): RepertoirePlan {
     targetOpponentResponses: ['1...e5 (Open Games)', '1...d5 (Scandinavian Defense)', '1...c5 (Sicilian Defense)'],
     keyThemes: [
       'Eradicate 2.e5?! against Scandinavian — play 2.exd5! strictly for immediate +0.8 advantage',
+      'One plan against 3...h6, 3...Nf6 and 2...d6: castle, d4, e5',
       'Evans Gambit 4.b4 as the Italian main line after 3...Bc5; 4.c3 as the quiet alternative',
       'Italian Game c3-d4 classical center dominance',
       'Dynamic Scotch Gambit attacking options',
       'Rapid kingside castling and open-file piece activity'
     ],
     rootFen: initialFen,
-    lines: [scandiLine, evansLine, italianLine, scotchLine],
-    pgn: [scandiLine.pgn, evansLine.pgn, italianLine.pgn, scotchLine.pgn].join('\n\n'),
+    lines: [scandiLine, evansLine, italianLine, ...castleD4E5Lines, scotchLine],
+    pgn: [scandiLine, evansLine, italianLine, ...castleD4E5Lines, scotchLine].map((l) => l.pgn).join('\n\n'),
     sourceReferences: [
       'TacticsInJuniorOpenings.pdf (Italian Game, Scotch Gambit, and Scandinavian Refutation chapters)',
       'Chess-Openings.pdf (King\'s Pawn Openings)',

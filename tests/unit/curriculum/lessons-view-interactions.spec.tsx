@@ -72,7 +72,7 @@ describe('LessonsView interactions (jsdom)', () => {
     clickMove('d6', 'd8');
     await waitFor(() => expect(document.querySelector('[data-exercise]')).toBeTruthy(), { timeout: 4000 });
 
-    fireEvent.click(card('lesson-legals-mate'));
+    fireEvent.click(card('lesson-evans-gambit-destruction'));
 
     // The new lesson starts from its own initial position, in the line phase, nothing completed
     await waitFor(() => expect(sq('e2').querySelector('img[alt="White p"]')).toBeTruthy());

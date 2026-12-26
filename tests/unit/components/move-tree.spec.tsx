@@ -31,10 +31,10 @@ describe('MoveTree (SSR)', () => {
     expect(nodeTag(html, 'e4 e5 Nf3 Nc6 Bc4 Bc5')).not.toContain('data-current');
     expect((html.match(/data-current="true"/g) || []).length).toBe(1);
     // The Two Knights continuation is rendered because the current path runs through it
-    expect(html).toContain('data-node="d3"');
-    expect(html).toContain('>4.d3<');
+    expect(nodeTag(html, 'e4 e5 Nf3 Nc6 Bc4 Nf6 d4')).toBeDefined();
+    expect(html).toContain('>4.d4<');
     // The other branches are collapsed: their continuations are not in the DOM
-    expect(html).not.toContain('data-node="Qb3"');
+    expect(html).not.toContain('data-node="Bxf7+"');
     expect(html).not.toContain('data-node="a4"');
     expect(nodeTag(html, 'e4 e5 Nf3 Nc6 Bc4 Nd4')).toContain('data-expanded="false"');
     expect(nodeTag(html, 'e4 e5 Nf3 Nc6 Bc4 Nf6')).toContain('data-expanded="true"');
@@ -42,19 +42,18 @@ describe('MoveTree (SSR)', () => {
 
   it('shows each reply share as a small percentage next to the scripted reply and its alternatives', () => {
     const html = renderToString(<MoveTree lesson={evansGambitDestruction} currentPath={[]} />);
-    // 3.Bc4: Bc5 11, Nf6 12, Nd4 5, h6 16, d6 4, f5 3 of 51 -> 21.6, 23.5, 9.8, 31.4, 7.8, 5.9: the shares are
-    // rounded so the group sums to 100 (largest remainder, ties by order): f5, d6, Nd4 and Bc5 take the four spare points
+    // 3.Bc4: Bc5 20, Nf6 31, Nd4 7, h6 26, d6 5, f5 3 of 92 -> 21.7, 33.7, 7.6, 28.3, 5.4, 3.3: the shares are
+    // rounded so the group sums to 100 (largest remainder): Bc5, Nf6 and Nd4 take the three spare points
     expect(html).toContain('data-share="22"');
     expect(html).toContain('>22%<');
-    expect(html).toContain('>23%<');
-    expect(html).toContain('>10%<');
-    expect(html).toContain('>31%<');
+    expect(html).toContain('>34%<');
     expect(html).toContain('>8%<');
-    expect(html).toContain('>6%<');
-    // 4.b4: Bxb4 7 of 7 against the unobserved ...Bb6 (87.5 / 12.5 -> 88 / 12, summing to 100)
-    expect(html).toContain('>88%<');
-    expect(html).toContain('>12%<');
-    expect(html).not.toContain('>13%<');
+    expect(html).toContain('>28%<');
+    expect(html).toContain('>5%<');
+    expect(html).toContain('>3%<');
+    // 4.b4: Bxb4 10, Bb6 1, d6 1 (83.3 / 8.3 / 8.3 -> 84 / 8 / 8, summing to 100)
+    expect(html).toContain('>84%<');
+    expect(html).not.toContain('>83%<');
     // A move without alternatives has no share
     expect(nodeTag(html, 'e4 e5')).toBeDefined();
     expect(html.split('data-node="e5"')[1].split('</li>')[0]).not.toContain('data-share');

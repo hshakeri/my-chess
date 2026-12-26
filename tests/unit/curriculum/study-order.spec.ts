@@ -238,19 +238,6 @@ describe('Opening study order: the facts the lessons state', () => {
     expect(material(play('e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng5 h6 Nxf7 Kxf7'))).toBe(-2);
   });
 
-  it('Evans, Compromised Defence: 9.Bg5 attacks the queen, and after 10.Nxc3 Black is two pawns up with three pieces out to five', () => {
-    const line = 'e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Bc5 d4 exd4 O-O dxc3 Qb3 Qf6 Bg5';
-    expect(play(line).attackers('f6' as Square, 'w')).toEqual(['g5']);
-    const end = play(`${line} Qg6 Nxc3`);
-    const pawns = (color: 'w' | 'b') => end.board().flat().filter((p) => p && p.color === color && p.type === 'p').length;
-    expect(pawns('b') - pawns('w')).toBe(2);
-    const home: Record<string, string> = { b1: 'n', g1: 'n', c1: 'b', f1: 'b', d1: 'q', b8: 'n', g8: 'n', c8: 'b', f8: 'b', d8: 'q' };
-    const out = (color: 'w' | 'b') =>
-      end.board().flat().filter((p) => p && p.color === color && 'nbq'.includes(p.type) && home[p.square] !== p.type).length;
-    expect([out('w'), out('b')]).toEqual([5, 3]);
-    expect(end.fen().split(' ')[2]).toBe('kq');
-  });
-
   it('after 5.O-O: the c5 bishop has no defender, 7.Qh5+ checks and hits it, and the branches state what is on the board', () => {
     const base = 'e4 e5 Nf3 Nc6 Bc4 Nd4 Nxd4 exd4 O-O';
     expect(play(base).attackers('d4' as Square, 'b')).toEqual([]);
@@ -379,9 +366,10 @@ describe('Opening study order: the facts the lessons state', () => {
   });
 
   it('every new exercise has one clearly best answer that wins material or mates', () => {
+    // The exercises of the shared Italian plan (3...h6 and 2...d6) are not in this list: their gaps are beyond this
+    // evaluator's two moves and were measured with Stockfish 19 (the figures stand in src/curriculum/italianPlan.ts)
     const ids = [
       'ex-italian-h6-bishop',
-      'ex-two-knights-e4-guard',
       'ex-scandi-qd8-pin-too-early',
       'ex-scandi-qe6-pinned-queen',
       'ex-blackburne-mate-pattern',

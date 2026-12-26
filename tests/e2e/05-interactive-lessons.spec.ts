@@ -259,9 +259,9 @@ test.describe('05. Interactive Lessons, Feedback Loops & Spaced Repetition (F16 
     await page.locator('[data-square="d8"]').click();
     await expect(page.locator('[data-exercise]')).toBeVisible();
 
-    await page.locator('[data-lesson-id="lesson-legals-mate"]').click();
+    await page.locator('[data-lesson-id="lesson-evans-gambit-destruction"]').click();
 
-    // Legal's mate starts from the initial position in the line phase: nothing completed, grades gated
+    // The Evans lesson starts from the initial position in the line phase: nothing completed, grades gated
     await expect(page.locator('[data-square="e2"] img[alt="White p"]')).toBeVisible();
     await expect(page.locator('[data-exercise]')).toHaveCount(0);
     await expect(page.getByText('Lesson Completed!')).toHaveCount(0);
@@ -354,7 +354,10 @@ test.describe('05. Interactive Lessons, Feedback Loops & Spaced Repetition (F16 
       await page.locator(`[data-square="${to}"]`).click();
     };
     const yourTurn = page.getByText(/Your turn: find White/);
-    // The drill starts after 4.d4 exd4
+    // The drill starts after 3...Nf6
+    await expect(page.locator('[data-square="f6"] img[alt="Black n"]')).toBeVisible({ timeout: 5000 });
+    await expect(yourTurn).toBeVisible({ timeout: 5000 });
+    await move('d2', 'd4');
     await expect(page.locator('[data-square="d4"] img[alt="Black p"]')).toBeVisible({ timeout: 5000 });
     await expect(yourTurn).toBeVisible({ timeout: 5000 });
     await move('e1', 'g1');
@@ -363,7 +366,7 @@ test.describe('05. Interactive Lessons, Feedback Loops & Spaced Repetition (F16 
     await move('f1', 'e1');
     await expect(page.locator('[data-square="d5"] img[alt="Black p"]')).toBeVisible({ timeout: 5000 });
     await expect(yourTurn).toBeVisible({ timeout: 5000 });
-    // Your move in both games: answered, and the position comes back
+    // Your move in all three games: answered, and the position comes back
     await move('f3', 'd4');
     await expect(page.locator('.wrong-move-feedback, [data-feedback="wrong"]').first()).toContainText('7.Nxd4 was your move', { timeout: 5000 });
     await expect(page.locator('[data-square="f3"] img[alt="White n"]')).toBeVisible({ timeout: 8000 });
@@ -485,7 +488,7 @@ test.describe('05. Interactive Lessons, Feedback Loops & Spaced Repetition (F16 
     const yourTurn = page.getByText(/Your turn: find White/);
     await expect(page.locator('[data-square="f6"] img[alt="Black p"]')).toBeVisible({ timeout: 5000 });
     await expect(yourTurn).toBeVisible({ timeout: 5000 });
-    // Your move in both games: answered, then the knight takes
+    // Your move in all three games: answered, then the knight takes
     await move('f1', 'c4');
     await expect(page.locator('.wrong-move-feedback, [data-feedback="wrong"]').first()).toContainText('3.Bc4 was your move', { timeout: 5000 });
     await expect(page.locator('[data-square="f1"] img[alt="White b"]')).toBeVisible({ timeout: 8000 });
@@ -722,7 +725,9 @@ test.describe('05. Interactive Lessons, Feedback Loops & Spaced Repetition (F16 
     await expect(summary).toHaveAttribute('data-reviewed', '1');
     await expect(summary.locator('[data-due-day]')).toHaveCount(14);
     // Mastery by study-path group: one row per group, and a card played once is not mastered yet
-    await expect(summary.locator('[data-mastery-group]')).toHaveCount(9);
+    // (ten since the group "Castle, d4, e5" of 2026-12-25)
+    await expect(summary.locator('[data-mastery-group]')).toHaveCount(10);
+    await expect(summary.locator('[data-mastery-group="pattern-castle-d4-e5"]')).toHaveAttribute('data-mastered', '0');
     await expect(summary.locator('[data-mastery-group="pattern-queen-takes-on-g4"]')).toHaveAttribute('data-mastered', '0');
     // The tactics deck in one line: nothing seen yet in a fresh profile
     await expect(page.locator('[data-modal="progress"] [data-section="tactics-progress"]')).toHaveAttribute('data-seen', '0');

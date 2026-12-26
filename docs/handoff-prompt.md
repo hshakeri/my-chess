@@ -16,7 +16,7 @@ also runs on every push to another branch).
 
 - React 18 + Vite 6 + TypeScript (strict) + Tailwind; chess.js 1.4; Dexie 4 (IndexedDB); ts-fsrs 5
   for scheduling; maia3-js + onnxruntime-web in a Web Worker for the human-like engine.
-- Tests: Vitest (`npm test`, 602 tests: SSR `renderToString` specs, jsdom interaction specs under
+- Tests: Vitest (`npm test`, 625 tests: SSR `renderToString` specs, jsdom interaction specs under
   `tests/unit/curriculum/lessons-view-interactions.spec.tsx`, fake-indexeddb for the database) and
   Playwright (`npm run test:e2e`, 122 tests incl. iPhone-viewport tests). Keep both green or update
   tests deliberately and say why. The board question before each lesson move (CL-5) is on by default:
@@ -135,6 +135,26 @@ As Black:
 4. Caro-Kann Classical 3.Nc3 dxe4 4.Nxe4 Bf5 (4 games, 25%): short line, drill until automatic.
 5. Pirc/Philidor 1...d6 (41 games, 49%): no new content; fold into 1...c6 over time.
 6. 1.c4 / 1.Nf3 (13 games, 46%): answer ...c6 and ...d5, same wall; a short lesson later.
+
+Update (2026-12-25), from the last year's 544 games (25 December 2025 to 25 December 2026): White's
+half of the order starts with what hoot65 plays most, the Italian, taught as one plan: castle, d4, e5.
+- The study path opens its opening groups with "Castle, d4, e5" (`pattern-castle-d4-e5`): the new
+  lessons against 3...h6 (`lesson-italian-vs-h6`, 26 games, 12 points) and 2...d6
+  (`lesson-white-vs-philidor`, 25 games, 15 points) in `src/curriculum/italianPlan.ts`, then the Two
+  Knights (31 games, 20 points) and the Evans.
+- The lessons follow hoot65's own sound moves: 4.O-O against 3...h6 (26 of 26), 4.d4 against 3...Nf6
+  (26 of 31) and 8.Bxf7+ in the Evans after 7...dxc3 (6 of 6; Stockfish +1.5 against +1.0 for 8.Qb3).
+  Before this the Evans lesson taught 4.d4, 4.d3 and 8.Qb3 there.
+- They correct the moves hoot65 repeated: 8.Re4 or 8.Nxd4 where 8.h3 or 8.exd6+ wins (3...h6 line),
+  7.Bg5 and 6.b4 against 5...Bc5 and 7.Nxd4 against 5...Nxe4 (Two Knights), the missed 6.Qb3 against
+  2...d6, 4.O-O against 3...Bc5 (1 point in 6; 4.b4 scored 9 in 12).
+- Branch weights in these four lessons are the year's counts by position
+  (`tests/fixtures/year-openings.json`, first twelve moves of each game); every count and fact is replayed in
+  `tests/unit/curriculum/italian-plan.spec.ts`, which also checks that no two core lessons teach a
+  different move in one position. Legal's mate now starts at the sacrifice (`startPly` 8) for that reason.
+- Next, as Black: hoot65 changed defence twice in the year, 1...c6 until July (96 games, 53%), 1...d6
+  from August to October (60 games, 48%) and 1...c5 in November and December (35 games, 47%), while the
+  lessons cover only the Caro-Kann. Ask the user which one to build on before writing Black content.
 
 Status (2026-11-01): White 1-5 and Black 1-4 and 6 are done (Black 5 needs no new content).
 Engine pass (2026-11-01): Stockfish 19 and Maia changed five lines (the reasons are in
@@ -305,8 +325,8 @@ Next: the roadmap below.
   (`lesson-black-caro-vs-bc4`, 8 of the 67 Caro-Kann games), in the study-path group on loose
   pieces on long lines, and "Caro-Kann Exchange" (`lesson-black-caro-exchange`, 4 games), in the
   group on the Caro-Kann bishop; and as White "Two Knights with 4.d4" (`lesson-two-knights-d4`, the
-  move hoot65 plays in 10 of 12 games against 3...Nf6; its drill starts after 4...exd4 so it never
-  shares a decision with the Evans lesson's 4.d3), in the group on the king in the centre, and
+  move hoot65 plays against 3...Nf6; since 2026-12-25 its drill starts at 4.d4 and it belongs to the group
+  "Castle, d4, e5"), and
   "Against the Caro-Kann as White" (`lesson-white-vs-caro-kann`, 2.Nc3 d5 3.Nf3, the largest gap in
   the last year's 475 games), in the group on the Caro-Kann bishop, and "Caro-Kann vs 2.f4"
   (`lesson-black-caro-vs-f4`; hoot65 lost all six archive games against it), in the same group, and
@@ -322,13 +342,13 @@ Next: the roadmap below.
   ...c5 4.c3, ...Nc6 5.Nf3, and against ...Qb6 the c1 bishop staying home to guard b2 (6.a3 c4 7.Be2),
   with its seed counts taken by position, since five of the six games reaching 3.e5 came through
   1.e4 d5 2.e5 e6 3.d4 (`tests/unit/curriculum/white-vs-french.spec.ts`). hoot65's ten French games were
-  not lost to the opening: the costly moves came at moves 6 to 11 (6.Nb5, 7.O-O-O, 9.Qh4, 9.Ng5). The Philidor (2...d6, 12 seed games, 7 points, always 3.Bc4) has no lesson either, but its
-  losses also came at moves 7 to 10, three of them a sacrifice on f7 that did not work (10.Nxf7 twice,
+  not lost to the opening: the costly moves came at moves 6 to 11 (6.Nb5, 7.O-O-O, 9.Qh4, 9.Ng5). The Philidor (2...d6, 12 seed games, 7 points, always 3.Bc4) has its lesson since 2026-12-25; its
+  losses in the seed games came at moves 7 to 10, three of them a sacrifice on f7 that did not work (10.Nxf7 twice,
   9.Bxf7+, 1.4 to 7 pawns by Stockfish 19): a candidate for a drill set from the games, "Does the
   sacrifice on f7 work?", vetted like the other four (`scripts/game-analysis/verify-drills.mjs`). The Italian against 3...d6 (4 games) and 3...f5
-  (3 games) are now branches of the Evans lesson. Against the Two Knights (3...Nf6) the lessons teach
-  4.d3 (a branch of the Evans lesson), and hoot65 played 4.d4 in 10 of 12 seed games (5 points); the
-  4.d4 lesson above now covers 4...exd4 5.O-O, but not 4...Bb4+, 4...d5 or 4...Bd6 (one game each). Many
+  (3 games) are now branches of the Evans lesson. Since 2026-12-25 every lesson
+  plays 4.d4 against the Two Knights (3...Nf6), and the lesson covers 4...Bb4+, 4...d5, 4...Bd6 and
+  4...Nxe4 too. Many
   exits are hoot65 leaving the plan themselves at move 1 as Black: 1...d6 in 41 of 108 games against
   1.e4 and 1...Nf6 in 29 of 30 against 1.d4 (the decided repertoire is the Caro-Kann and the c6-d5
   wall); the Diagnostics divergence list shows them.

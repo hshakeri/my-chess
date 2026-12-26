@@ -1,12 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { Chess, type Square } from 'chess.js';
-import { twoKnightsD4Lesson } from '../../../src/curriculum/openings';
+import { evansGambitDestruction, twoKnightsD4Lesson } from '../../../src/curriculum/openings';
 import { caroKannBc4Lesson, caroKannExchangeLesson } from '../../../src/curriculum/blackRepertoire';
 import { patternPath } from '../../../src/curriculum/patternPath';
-import seedGamesRaw from '../../../src/data/seed_hoot65_games.json';
-import type { StoredGame } from '../../../src/types/db';
 
-const seed = seedGamesRaw as unknown as StoredGame[];
 const after = (...moves: string[]) => {
   const chess = new Chess();
   for (const m of moves) chess.move(m);
@@ -51,35 +48,15 @@ describe('Two Knights with 4.d4: every fact the lesson states, replayed', () => 
     expect(after(...T, 'd6').move('Nxd4').captured).toBe('p');
   });
 
-  it('the counts and weights come from the seed games', () => {
-    const white = seed.filter((g) => g.userColor === 'white' && T.slice(0, 6).every((m, k) => g.movesSan[k] === m));
-    const d4 = white.filter((g) => g.movesSan[6] === 'd4');
-    const points = (games: StoredGame[]) => games.reduce((n, g) => n + (g.userResult === 'win' ? 1 : g.userResult === 'draw' ? 0.5 : 0), 0);
-    expect([white.length, d4.length, points(d4)]).toEqual([12, 10, 5]);
-    const count = (prefix: string[]) => white.filter((g) => prefix.every((m, k) => g.movesSan[k] === m)).length;
-    const m = twoKnightsD4Lesson.moves;
-    expect(m[7].frequency).toBe(count(T.slice(0, 8)));
-    expect(m[9].frequency).toBe(count([...T, 'Nxe4']));
-    expect(m[9].alternatives!.Bc5[0].frequency).toBe(count([...T, 'Bc5']));
-    expect(m[9].alternatives!.d6[0].frequency).toBe(count([...T, 'd6']));
-    expect(m[11].frequency).toBe(count([...T, 'Nxe4', 'Re1', 'd5']));
-    // "your move in both games", "two of these games", "one", "you lost both"
-    expect(white.filter((g) => T.every((mv, k) => g.movesSan[k] === mv) && g.movesSan[9] === 'Nxe4').map((g) => g.movesSan[12])).toEqual(['Nxd4', 'Nxd4']);
-    const vsBc5 = white.filter((g) => T.every((mv, k) => g.movesSan[k] === mv) && g.movesSan[9] === 'Bc5').map((g) => g.movesSan[10]).sort();
-    expect(vsBc5).toEqual(['Re1', 'b4', 'b4']);
-    const vsD6 = white.filter((g) => T.every((mv, k) => g.movesSan[k] === mv) && g.movesSan[9] === 'd6');
-    expect(vsD6.map((g) => [g.movesSan[10], g.userResult])).toEqual([
-      ['Re1', 'loss'],
-      ['Re1', 'loss'],
-    ]);
-  });
-
-  it('starts the drill after 4.d4 exd4, so it never shares a decision with the Evans lesson\'s 4.d3', () => {
-    expect(twoKnightsD4Lesson.startPly).toBe(8);
-    // The header names no answer
-    for (const header of [twoKnightsD4Lesson.title, twoKnightsD4Lesson.subtitle ?? '']) expect(header).not.toMatch(/O-O|castle|Re1|Bxd5|Nc3|e5|Nxd4/i);
+  it('starts the drill after 3...Nf6 and shares its first two answers with the Evans lesson', () => {
+    expect(twoKnightsD4Lesson.startPly).toBe(6);
+    const evansBranch = evansGambitDestruction.moves[5].alternatives!.Nf6;
+    expect(evansBranch.map((m) => m.san)).toEqual(['d4', 'exd4', 'O-O']);
+    expect(twoKnightsD4Lesson.moves.slice(6, 9).map((m) => m.san)).toEqual(['d4', 'exd4', 'O-O']);
+    // The header names no answer (the counts and weights are checked in italian-plan.spec.ts)
+    for (const header of [twoKnightsD4Lesson.title, twoKnightsD4Lesson.subtitle ?? '']) expect(header).not.toMatch(/O-O|castle|Re1|Bxd5|Nc3|e5|d4/i);
     const group = patternPath.find((g) => g.lessonIds.includes(twoKnightsD4Lesson.id));
-    expect(group?.id).toBe('pattern-king-in-the-centre');
+    expect(group?.id).toBe('pattern-castle-d4-e5');
   });
 
   it('every exercise of the three new lessons sits on the position its comment names', () => {

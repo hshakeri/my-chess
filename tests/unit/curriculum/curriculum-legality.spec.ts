@@ -100,6 +100,8 @@ describe('Curriculum Move Legality & Verification (chess.js)', () => {
     // the Caro-Kann on Black's third and fourth, weighted from the seed; the Caro-Kann lesson against 2.e5 and 2.d3 branches on White's second and third moves.
     // White's lesson against the French (2026-11-02) branches on Black's third move (weighted from the seed by
     // position), fourth and sixth (unobserved, so unweighted).
+    // The two lessons of the shared Italian plan (2026-12-25), against 3...h6 and against 2...d6, are weighted
+    // from the last year's games (italian-plan.spec.ts).
     expect([...lessonsWithBranches].sort()).toEqual([
       'lesson-alapin-sicilian-centre',
       'lesson-black-caro-bg4-timing',
@@ -116,6 +118,7 @@ describe('Curriculum Move Legality & Verification (chess.js)', () => {
       'lesson-blackburne-shilling-drill',
       'lesson-caro-kann-discipline-drill',
       'lesson-evans-gambit-destruction',
+      'lesson-italian-vs-h6',
       'lesson-king-pawn-opposition',
       'lesson-refuting-konikowski-gambit',
       'lesson-scandinavian-refutation-drill',
@@ -124,6 +127,7 @@ describe('Curriculum Move Legality & Verification (chess.js)', () => {
       'lesson-white-vs-damiano',
       'lesson-white-vs-french',
       'lesson-white-vs-nimzowitsch',
+      'lesson-white-vs-philidor',
     ]);
   });
 
@@ -140,20 +144,8 @@ describe('Curriculum Move Legality & Verification (chess.js)', () => {
       }
       return counts;
     };
-    const evans = getCurriculumLessonById('lesson-evans-gambit-destruction')!;
-    const afterBc4 = repliesAfter(['e4', 'e5', 'Nf3', 'Nc6', 'Bc4']);
-    expect(afterBc4).toMatchObject({ h6: 16, Nf6: 12, Bc5: 11, Nd4: 5 });
-    const bc5 = evans.moves[5];
-    expect(bc5.san).toBe('Bc5');
-    expect(bc5.frequency).toBe(afterBc4.Bc5);
-    expect(bc5.alternatives!.Nf6[0].frequency).toBe(afterBc4.Nf6);
-    expect(bc5.alternatives!.Nd4[0].frequency).toBe(afterBc4.Nd4);
-    expect(bc5.alternatives!.h6[0].frequency).toBe(afterBc4.h6);
-    expect(repliesAfter(['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5', 'b4'])).toEqual({ Bxb4: 7 });
-    expect(evans.moves[7].frequency).toBe(7);
-    expect(repliesAfter(['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5', 'b4', 'Bxb4', 'c3', 'Bc5', 'd4', 'exd4', 'O-O'])).toEqual({ dxc3: 4 });
-    expect(evans.moves[13].alternatives!.dxc3[0].frequency).toBe(4);
-
+    // The Evans, Two Knights, 3...h6 and 2...d6 lessons are weighted by the last year's games instead:
+    // italian-plan.spec.ts checks every one of their counts
     const scandi = getCurriculumLessonById('lesson-scandinavian-refutation-drill')!;
     expect(repliesAfter(['e4', 'd5', 'exd5'])).toEqual({ Qxd5: 2 });
     expect(scandi.moves[3].frequency).toBe(2);
