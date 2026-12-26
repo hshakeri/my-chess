@@ -124,7 +124,8 @@ describe('One plan against 1...e5: the counts', () => {
 
 describe('One plan against 1...e5: one answer for one position', () => {
   it('no two core lessons teach a different move in the same position', () => {
-    // Two older pairs in the Caro-Kann differ; both moves are sound and the shared card accepts both
+    // Two older pairs in the Caro-Kann differ; both moves are sound and the shared card accepts both.
+    // Against 1.e4 there are two defences since 2026-12-26: the card accepts 1...c5 and 1...c6
     const known = ['e4 c6: lesson-caro-kann-discipline-drill', 'e4 c6 d4 d5 exd5 cxd5 Nc3: lesson-black-caro-exchange'];
     const taught = new Map<string, { san: string; lesson: string }>();
     let shared = 0;
@@ -132,7 +133,8 @@ describe('One plan against 1...e5: one answer for one position', () => {
       for (const d of enumerateDecisions(lesson)) {
         const key = positionKey(d.fen);
         const first = taught.get(key);
-        if (first && first.lesson !== lesson.id && !known.includes(`${d.path.join(' ')}: ${lesson.id}`)) {
+        const twoDefences = d.path.join(' ') === 'e4' && ['c5', 'c6'].includes(d.acceptedSan[0]);
+        if (first && first.lesson !== lesson.id && !twoDefences && !known.includes(`${d.path.join(' ')}: ${lesson.id}`)) {
           shared++;
           expect(d.acceptedSan.includes(first.san), `${d.path.join(' ')}: ${first.lesson} plays ${first.san}, ${lesson.id} plays ${d.acceptedSan.join('/')}`).toBe(true);
         }

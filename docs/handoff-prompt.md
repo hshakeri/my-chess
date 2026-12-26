@@ -16,9 +16,9 @@ also runs on every push to another branch).
 
 - React 18 + Vite 6 + TypeScript (strict) + Tailwind; chess.js 1.4; Dexie 4 (IndexedDB); ts-fsrs 5
   for scheduling; maia3-js + onnxruntime-web in a Web Worker for the human-like engine.
-- Tests: Vitest (`npm test`, 625 tests: SSR `renderToString` specs, jsdom interaction specs under
+- Tests: Vitest (`npm test`, 662 tests: SSR `renderToString` specs, jsdom interaction specs under
   `tests/unit/curriculum/lessons-view-interactions.spec.tsx`, fake-indexeddb for the database) and
-  Playwright (`npm run test:e2e`, 122 tests incl. iPhone-viewport tests). Keep both green or update
+  Playwright (`npm run test:e2e`, 130 tests incl. iPhone-viewport tests). Keep both green or update
   tests deliberately and say why. The board question before each lesson move (CL-5) is on by default:
   a test that plays lesson moves either answers it or sets localStorage `my_chess_cct_gate` to `off`
   first (`page.addInitScript` in e2e, the jsdom spec's beforeEach). No `if (await ...isVisible())` guards in specs: a missing control
@@ -37,8 +37,26 @@ also runs on every push to another branch).
 
 ## What exists today
 
-- **Rematch** (`#/practice`, `src/views/PracticeView.tsx`, `src/services/rematch.ts`), the page the app
-  opens on: hoot65 today against the hoot65 who played the game. The pool is the archive's 103
+- **The board** (`#/train`, `src/views/TrainerView.tsx`), the page the app opens on since 2026-12-26.
+  hoot65 asked for a "very very minimal" site with "absolutely no verbosity", training on the board
+  only: one picker (the openings, or "My mistakes"), the board, four buttons (back, forward, hint,
+  next) and one menu that holds every other section. **Add no text to this page**; the lessons keep the
+  explanations. How it works:
+  - `src/curriculum/boardOpenings.ts` turns the lessons into lines: every main line, branch and exercise,
+    weighted by how often the opponents go that way. The next line is the one with the most new or due
+    review cards (`nextLine`), and a line with a mistake in it comes back after two others. The first
+    correct answer in a position rates the lesson's own FSRS card; a hinted or shown one rates it Again.
+  - `src/analytics/moveMark.ts` marks each move by the chance to win it gives away (Lichess's curve):
+    !! a sound sacrifice, ! the only good move, a star for the best or the opening's own move, a tick for
+    a good one, ?! ? ??, and a cross for a win let go. A mark that is not sound shows the reply in red
+    and waits: back (or a tap on the board) takes the move back, forward plays the punishment on.
+  - The hint draws up to four numbered arrows in the colours of their marks, the opening's own move
+    first and then the engine's order. Choosing one plays it and shows the line behind it.
+  - `src/engine/boardEngine.ts` runs the shipped Stockfish, the position on the board first, looking
+    ahead while hoot65 thinks. A sound move outside the opening is accepted and the engine plays on.
+- **Rematch** (`#/practice`, `src/views/PracticeView.tsx`, `src/services/rematch.ts`):
+  hoot65 today against the hoot65 who played the game. "My mistakes" on the board plays the same pool
+  and writes to the same record. The pool is the archive's 103
   positions from real games (the four drill sets and the missed wins of the tactics deck) and, before
   them, the mistakes of the latest games (next point). The board opens one move early,
   the opponent's move is played, and the first move made decides the point; the game's own move is
@@ -62,8 +80,9 @@ also runs on every push to another branch).
   Tailwind colour names are mapped to these hues in `tailwind.config.js` (slate, sky and indigo are
   baize; amber is brass; emerald means right; rose means wrong), so use the names, not new hex values.
   Pieces glide (`piecesMoved` in `src/components/Chessboard.tsx`) unless reduced motion is asked for.
-- **Sections** (`SECTIONS` in `src/App.tsx`): Rematch, Lessons, Play, Games, Insights, Worksheets, Book;
-  along the top, and on a phone a bar at the foot with the last three behind "More".
+- **Sections** (`SECTIONS` in `src/App.tsx`): Board, Rematch, Play, Lessons, Games, Insights, Worksheets,
+  Book, all in one menu (the three dots). Every page but the board has a slim bar with the way back to
+  it. In e2e specs open a section with `openSection` (`tests/e2e/sections.ts`).
 - **Play vs Maia** (worker engine with opening book, Maia neural net, heuristic fallback; a
   main-thread fallback answers within 4 s if the worker is slow). Phone layout has an engine strip
   above the board. The opening book is the archive opponents' moves; a practice clock (off by
@@ -154,7 +173,21 @@ half of the order starts with what hoot65 plays most, the Italian, taught as one
   different move in one position. Legal's mate now starts at the sacrifice (`startPly` 8) for that reason.
 - Next, as Black: hoot65 changed defence twice in the year, 1...c6 until July (96 games, 53%), 1...d6
   from August to October (60 games, 48%) and 1...c5 in November and December (35 games, 47%), while the
-  lessons cover only the Caro-Kann. Ask the user which one to build on before writing Black content.
+  lessons cover only the Caro-Kann. hoot65 answered "Build the Sicilian" (next point).
+
+Update (2026-12-26): the Sicilian as Black, three lessons in `src/curriculum/sicilianPlan.ts`, in the
+study-path group "Three moves at d4" (`pattern-three-moves-at-d4`): ...g6, ...Bg7 and ...Nc6 look at d4,
+and White's d-pawn decides the rest (quiet: ...e6, ...Nge7, ...d5; 3.d4: ...Nf6 and castle; c3: ...d5 at
+once). It is hoot65's own set-up with one change of order, ...Nc6 before ...e6.
+- The Caro-Kann lessons stay as they were: both defences are in the plan, and the review card after
+  1.e4 accepts 1...c5 and 1...c6. The Caro-Kann scored better in the year (50.5 points in 96 games
+  against 16.5 in 35), so do not remove it.
+- Every decision was compared with Stockfish 19's best moves; counts and facts are replayed in
+  `tests/unit/curriculum/sicilian-plan.spec.ts`.
+- Ideas from an outside research note hoot65 shared (Italian, Caro-Kann and Pirc; web sources, numbers not
+  checked by us): it argues for one Black structure, ...c6 and ...d5, which the wall already is. Not yet
+  covered as White: the Pirc (1...d6 and 2...Nf6), the Petrov, the Alekhine. Check any line with the
+  engine before using it.
 
 Status (2026-11-01): White 1-5 and Black 1-4 and 6 are done (Black 5 needs no new content).
 Engine pass (2026-11-01): Stockfish 19 and Maia changed five lines (the reasons are in

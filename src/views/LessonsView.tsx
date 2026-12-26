@@ -768,7 +768,6 @@ export const LessonsView: React.FC<LessonsViewProps> = ({ initialLessonId, initi
     setCoachArrows([]);
     setCoachHighlights([]);
     setIsShaking(true);
-    schedule(() => setIsShaking(false), 400);
 
     // Show the wrong move, then its consequence, then roll everything back
     game.makeMove(move);
@@ -822,7 +821,6 @@ export const LessonsView: React.FC<LessonsViewProps> = ({ initialLessonId, initi
       setWrongFeedback(`Mistake: ${attempted.san} is not the solution. Look again at the prompt and try another move.`);
       setCorrectFeedback(null);
       setIsShaking(true);
-      schedule(() => setIsShaking(false), 400);
       game.makeMove(move);
       setPosition(game.getPosition());
       rollbackWrongMove(game, 1, ROLLBACK_MS);
@@ -1375,7 +1373,11 @@ export const LessonsView: React.FC<LessonsViewProps> = ({ initialLessonId, initi
 
           {/* Board */}
           <div className="flex flex-col items-center">
-            <div className={`relative transition-transform duration-200 ${isShaking ? 'animate-shake' : ''}`}>
+            <div
+              className={`relative transition-transform duration-200 ${isShaking ? 'animate-shake' : ''}`}
+              // Not on a timer: a slow phone could spend it before the first frame of the shake is drawn
+              onAnimationEnd={(e) => e.animationName === 'shake' && setIsShaking(false)}
+            >
               <Chessboard
                 board={rulesRef.current.getBoard()}
                 position={position}

@@ -42,6 +42,23 @@ describe('Chessboard coaching overlay (arrows and highlights)', () => {
     expect(black).toMatch(/y1="2\.5"/);
   });
 
+  it('numbers a hint\'s arrows in their own colours, and lets the hint show more than three', () => {
+    const arrows = ['e2e4', 'd2d4', 'g1f3', 'c2c4'].map((s, k) => ({ from: s.slice(0, 2), to: s.slice(2), color: '#6fa83a', label: String(k + 1) }));
+    const html = renderBoard({ arrows, maxArrows: 4 });
+    expect([...html.matchAll(/data-arrow-label="(\d)"/g)].map((m) => m[1])).toEqual(['1', '2', '3', '4']);
+    expect(html).toContain('stroke="#6fa83a"');
+    // The arrowhead's id must be usable in url(#...)
+    expect(html).toMatch(/marker-end="url\(#arrowhead-[^#)]+\)"/);
+  });
+
+  it('puts a move\'s mark on the corner of its square, inside the board at the edge', () => {
+    const html = renderBoard({ badge: { square: 'h8', sign: '!!', color: '#1baca6' } });
+    expect(html).toContain('data-badge="!!"');
+    expect(html).toContain('data-badge-square="h8"');
+    expect(html).toMatch(/cx="7\.72" cy="0\.28"/);
+    expect(renderBoard({ badge: null })).not.toContain('data-overlay');
+  });
+
   it('caps the number of cues so coaching stays sparse', () => {
     const arrows = ['a1a2', 'b1b2', 'c1c2', 'd1d2', 'e1e2'].map((s) => ({ from: s.slice(0, 2), to: s.slice(2) }));
     const html = renderBoard({ arrows });

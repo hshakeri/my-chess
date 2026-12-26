@@ -3,14 +3,15 @@
  * sheet's QR code or a shared link opens the app where it points. GitHub Pages serves index.html for
  * /my-chess/, so hash routes need no server fallback.
  *
- *   #/practice                Rematch, the page the app opens on
+ *   #/train                   the board, the page the app opens on
+ *   #/practice                Rematch
  *   #/play                    the Play tab; #/play?fen=<FEN>&color=w|b opens a position there
  *   #/database  #/diagnostics  #/worksheets  #/lessons  #/book
  *   #/lesson/<lesson id>      a lesson on the Lessons tab
  *   #/game/<game id>          a stored game's replay and review on the Games tab
  */
 
-export type View = 'practice' | 'play' | 'database' | 'diagnostics' | 'lessons' | 'worksheets' | 'book';
+export type View = 'train' | 'practice' | 'play' | 'database' | 'diagnostics' | 'lessons' | 'worksheets' | 'book';
 
 export interface Route {
   view: View;
@@ -23,7 +24,7 @@ export interface Route {
 /** The published app; links printed on paper point here. */
 export const APP_URL = 'https://hshakeri.github.io/my-chess/';
 
-const VIEWS: View[] = ['practice', 'play', 'database', 'diagnostics', 'lessons', 'worksheets', 'book'];
+const VIEWS: View[] = ['train', 'practice', 'play', 'database', 'diagnostics', 'lessons', 'worksheets', 'book'];
 
 export function parseHash(hash: string): Route | null {
   const match = /^#\/([^?]*)(?:\?(.*))?$/.exec(hash.trim());

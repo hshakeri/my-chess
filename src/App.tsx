@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { Chess } from 'chess.js';
-import { Activity, BookOpen, Database, Ellipsis, Gamepad2, GraduationCap, Printer, Swords, type LucideIcon } from 'lucide-react';
+import { Activity, BookOpen, ChevronLeft, Database, Ellipsis, Gamepad2, GraduationCap, Grid2x2, Printer, Swords, type LucideIcon } from 'lucide-react';
 
 import { RulesEngine } from './engine/rules';
 import { EngineClient } from './engine/worker/engineClient';
@@ -25,6 +25,7 @@ import { MoveList } from './components/MoveList';
 import { PositionSetupModal } from './components/PositionSetupModal';
 import { EngineControls } from './components/EngineControls';
 import { PracticeView } from './views/PracticeView';
+import { TrainerView } from './views/TrainerView';
 import { DatabaseView } from './views/DatabaseView';
 import { DiagnosticsView } from './views/DiagnosticsView';
 import { LessonsView } from './views/LessonsView';
@@ -50,15 +51,16 @@ const seedGames = seedGamesRaw as unknown as StoredGame[];
 
 type ActiveTab = View;
 
-/** The sections, the ones used most first; on a phone the rest wait behind "More". */
-const SECTIONS: Array<{ tab: ActiveTab; label: string; icon: LucideIcon; more?: boolean }> = [
+/** The sections, all behind the one menu button; the app opens on the board. */
+const SECTIONS: Array<{ tab: ActiveTab; label: string; icon: LucideIcon }> = [
+  { tab: 'train', label: 'Board', icon: Grid2x2 },
   { tab: 'practice', label: 'Rematch', icon: Swords },
-  { tab: 'lessons', label: 'Lessons', icon: GraduationCap },
   { tab: 'play', label: 'Play', icon: Gamepad2 },
+  { tab: 'lessons', label: 'Lessons', icon: GraduationCap },
   { tab: 'database', label: 'Games', icon: Database },
-  { tab: 'diagnostics', label: 'Insights', icon: Activity, more: true },
-  { tab: 'worksheets', label: 'Worksheets', icon: Printer, more: true },
-  { tab: 'book', label: 'Book', icon: BookOpen, more: true },
+  { tab: 'diagnostics', label: 'Insights', icon: Activity },
+  { tab: 'worksheets', label: 'Worksheets', icon: Printer },
+  { tab: 'book', label: 'Book', icon: BookOpen },
 ];
 
 const ADOPTED_REPERTOIRES_KEY = 'my_chess_adopted_repertoires_v1';
@@ -78,7 +80,7 @@ const initialRoute: Route | null = typeof window === 'undefined' ? null : parseH
 const isAuthoredLesson = (id: string) => allCurriculumLessons.some((l) => l.id === id);
 
 export const App: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<ActiveTab>(() => initialRoute?.view ?? 'practice');
+  const [activeTab, setActiveTab] = useState<ActiveTab>(() => initialRoute?.view ?? 'train');
   const [moreOpen, setMoreOpen] = useState(false);
 
   // Live game archive from IndexedDB (seeded on first run), shared with Diagnostics
@@ -742,64 +744,62 @@ export const App: React.FC = () => {
       : { result: flagged === 'w' ? '0-1' : '1-0', reason: `${name(flagged)} lost on time` };
   })();
 
-  const sectionButton = ({ tab, label, icon: Icon, more }: (typeof SECTIONS)[number]) => {
-    const active = activeTab === tab;
-    return (
+  const menu = (
+    <nav className="relative" aria-label="Sections">
       <button
-        key={tab}
         type="button"
-        data-tab={tab}
-        data-tab-nav={tab}
-        aria-current={active ? 'page' : undefined}
-        onClick={() => selectTab(tab)}
-        className={`relative flex items-center font-semibold transition-colors sm:flex-none sm:flex-row sm:gap-2 sm:px-3 sm:py-4 sm:text-sm ${
-          more ? 'gap-3 px-4 py-3 text-base' : 'flex-1 flex-col gap-1 px-1 py-2 text-[11px]'
-        } ${
-          active
-            ? 'text-brass-300 sm:text-slate-50 sm:after:absolute sm:after:inset-x-3 sm:after:bottom-0 sm:after:h-[3px] sm:after:rounded-t sm:after:bg-brass-400'
-            : 'text-slate-400 hover:text-slate-100'
-        }`}
+        aria-label="Menu"
+        data-action="more-sections"
+        aria-expanded={moreOpen}
+        onClick={() => setMoreOpen((open) => !open)}
+        className="flex h-11 w-11 items-center justify-center rounded-lg text-slate-300 transition-colors hover:bg-slate-800 hover:text-slate-50"
       >
-        <Icon className={more ? 'h-5 w-5 sm:hidden' : 'h-6 w-6 sm:hidden'} />
-        {label}
+        <Ellipsis className="h-7 w-7" />
       </button>
-    );
-  };
+      {moreOpen && <div className="fixed inset-0 z-40" aria-hidden="true" onClick={() => setMoreOpen(false)} />}
+      <div className={`${moreOpen ? 'flex' : 'hidden'} absolute right-0 top-full z-50 mt-1 w-48 flex-col overflow-hidden rounded-xl border border-slate-700 bg-slate-900 py-1 shadow-2xl`}>
+        {SECTIONS.map(({ tab, label, icon: Icon }) => (
+          <button
+            key={tab}
+            type="button"
+            data-tab={tab}
+            data-tab-nav={tab}
+            aria-current={activeTab === tab ? 'page' : undefined}
+            onClick={() => selectTab(tab)}
+            className={`flex items-center gap-3 px-4 py-3 text-base font-semibold transition-colors hover:bg-slate-800 ${activeTab === tab ? 'text-brass-300' : 'text-slate-200'}`}
+          >
+            <Icon className="h-5 w-5" />
+            {label}
+          </button>
+        ))}
+      </div>
+    </nav>
+  );
 
   return (
     <EngineContext.Provider value={engineClient}>
     <div className="baize min-h-screen flex flex-col text-slate-100 font-sans">
-      {/* The sections: along the top, and within the thumb's reach at the foot of a phone */}
-      <header className="no-print print:hidden app-navbar fixed inset-x-0 bottom-0 z-40 border-t border-slate-800 bg-slate-950 pb-[env(safe-area-inset-bottom)] sm:sticky sm:inset-x-auto sm:bottom-auto sm:top-0 sm:border-b sm:border-t-0 sm:pb-0">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 sm:px-6">
-          <div className="poster hidden text-2xl text-slate-50 md:block">My Chess</div>
-          <nav className="relative flex w-full sm:w-auto sm:gap-1" aria-label="Sections">
-            {SECTIONS.filter((x) => !x.more).map(sectionButton)}
-            <div
-              className={`${
-                moreOpen ? 'absolute bottom-full right-2 mb-2 flex w-44 flex-col overflow-hidden rounded-xl border border-slate-700 bg-slate-900 shadow-2xl' : 'hidden'
-              } sm:contents`}
-            >
-              {SECTIONS.filter((x) => x.more).map(sectionButton)}
-            </div>
+      {/* On the board's own page the menu sits in its one row; elsewhere a slim bar leads back to it */}
+      {activeTab !== 'train' && (
+        <header className="no-print print:hidden app-navbar sticky top-0 z-40 border-b border-slate-800 bg-slate-950">
+          <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-2 sm:px-6">
             <button
               type="button"
-              data-action="more-sections"
-              aria-expanded={moreOpen}
-              onClick={() => setMoreOpen((open) => !open)}
-              className={`flex flex-1 flex-col items-center gap-1 px-1 py-2 text-[11px] font-semibold sm:hidden ${
-                SECTIONS.some((x) => x.more && x.tab === activeTab) ? 'text-brass-300' : 'text-slate-400'
-              }`}
+              data-action="to-board"
+              onClick={() => selectTab('train')}
+              className="flex h-11 items-center gap-1 rounded-lg pr-3 text-base font-semibold text-slate-200 transition-colors hover:bg-slate-800 hover:text-slate-50"
             >
-              <Ellipsis className="h-6 w-6" />
-              More
+              <ChevronLeft className="h-6 w-6" />
+              Board
             </button>
-          </nav>
-        </div>
-      </header>
+            {menu}
+          </div>
+        </header>
+      )}
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 pt-4 pb-24 sm:p-6 lg:pt-8 flex flex-col print:p-0">
+      {activeTab === 'train' && <TrainerView menu={menu} />}
+      <main className={`flex-1 max-w-7xl w-full mx-auto px-4 pt-4 pb-10 sm:p-6 lg:pt-8 flex-col print:p-0 ${activeTab === 'train' ? 'hidden' : 'flex'}`}>
         {activeTab === 'practice' && (
           <PracticeView
             onReviewSession={() => {

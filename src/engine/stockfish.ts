@@ -58,10 +58,10 @@ export class Stockfish {
   private waiting: { lines: string[]; done: (line: string) => boolean; resolve: (lines: string[]) => void; reject: (err: Error) => void } | null = null;
   private failed: Error | null = null;
 
-  /** `depth` and `maxMs` for scoring every move, and UCI options to set, for a run outside the browser. */
+  /** `depth` and `maxMs` for scoring every move, `lookDepth` for the top ones only, `plies` of line to keep, and UCI options to set. */
   constructor(
     private port: UciPort,
-    private settings: { depth?: number; maxMs?: number; options?: Record<string, string | number> } = {}
+    private settings: { depth?: number; lookDepth?: number; maxMs?: number; plies?: number; options?: Record<string, string | number> } = {}
   ) {
     port.onLine((line) => {
       if (!this.waiting) return;
@@ -113,28 +113,36 @@ export class Stockfish {
     if (!legal.length) return [];
     const uci = (m: { from: string; to: string; promotion?: string }) => `${m.from}${m.to}${m.promotion ?? ''}`;
     const sanOf = new Map(legal.map((m) => [uci(m), m.san]));
-    const { depth = DEPTH, maxMs = MAX_MS } = this.settings;
+    const { depth = DEPTH, lookDepth = LOOK_DEPTH, maxMs = MAX_MS, plies } = this.settings;
     const lines = await this.ask(
-      [`setoption name MultiPV value ${Math.min(top, legal.length)}`, `position fen ${fen}`, `go depth ${top < legal.length ? LOOK_DEPTH : depth} movetime ${maxMs}`],
+      [`setoption name MultiPV value ${Math.min(top, legal.length)}`, `position fen ${fen}`, `go depth ${top < legal.length ? lookDepth : depth} movetime ${maxMs}`],
       (l) => l.startsWith('bestmove'),
       maxMs + SILENCE_MS
     );
     // The last score of each move: an unfinished depth leaves the depth before it for the moves not reached
-    const scored = new Map<string, { score: number; pv: string[] }>();
+    const scored = new Map<string, { score: number; pv: string[]; depth: number }>();
     for (const line of lines) {
-      const m = /^info .*\bscore (cp|mate) (-?\d+)\b.* pv (.+)$/.exec(line);
+      const m = /^info depth (\d+) .*\bscore (cp|mate) (-?\d+)\b.* pv (.+)$/.exec(line);
       if (!m || / (lower|upper)bound\b/.test(line)) continue;
-      const pv = m[3].split(' ');
+      const pv = m[4].split(' ');
       const san = sanOf.get(pv[0]);
       if (!san) continue;
-      const n = Number(m[2]);
-      scored.set(san, { score: m[1] === 'cp' ? n : n > 0 ? MATE - n : -MATE - n, pv });
+      const n = Number(m[3]);
+      scored.set(san, { score: m[2] === 'cp' ? n : n > 0 ? MATE - n : -MATE - n, pv, depth: Number(m[1]) });
     }
+    // Of the top few only the deepest count: a move that looked best at a glance and then dropped out of them
+    // is never scored again, and its first score would put it back on top
     return [...scored]
-      .map(([san, x]) => ({ san, score: x.score, line: sanLine(fen, x.pv) }))
-      .sort((a, b) => b.score - a.score)
-      .slice(0, top);
+      .sort(([, a], [, b]) => b.depth - a.depth || b.score - a.score)
+      .slice(0, top)
+      .map(([san, x]) => ({ san, score: x.score, line: sanLine(fen, x.pv, plies) }))
+      .sort((a, b) => b.score - a.score);
   };
+
+  /** End the search under way: it answers with what it has. */
+  stop(): void {
+    if (this.waiting) this.port.send('stop');
+  }
 
   quit(): void {
     this.fail(new Error('Stockfish was stopped'));
@@ -157,8 +165,8 @@ function sanLine(fen: string, pv: string[], plies = 5): string[] {
 }
 
 /** The shipped engine, started and ready. */
-export async function startStockfish(): Promise<Stockfish> {
-  const engine = new Stockfish(workerPort(`${import.meta.env.BASE_URL}${STOCKFISH_URL}`));
+export async function startStockfish(settings?: ConstructorParameters<typeof Stockfish>[1]): Promise<Stockfish> {
+  const engine = new Stockfish(workerPort(`${import.meta.env.BASE_URL}${STOCKFISH_URL}`), settings);
   try {
     await engine.start();
     return engine;

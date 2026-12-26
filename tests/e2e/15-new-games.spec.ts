@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { openSection } from './sections';
 
 const shipped: { through: number } = JSON.parse(readFileSync('src/data/recent_mistakes.json', 'utf8'));
 const API = 'https://api.chess.com/pub/player/hoot65/games';
@@ -33,7 +34,7 @@ test.describe('15. New games feed Rematch', () => {
       if (url === `${API}/${month}`) return route.fulfill({ json: { games: [loss] }, headers });
       return route.fulfill({ status: 404, headers, body: '' });
     });
-    await page.goto('/');
+    await page.goto('/#/practice');
     const box = page.locator('[data-section="new-games"]');
     await expect(box).toHaveAttribute('data-step', 'idle');
     const pool = Number((await page.locator('[data-beaten]').innerText()).replace(/^.* of /s, ''));
@@ -61,7 +62,7 @@ test.describe('15. New games feed Rematch', () => {
 
   test('when Chess.com does not answer, the page says so and offers another try', async ({ page }) => {
     await page.route('https://api.chess.com/**', (route) => route.fulfill({ status: 429, headers, body: '' }));
-    await page.goto('/');
+    await page.goto('/#/practice');
     const box = page.locator('[data-section="new-games"]');
     await box.locator('[data-action="get-new-games"]').click();
     await expect(box).toHaveAttribute('data-step', 'failed');
@@ -80,7 +81,7 @@ test.describe('15. New games feed Rematch', () => {
     const dialog = page.locator('[data-modal="feedback"]');
     await expect(dialog).toContainText('Rematch: Stockfish is looking through 1 new game', { timeout: 15_000 });
     await dialog.locator('[data-action="dismiss-feedback"]').click();
-    await page.locator('[data-tab="practice"]').click();
+    await openSection(page, 'practice');
     await expect(page.locator('[data-section="new-games"]')).toContainText('1 position added', { timeout: 60_000 });
   });
 });

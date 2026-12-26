@@ -182,6 +182,24 @@ opening, by position. Evaluations are Stockfish 19's, depth 16 to 24.
 | 3...Nd4 4.Nxd4 exd4 | 4 | 0 | 5.Qf3 in all | 5.O-O |
 | 2...d6 3.Bc4 Bg4 4.h3 Bxf3 5.Qxf3 Nf6 | 2 | 1 | 6.g4, 6.d3 | 6.Qb3 (+1.7) |
 
+## The Sicilian in the last year's games
+
+hoot65 has played 1...c5 since 8 November 2026. By position, over the same 544 games:
+
+| Position | Games | Points |
+|---|---|---|
+| 1.e4 c6 (the Caro-Kann, for comparison) | 96 | 50.5 |
+| 1.e4 d6 | 60 | 29 |
+| 1.e4 c5 | 35 | 16.5 |
+| ... 2.Nf3 | 15 | 5.5 |
+| ... 2.Nf3 g6 3.d4 | 7 | 2.5 |
+| ... 2.Bc4 | 10 | 6 |
+| ...g6, ...Bg7, ...e6 and ...Ne7 with White's d-pawn not yet on d4 | 13 | 9 |
+
+The set-up does well while the centre stays closed and badly once White plays d4, where ...e6 leaves a hole
+on d6. The lessons keep the set-up for the first case and teach ...Nc6 and ...Nf6 for the second. 35 games
+are too few to say that the Sicilian is worse than the Caro-Kann.
+
 ## Drills from the games
 
 The study path now opens with four drill sets made from hoot65's own positions
@@ -258,6 +276,11 @@ best was refused. A rule added after that check leaves out wins missed while in 
 
 The positions the app ships with (`src/data/recent_mistakes.json`, from the 114 games of 31 October to
 25 December 2026) come from the same finder, and the full Stockfish had to agree with each find
-and set its answers (`scripts/recent-mistakes.ts`). There are 42: 17 missed wins, 13 pieces
+and set its answers (`scripts/recent-mistakes.ts`). There are 44: 19 missed wins, 13 pieces
 left hanging, 8 free pieces not taken, 3 threats missed and 1 mate allowed. Five of the 13 hanging
 pieces took a pawn first, three of them a bishop on f7, the same mistake as in the archive's third set.
+
+On 26 December the engine wrapper was corrected: a move that led at the first depth and then dropped out of
+the top few kept its first score and could come back as the best (5.Bb5+ in a Scandinavian, +5.7 instead of
+about 0). A second run with the correction found 39 of the 42 again and two new missed wins. The three it did
+not find were scored once more by the full Stockfish (depth 22) and are sound, so they stay.

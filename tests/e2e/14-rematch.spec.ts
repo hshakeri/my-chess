@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { Chess } from 'chess.js';
 import { readFileSync } from 'node:fs';
 import type { GameDrill } from '../../src/curriculum/gameDrills';
+import { openSection } from './sections';
 
 type Position = Pick<GameDrill, 'id' | 'fenBefore' | 'lastSan' | 'accepted' | 'played' | 'opponent'>;
 const gameDrills: Record<string, Position[]> = JSON.parse(readFileSync('src/data/game_drills.json', 'utf8'));
@@ -27,9 +28,9 @@ const play = async (page: Page, fen: string, san: string) => {
   await page.locator(`[data-square="${m.to}"]`).click();
 };
 
-test.describe('14. Rematch, the page the app opens on', () => {
-  test('opens on a playable position from a real game; right takes the point, the old move loses it, and a reload keeps the score', async ({ page }) => {
-    await page.goto('/');
+test.describe('14. Rematch', () => {
+  test('starts on a playable position from a real game; right takes the point, the old move loses it, and a reload keeps the score', async ({ page }) => {
+    await page.goto('/#/practice');
     const view = page.locator('[data-view="practice"]');
     await expect(view).toHaveAttribute('data-phase', 'think');
     await expect(page).toHaveURL(/#\/practice$/);
@@ -62,11 +63,11 @@ test.describe('14. Rematch, the page the app opens on', () => {
   });
 
   test('the longer exercises open from here: the review session, a trainer, a game with the checks', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/#/practice');
     await page.locator('[data-today="cards"]').click();
     await expect(page.locator('[data-session-progress]')).toContainText('card 1 of', { timeout: 15000 });
 
-    await page.locator('[data-tab="practice"]').click();
+    await openSection(page, 'practice');
     await page.locator('[data-today="warmup"]').click();
     await expect(page.locator('[data-modal="warmup"]')).toBeVisible();
     await page.locator('[data-action="warmup-close"]').click();
@@ -80,25 +81,21 @@ test.describe('14. Rematch, the page the app opens on', () => {
 test.describe('14. On a phone', () => {
   test.use({ viewport: { width: 375, height: 667 } });
 
-  test('the board and what to do are on the first screen, and the sections sit in a bar at the foot', async ({ page }) => {
-    await page.goto('/');
+  test('the board and what to do are on the first screen, and the sections wait in one menu', async ({ page }) => {
+    await page.goto('/#/practice');
     const view = page.locator('[data-view="practice"]');
     await expect(view).toHaveAttribute('data-phase', 'think');
-    const bar = (await page.locator('.app-navbar').boundingBox())!;
-    expect(bar.y + bar.height).toBeCloseTo(667, 0);
-    const board = (await page.locator('[data-square="a1"], [data-square="h8"]').first().boundingBox())!;
-    expect(board.y).toBeGreaterThan(0);
     for (const corner of ['a1', 'h1', 'a8', 'h8']) {
       const box = (await page.locator(`[data-square="${corner}"]`).boundingBox())!;
-      expect(box.y + box.height, corner).toBeLessThan(bar.y);
+      expect(box.y, corner).toBeGreaterThan(0);
+      expect(box.y + box.height, corner).toBeLessThan(667);
     }
     const title = (await view.locator('h1').boundingBox())!;
-    expect(title.y + title.height).toBeLessThan(bar.y);
+    expect(title.y + title.height).toBeLessThan(667);
 
-    // The rest of the sections wait behind "More", which closes once one is chosen
-    await expect(page.locator('[data-tab="diagnostics"]')).toBeHidden();
-    await page.locator('[data-action="more-sections"]').click();
-    await page.locator('[data-tab="worksheets"]').click();
+    // The sections wait in the menu, which closes once one is chosen
+    await expect(page.locator('[data-tab="worksheets"]')).toBeHidden();
+    await openSection(page, 'worksheets');
     await expect(page.locator('[data-view="worksheets"]')).toBeVisible();
     await expect(page.locator('[data-tab="worksheets"]')).toBeHidden();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { openSection } from './sections';
 
 // The seed game vs chestrine2 (2026-05-02): hoot65 has Black, plays 23...Nxh3+ with 23...Qxg2# on the
 // board, and loses. The review finds that move with Maia and, when the model cannot load, with the
@@ -10,7 +11,7 @@ test.describe('10. Post-game review (CL-3)', () => {
     // Maia loads in the engine worker (22 MB) and scores 54 positions before the reveal
     test.setTimeout(180_000);
     await page.goto('/');
-    await page.locator('[data-tab="database"]').click();
+    await openSection(page, 'database');
     const row = page.locator(`[data-game-id="${GAME}"]`);
     // An older game, not among the first rows drawn: look the opponent up
     await page.locator('input[placeholder^="Search opponent"]').fill('chestrine2');
@@ -53,12 +54,12 @@ test.describe('10. Post-game review (CL-3)', () => {
     await page.keyboard.press('Escape');
 
     // The mistakes come first among the new cards of Today's session
-    await page.locator('[data-tab="lessons"]').click();
+    await openSection(page, 'lessons');
     await page.locator('button[data-action="review-due"]').click();
     await expect(page.locator('[data-section="lesson-title"]')).toContainText('Your game vs chestrine2, move');
 
     // A moment can be played again against Maia, from the move before it, on the Play tab
-    await page.locator('[data-tab="database"]').click();
+    await openSection(page, 'database');
     // An older game, not among the first rows drawn: look the opponent up
     await page.locator('input[placeholder^="Search opponent"]').fill('chestrine2');
     await row.scrollIntoViewIfNeeded();

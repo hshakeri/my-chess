@@ -1,11 +1,8 @@
-import { spawn, type ChildProcess } from 'node:child_process';
-import { copyFileSync, mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Chess } from 'chess.js';
 import { mineGame, mistakeAt } from '../../../src/analytics/mineGame';
-import { MATE, Stockfish, type ScoredMove, type UciPort } from '../../../src/engine/stockfish';
+import { MATE, type ScoredMove, type Stockfish } from '../../../src/engine/stockfish';
+import { startShippedEngine } from '../../fixtures/shippedEngine';
 
 /** A game's positions and moves from a list of moves. */
 function game(moves: string) {
@@ -83,30 +80,13 @@ describe('mistakeAt: what kind of mistake a move was', () => {
 });
 
 describe('mineGame with the engine the app ships', () => {
-  let dir = '';
-  let child: ChildProcess;
   let engine: Stockfish;
+  let quit: () => void;
 
   beforeAll(async () => {
-    // Node reads a .js file of this repository as an ES module, and the engine is CommonJS: run a copy outside it
-    dir = mkdtempSync(path.join(tmpdir(), 'stockfish-'));
-    for (const ext of ['js', 'wasm']) copyFileSync(`public/engine/stockfish-19-lite-single.${ext}`, path.join(dir, `stockfish-19-lite-single.${ext}`));
-    child = spawn(process.execPath, [path.join(dir, 'stockfish-19-lite-single.js')], { stdio: 'pipe' });
-    let listener: (line: string) => void = () => undefined;
-    let buffer = '';
-    child.stdout!.on('data', (data) => {
-      const lines = (buffer + data).split('\n');
-      buffer = lines.pop()!;
-      lines.forEach((l) => listener(l.trim()));
-    });
-    const port: UciPort = { send: (l) => child.stdin!.write(`${l}\n`), onLine: (l) => (listener = l), onError: (l) => child.on('error', l), close: () => child.kill() };
-    engine = new Stockfish(port);
-    await engine.start();
+    ({ engine, quit } = await startShippedEngine());
   }, 60_000);
-  afterAll(() => {
-    engine?.quit();
-    if (dir) rmSync(dir, { recursive: true, force: true });
-  });
+  afterAll(() => quit?.());
 
   it('scores every legal move, best first', async () => {
     const fen = game('e4 e5 Bc4 Nc6 Qh5').fens[5];
@@ -117,6 +97,17 @@ describe('mineGame with the engine the app ships', () => {
     expect(scored.find((m) => m.san === 'Nf6')).toMatchObject({ score: -MATE + 1, line: ['Nf6', 'Qxf7#'] });
     expect(await engine.scoreMoves(fen, 2)).toHaveLength(2);
   }, 30_000);
+
+  it('does not bring back a move that only looked best at a glance', async () => {
+    // 5.Bb5+ was scored +5.7 at the first depth and never again; the full search of every move knows better
+    const { fens } = game('e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6');
+    const top = await engine.scoreMoves(fens[8], 4);
+    const all = await engine.scoreMoves(fens[8]);
+    expect(top).toHaveLength(4);
+    const best = all[0].score;
+    for (const m of top) expect(best - all.find((x) => x.san === m.san)!.score, m.san).toBeLessThan(120);
+    expect(Math.abs(top[0].score - best)).toBeLessThan(80);
+  }, 40_000);
 
   it('finds the mate that was allowed, for the side that allowed it only', async () => {
     const moves = 'e4 e5 Bc4 Nc6 Qh5 Nf6 Qxf7#'.split(' ');

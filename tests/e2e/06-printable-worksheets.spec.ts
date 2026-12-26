@@ -1,11 +1,10 @@
 import { test, expect } from '@playwright/test';
+import { openSection } from './sections';
 
 test.describe('06. Printable Physical-Board Worksheets & @media print (F19 - F20)', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
-    const worksheetTab = page.locator('button:has-text("Printable Worksheets"), button:has-text("Worksheets"), [data-tab="worksheets"]').first();
-    await expect(worksheetTab).toBeVisible();
-    await worksheetTab.click();
+    await openSection(page, 'worksheets');
     await expect(page.locator('.worksheets-view, [data-view="worksheets"]').first()).toBeVisible({ timeout: 10000 });
   });
 

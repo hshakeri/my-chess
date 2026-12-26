@@ -6,6 +6,7 @@ import { fundamentalsLessons } from './fundamentals';
 import { weaknessDrillLessons } from './drills';
 import { antiSicilianLessons } from './antiSicilian';
 import { blackRepertoireLessons } from './blackRepertoire';
+import { sicilianPlanLessons } from './sicilianPlan';
 import { gameDrillLessons, gameDrillData } from './gameDrills';
 
 export * from './builder';
@@ -16,6 +17,7 @@ export * from './fundamentals';
 export * from './drills';
 export * from './antiSicilian';
 export * from './blackRepertoire';
+export * from './sicilianPlan';
 export * from './gameDrills';
 export * from './worksheetsData';
 
@@ -25,6 +27,7 @@ export * from './worksheetsData';
 export const allCurriculumLessons: CurriculumLesson[] = [
   ...openingLessons,
   ...antiSicilianLessons,
+  ...sicilianPlanLessons,
   ...blackRepertoireLessons,
   ...antiGambitLessons,
   ...trapLessons,
@@ -56,20 +59,20 @@ export const curriculumCourses: ChessCurriculumCourse[] = [
   },
   {
     id: 'course-black-repertoire',
-    title: 'Black Repertoire: Caro-Kann & the c6-d5 Wall',
-    subtitle: 'One structure against 1.e4, 1.d4, 1.c4 and 1.Nf3: pawns on c6 and d5, the bishop out before ...e6',
+    title: 'Black Repertoire: Sicilian, Caro-Kann & the c6-d5 Wall',
+    subtitle: 'The Sicilian with ...g6 or the Caro-Kann against 1.e4, and pawns on c6 and d5 against everything else',
     category: 'black_repertoire',
     targetColor: 'black',
     targetRatingBand: 'intermediate',
     description:
-      'The lines hoot65 reaches as Black, weighted by his own games: the wall against the London, 2.c4, 2.Nc3 and 2.Bg5, the same wall against 1.c4 and 1.Nf3, and the Caro-Kann against the Advance, the Classical, and 2.Nf3 or 2.Nc3 with the question of when ...Bg4 is safe.',
+      'The lines hoot65 reaches as Black, weighted by hoot65\'s own games: the Sicilian with ...g6, ...Bg7 and ...Nc6, the wall against the London, 2.c4, 2.Nc3 and 2.Bg5, the same wall against 1.c4 and 1.Nf3, and the Caro-Kann against the Advance, the Classical, and 2.Nf3 or 2.Nc3 with the question of when ...Bg4 is safe.',
     sourceAttribution: {
       bookTitle: 'Chess.com Live Archive',
       author: 'hoot65 Diagnostic Analysis',
       publicationYear: 2026,
       pagesRef: 'Repertoire plan: Caro-Kann & the c6-d5 Wall',
     },
-    lessons: blackRepertoireLessons,
+    lessons: [...sicilianPlanLessons, ...blackRepertoireLessons],
   },
   {
     id: 'course-anti-gambit',

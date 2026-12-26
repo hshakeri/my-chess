@@ -35,7 +35,10 @@
     "lesson-black-caro-vs-e5-d3": "L33",
     "lesson-white-vs-french": "L34",
     "lesson-italian-vs-h6": "L35",
-    "lesson-white-vs-philidor": "L36"
+    "lesson-white-vs-philidor": "L36",
+    "lesson-black-sicilian-quiet": "L37",
+    "lesson-black-sicilian-open": "L38",
+    "lesson-black-sicilian-c3": "L39"
   },
   "exercise": {
     "ex-scandi-drill-1": "E1",
@@ -87,7 +90,18 @@
     "ex-italian-h6-d-pawn-moved": "E47",
     "ex-italian-h6-queen-and-king": "E48",
     "ex-philidor-qb3-castled": "E49",
-    "ex-philidor-h6-fork": "E50"
+    "ex-philidor-h6-fork": "E50",
+    "ex-sicilian-fork-own-order": "E51",
+    "ex-sicilian-queen-attacked": "E52",
+    "ex-sicilian-line-to-the-queen": "E53",
+    "ex-sicilian-queen-and-bishop": "E54",
+    "ex-sicilian-queen-on-d4": "E55",
+    "ex-sicilian-count-d4": "E56",
+    "ex-sicilian-f3-weakness": "E57",
+    "ex-sicilian-long-diagonal": "E58",
+    "ex-sicilian-c3-strike": "E59",
+    "ex-sicilian-c3-queen-home": "E60",
+    "ex-sicilian-c3-two-bishops": "E61"
   },
   "game": {
     "lesson-game-threat-186294577658-12": "G1",

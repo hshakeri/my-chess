@@ -2,9 +2,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExtern
 import { ArrowRight, Check, X } from 'lucide-react';
 import { Chessboard, type BoardArrow } from '../components/Chessboard';
 import { RulesEngine } from '../engine/rules';
-import { enumerateDecisions, plyLabel } from '../curriculum/builder';
-import { CardService } from '../services/cards';
-import { gradeSolve, logTacticSession, readTacticSessions, readTacticStates, recordSolve, type TacticGrade } from '../services/tacticsDeck';
+import { plyLabel } from '../curriculum/builder';
+import { gradeSolve, logTacticSession, readTacticSessions, type TacticGrade } from '../services/tacticsDeck';
 import {
   HABITS,
   SET_SIZE,
@@ -21,6 +20,7 @@ import {
   type RematchPosition,
   type SetProgress,
 } from '../services/rematch';
+import { rateElsewhere } from '../services/rateRematch';
 import { clearSearch, getNewGames, onSearch, readFound, searchState } from '../services/recentMistakes';
 import { readCctLog } from '../services/cctLog';
 import { dueIdeas } from '../services/ideaCards';
@@ -52,39 +52,6 @@ const longDate = (iso: string) =>
   new Date(`${iso}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 const shortDate = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const who = (p: RematchPosition) => p.opponent ?? 'Your opponent';
-
-/** Rate the position where it also lives: the drill's review card, or the tactics deck. */
-async function rateElsewhere(p: RematchPosition, won: boolean, san: string, ms: number, hinted: boolean): Promise<void> {
-  if (p.tactic) {
-    recordSolve(readTacticStates(), p.tactic.id, won, ms);
-    return;
-  }
-  if (!p.lesson) return;
-  try {
-    const [card] = await CardService.ensureCards(enumerateDecisions(p.lesson));
-    if (!card) return;
-    const now = Date.now();
-    const rating = CardService.inferRating({
-      wrongFirstTry: !won,
-      hintLevel: hinted ? 1 : 0,
-      responseMs: ms,
-      meanMs: card.responseStats?.meanMs ?? 0,
-      state: card.state,
-      retrievability: CardService.retrievability(card, now),
-      reps: card.reps,
-    });
-    await CardService.review(card.id, rating, {
-      now,
-      responseMs: ms,
-      hintLevel: hinted ? 1 : 0,
-      wrongSan: won ? undefined : san,
-      lessonId: p.lesson.id,
-      sessionId: 'rematch',
-    });
-  } catch (err) {
-    console.warn('Could not rate the review card:', err);
-  }
-}
 
 const Score: React.FC<{ you: number; past: number; pastLabel: string }> = ({ you, past, pastLabel }) => (
   <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-x-3 lg:grid-cols-[auto_auto_1fr] lg:gap-x-8" data-score={`${you}-${past}`}>

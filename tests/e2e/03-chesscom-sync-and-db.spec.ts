@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import type { StoredGame } from '../../src/types/db';
+import { openSection } from './sections';
 
 // The bundled seed the database starts from (read as a file: specs load as ES modules)
 const seed: StoredGame[] = JSON.parse(readFileSync('src/data/seed_hoot65_games.json', 'utf8'));
@@ -85,9 +86,7 @@ test.describe('03. Chess.com Sync, Dexie DB & Game Replay (F07 - F12)', () => {
 
     await page.goto('/');
     // Navigate to Database view
-    const dbTab = page.locator('button:has-text("Game Database"), button:has-text("Database"), [data-tab="database"]').first();
-    await expect(dbTab).toBeVisible();
-    await dbTab.click();
+    await openSection(page, 'database');
     // The seed is in IndexedDB before any test starts
     await expect(page.locator('[data-stat="db-games"]')).toHaveText(String(seed.length), { timeout: 10000 });
   });
@@ -207,7 +206,7 @@ test.describe('03. Chess.com Sync, Dexie DB & Game Replay (F07 - F12)', () => {
     try {
       const other = await fresh.newPage();
       await other.goto(new URL('/my-chess/', page.url()).href);
-      await other.locator('[data-tab="database"]').click();
+      await openSection(other, 'database');
       await expect(other.locator('[data-stat="db-games"]')).toHaveText(String(seed.length), { timeout: 10000 });
       await other.locator('input[type="file"][accept=".json"]').setInputFiles(backup);
       const dialog = other.locator('[data-modal="feedback"]');

@@ -72,6 +72,14 @@ export const patternPath: PatternGroup[] = [
     lessonIds: ['lesson-italian-vs-h6', 'lesson-two-knights-d4', 'lesson-white-vs-philidor', 'lesson-evans-gambit-destruction'],
   },
   {
+    id: 'pattern-three-moves-at-d4',
+    title: 'Three moves at d4',
+    idea:
+      'One plan for the Sicilian as Black: ...g6, ...Bg7 and ...Nc6 all look at d4. White\'s d-pawn decides the rest. If it stays at home or stops on d3, play ...e6, ...Nge7 and ...d5. If it goes to d4 and a piece takes back there, play ...Nf6 and castle. If c3 prepares it, strike with ...d5.',
+    check: 'Where is White\'s d-pawn, and is there a pawn on c3?',
+    lessonIds: ['lesson-black-sicilian-quiet', 'lesson-black-sicilian-open', 'lesson-black-sicilian-c3'],
+  },
+  {
     id: 'pattern-queen-takes-on-g4',
     title: 'The undefended piece on g4',
     idea:

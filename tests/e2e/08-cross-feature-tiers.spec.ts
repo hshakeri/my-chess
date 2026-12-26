@@ -1,9 +1,10 @@
 import { test, expect } from '@playwright/test';
+import { openSection } from './sections';
 
 test.describe('08. Tier 3 Cross-Feature Integration Combinations', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
-    await page.locator('[data-tab="play"]').click();
+    await openSection(page, 'play');
     await expect(page.locator('[data-square="e4"]').first()).toBeVisible({ timeout: 10000 });
   });
 
@@ -90,15 +91,13 @@ test.describe('08. Tier 3 Cross-Feature Integration Combinations', () => {
 
   test('Combination 5: Diagnostic Weakness Detection -> Repertoire Unlock & Lesson Launch', async ({ page }) => {
     // Navigate to Diagnostics
-    const diagTab = page.locator('button:has-text("Opening Diagnostics"), [data-tab="diagnostics"]').first();
-    await diagTab.click();
+    await openSection(page, 'diagnostics');
 
     // Verify Scandinavian leak is shown
     await expect(page.getByText(/Scandinavian|2\.e5/i).first()).toBeVisible();
 
     // Navigate to Lessons to practice the refutation
-    const lessonTab = page.locator('button:has-text("Interactive Lessons"), [data-tab="lessons"]').first();
-    await lessonTab.click();
+    await openSection(page, 'lessons');
 
     // Anti-Scandinavian drill available
     await expect(page.getByText(/Scandinavian|Anti-Scandinavian|Refutation/i).first()).toBeVisible();

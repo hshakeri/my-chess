@@ -1,4 +1,5 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
+import { openSection } from './sections';
 
 /**
  * The Book tab shows every page of the lesson book. The real book is made when the site is published
@@ -41,7 +42,7 @@ test.describe('13. The lesson book, every page, on the Book tab', () => {
     await serveBook(page, await makeBook(browser));
 
     await page.goto('/#/play');
-    await page.locator('[data-tab="book"]').click();
+    await openSection(page, 'book');
     await expect(page).toHaveURL(/#\/book$/);
     const view = page.locator('[data-view="book"]');
     await expect(view.locator('[data-book-pages]')).toHaveText('3 pages', { timeout: 15000 });

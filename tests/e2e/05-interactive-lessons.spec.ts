@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { Chess } from 'chess.js';
 import type { GameDrill } from '../../src/curriculum/gameDrills';
 import type { TacticPosition } from '../../src/services/tacticsDeck';
+import { boardShakes, openSection } from './sections';
 
 // Read as a file: the test runner loads specs as ES modules, where a JSON import needs an attribute
 const gameDrills: { threat: GameDrill[]; free: GameDrill[]; hang: GameDrill[]; mate: GameDrill[] } = JSON.parse(readFileSync('src/data/game_drills.json', 'utf8'));
@@ -13,9 +14,7 @@ test.describe('05. Interactive Lessons, Feedback Loops & Spaced Repetition (F16 
     // These tests drive lesson moves; the board question before each move (CL-5) is tested on its own, with it on
     await page.addInitScript(() => window.localStorage.setItem('my_chess_cct_gate', 'off'));
     await page.goto('/');
-    const lessonTab = page.locator('button:has-text("Interactive Lessons"), button:has-text("Lessons"), [data-tab="lessons"]').first();
-    await expect(lessonTab).toBeVisible();
-    await lessonTab.click();
+    await openSection(page, 'lessons');
     await expect(page.locator('.lessons-view, [data-view="lessons"]').first()).toBeVisible({ timeout: 10000 });
   });
 
@@ -37,9 +36,10 @@ test.describe('05. Interactive Lessons, Feedback Loops & Spaced Repetition (F16 
     await expect(e4Pawn.locator('img')).toBeVisible();
 
     // Deliberate WRONG move: 2. e5?!  The board shakes at once...
+    const shaken = boardShakes(page);
     await e4Pawn.click();
     await page.locator('[data-square="e5"]').click();
-    await expect(page.locator('.animate-shake')).toHaveCount(1);
+    expect(await shaken).toBe(true);
 
     // ...specific instructional feedback names the game the habit comes from...
     const feedback = page.locator('.wrong-move-feedback, [data-feedback="wrong"]').first();
@@ -161,8 +161,7 @@ test.describe('05. Interactive Lessons, Feedback Loops & Spaced Repetition (F16 
 
     // Reload: the review survives in IndexedDB, so the card is no longer due and the queue is one shorter
     await page.reload();
-    const lessonTab = page.locator('button:has-text("Interactive Lessons"), [data-tab="lessons"]').first();
-    await lessonTab.click();
+    await openSection(page, 'lessons');
     await expect(page.locator('button[data-action="review-due"] [data-due-count]')).toHaveAttribute('data-due-count', String(dueBefore - 1));
     await page.locator('[data-lesson-id="lesson-stalemate-catastrophes"]').click();
     await expect(page.locator('[data-lesson-id="lesson-stalemate-catastrophes"]')).not.toContainText(/\bdue\b/);
@@ -613,7 +612,7 @@ test.describe('05. Interactive Lessons, Feedback Loops & Spaced Repetition (F16 
   });
 
   test('The two-minute warm-up asks board questions on positions from your games (CL-5)', async ({ page }) => {
-    await page.locator('[data-tab="practice"]').click();
+    await openSection(page, 'practice');
     await page.locator('[data-today="warmup"]').click();
     const modal = page.locator('[data-modal="warmup"]');
     await expect(modal).toBeVisible();
@@ -639,7 +638,7 @@ test.describe('05. Interactive Lessons, Feedback Loops & Spaced Repetition (F16 
 
   test('Tactics deck: a position from your games, the winning move graded by time, and a wrong one shown the answer (DC-2)', async ({ page }) => {
     // The Rematch page lists the longer exercises: nothing done in a fresh profile; the tactics open the deck
-    await page.locator('[data-tab="practice"]').click();
+    await openSection(page, 'practice');
     await expect(page.locator('[data-section="today"] [data-today]')).toHaveCount(6);
     await expect(page.locator('[data-section="today"]')).toHaveAttribute('data-done', '0');
     await page.locator('[data-today="tactics"]').click();
@@ -726,7 +725,7 @@ test.describe('05. Interactive Lessons, Feedback Loops & Spaced Repetition (F16 
     await expect(summary.locator('[data-due-day]')).toHaveCount(14);
     // Mastery by study-path group: one row per group, and a card played once is not mastered yet
     // (ten since the group "Castle, d4, e5" of 2026-12-25)
-    await expect(summary.locator('[data-mastery-group]')).toHaveCount(10);
+    await expect(summary.locator('[data-mastery-group]')).toHaveCount(11);
     await expect(summary.locator('[data-mastery-group="pattern-castle-d4-e5"]')).toHaveAttribute('data-mastered', '0');
     await expect(summary.locator('[data-mastery-group="pattern-queen-takes-on-g4"]')).toHaveAttribute('data-mastered', '0');
     // The tactics deck in one line: nothing seen yet in a fresh profile
@@ -736,7 +735,7 @@ test.describe('05. Interactive Lessons, Feedback Loops & Spaced Repetition (F16 
   });
 
   test('Plan review: the position a line reaches, the plan on demand, and the student\'s own grade (CL-7)', async ({ page }) => {
-    await page.locator('[data-tab="practice"]').click();
+    await openSection(page, 'practice');
     const button = page.locator('[data-today="plans"]');
     await button.click();
     const modal = page.locator('[data-modal="plans"]');
@@ -824,7 +823,7 @@ test.describe('05b. Lessons on a phone (iPhone viewport)', () => {
 
   test('The lesson picker sits above the board and an opening drill can be played by tapping', async ({ page }) => {
     await page.goto('/');
-    await page.locator('[data-tab="lessons"]').tap();
+    await openSection(page, 'lessons');
     await expect(page.locator('.lessons-view, [data-view="lessons"]').first()).toBeVisible({ timeout: 10000 });
 
     const picker = page.locator('select[data-select="lesson-mobile"]');

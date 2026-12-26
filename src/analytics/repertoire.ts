@@ -473,17 +473,56 @@ export function getRecommendedBlackRepertoire(): RepertoirePlan {
     pgn: toPgn(retiMoves)
   };
 
-  const lines = [advanceLine, classicalLine, slavLine, londonLine, nf3LondonLine, nf3SlavLine, englishLine, retiLine];
+  // The Sicilian, the other defence to 1.e4: the main lines of its three lessons
+  const sicilian = (id: string, name: string, eco: string, movesSan: string[], description: string, keyIdeas: string[]): RepertoireLine => ({
+    id,
+    name,
+    eco,
+    movesSan,
+    description,
+    keyIdeas,
+    moves: buildMoveChain(movesSan, initialFen, {}),
+    pgn: toPgn(movesSan),
+  });
+  const sicilianLines = [
+    sicilian(
+      'black-sicilian-quiet',
+      'Sicilian: White plays Bc4 and d3',
+      'B20',
+      ['e4', 'c5', 'Bc4', 'g6', 'Nf3', 'Bg7', 'O-O', 'Nc6', 'Nc3', 'e6', 'd3', 'Nge7', 'Be3', 'd5', 'exd5', 'exd5', 'Bb3', 'd4'],
+      'Three moves look at d4: ...g6, ...Bg7 and ...Nc6. While the d-pawn stays on d3, ...e6 and ...Nge7 prepare ...d5, which hits the bishop on c4.',
+      ['...Nc6 before ...e6', '...d5 hits the bishop on c4', '...d4 attacks the knight on c3 and the bishop on e3']
+    ),
+    sicilian(
+      'black-sicilian-open',
+      'Sicilian: White plays d4',
+      'B34',
+      ['e4', 'c5', 'Nf3', 'g6', 'd4', 'cxd4', 'Nxd4', 'Bg7', 'Nc3', 'Nc6', 'Be3', 'Nf6', 'Bc4', 'O-O'],
+      'White takes back on d4 with a piece. The bishop on g7 and the knight on c6 both attack it, and Black castles before anything else.',
+      ['Take on d4 at once', '...Bg7 and ...Nc6 attack the knight on d4', 'Castle']
+    ),
+    sicilian(
+      'black-sicilian-c3',
+      'Sicilian: White plays c3',
+      'B22',
+      ['e4', 'c5', 'c3', 'd5', 'exd5', 'Qxd5', 'd4', 'Nc6', 'Nf3', 'Bg4', 'Be2', 'cxd4', 'cxd4', 'e6', 'Nc3', 'Qa5'],
+      'The pawn on c3 takes the b1 knight\'s square, so the queen can stand on d5. Black attacks the pawn on d4.',
+      ['Strike with ...d5', 'The queen is safe on d5 while a pawn stands on c3', '...Nc6 and ...Bg4 look at d4']
+    ),
+  ];
+
+  const lines = [advanceLine, classicalLine, ...sicilianLines, slavLine, londonLine, nf3LondonLine, nf3SlavLine, englishLine, retiLine];
 
   return {
     id: 'repertoire-black-caro-kann-wall',
     color: 'black',
     name: 'Caro-Kann & the c6-d5 Wall',
     description: 'One structure for Black against everything: the pawns go to c6 and d5, the light-squared bishop comes out to f5 before ...e6, and the queen stays home until the minor pieces are out. Against 1.e4 that is the disciplined Caro-Kann (3...Bf5 and 4...Bf5, never a premature ...Bg4); against 1.d4 the same wall gives the Slav after 2.c4 and a Caro-style set-up against the London and 2.Nf3; against 1.c4 and 1.Nf3 Black plays ...c6 first and ...d5 next.',
-    targetOpponentResponses: ['1.e4 (Caro-Kann Defence)', '1.d4 2.c4 (Slav Defence)', '1.d4 2.Bf4 or 2.Nf3 (London and quiet systems)', '1.c4 and 1.Nf3 (...c6 first, then ...d5)'],
+    targetOpponentResponses: ['1.e4 (Caro-Kann Defence or Sicilian)', '1.d4 2.c4 (Slav Defence)', '1.d4 2.Bf4 or 2.Nf3 (London and quiet systems)', '1.c4 and 1.Nf3 (...c6 first, then ...d5)'],
     keyThemes: [
       'Pawns on c6 and d5 against every first move; the light-squared bishop goes to f5 before ...e6',
       'Against the Advance 3.e5 play 3...Bf5, not ...Bg4; against 3.Nc3 take on e4 and play 4...Bf5',
+      'The Sicilian against 1.e4: ...g6, ...Bg7 and ...Nc6 look at d4, and White\'s d-pawn decides between ...Nf6 and ...d5',
       'Slav after 2.c4: ...c6, ...Nf6, ...dxc4 and ...Bf5 once 5.a4 has stopped ...b5',
       'London and 2.Nf3: ...Bf5 to trade the light-squared bishops, then ...Qb6 hits the loose b2 pawn',
       '1.c4 and 1.Nf3: ...c6 first, then ...d5; d4 leads into the Slav and London lines, and without d4 the plan is unchanged'

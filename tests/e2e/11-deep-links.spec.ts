@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { openSection } from './sections';
 
 // Deep links (DC-5): the hash opens a tab, a lesson or a position, and follows what is on screen
 test.describe('11. Deep links', () => {
@@ -16,7 +17,7 @@ test.describe('11. Deep links', () => {
 
     await page.locator('[data-lesson-id="lesson-legals-mate"]').first().click();
     await expect(page).toHaveURL(/#\/lesson\/lesson-legals-mate$/);
-    await page.locator('[data-tab="diagnostics"]').click();
+    await openSection(page, 'diagnostics');
     await expect(page).toHaveURL(/#\/diagnostics$/);
 
     // Back to a lesson link while the app is open

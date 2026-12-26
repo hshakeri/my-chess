@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { boardShakes, openSection } from './sections';
 
 test.describe('09. Tier 4 Real-World User Scenarios (Journeys 1 - 15)', () => {
   let unmocked: string[] = [];
@@ -67,7 +68,7 @@ test.describe('09. Tier 4 Real-World User Scenarios (Journeys 1 - 15)', () => {
   });
 
   test('Scenario 1: Full Game vs Maia 1100 as White with move takeback and PGN export', async ({ page }) => {
-    await page.locator('[data-tab="play"]').click();
+    await openSection(page, 'play');
 
     // Select Maia 1100 Elo
     await page.locator('select[data-select="elo"]').selectOption('1100');
@@ -98,7 +99,7 @@ test.describe('09. Tier 4 Real-World User Scenarios (Journeys 1 - 15)', () => {
   });
 
   test('Scenario 2: Full Game vs Maia 1500 as Black with board flip and move navigation', async ({ page }) => {
-    await page.locator('[data-tab="play"]').click();
+    await openSection(page, 'play');
 
     // Flip board to Black perspective
     await page.locator('button[data-action="flip-board"]').first().click();
@@ -120,8 +121,7 @@ test.describe('09. Tier 4 Real-World User Scenarios (Journeys 1 - 15)', () => {
 
   test('Scenario 3: Zero-Latency Seed Load & Incremental Sync', async ({ page }) => {
     // Navigate to Database view
-    const dbTab = page.locator('button:has-text("Game Database"), [data-tab="database"]').first();
-    await dbTab.click();
+    await openSection(page, 'database');
 
     // Seed games load immediately
     const gameRows = page.locator('[data-game-id], tr.game-row, div.game-card');
@@ -139,8 +139,7 @@ test.describe('09. Tier 4 Real-World User Scenarios (Journeys 1 - 15)', () => {
   });
 
   test('Scenario 4: Weakness Detection on hoot65 Archives', async ({ page }) => {
-    const diagTab = page.locator('button:has-text("Opening Diagnostics"), [data-tab="diagnostics"]').first();
-    await diagTab.click();
+    await openSection(page, 'diagnostics');
 
     const view = page.locator('.diagnostics-view, [data-view="diagnostics"]').first();
     // Flags White Scandinavian 2.e5?! citing game ID
@@ -153,8 +152,7 @@ test.describe('09. Tier 4 Real-World User Scenarios (Journeys 1 - 15)', () => {
   });
 
   test('Scenario 5: Adopting Recommended Repertoire into active study', async ({ page }) => {
-    const diagTab = page.locator('button:has-text("Opening Diagnostics"), [data-tab="diagnostics"]').first();
-    await diagTab.click();
+    await openSection(page, 'diagnostics');
 
     const view = page.locator('.diagnostics-view, [data-view="diagnostics"]').first();
     await view.locator('[data-diag-tab="repertoires"]').click();
@@ -165,15 +163,14 @@ test.describe('09. Tier 4 Real-World User Scenarios (Journeys 1 - 15)', () => {
     // Adopting opens the plan's first line as a lesson, and the choice is remembered
     await expect(page.locator('.lessons-view, [data-view="lessons"]').first()).toBeVisible();
     await expect(page.locator('[data-square="d5"] img')).toBeVisible();
-    await diagTab.click();
+    await openSection(page, 'diagnostics');
     await view.locator('[data-diag-tab="repertoires"]').click();
     await expect(page.locator('button[data-action="adopt-repertoire"]').first()).toHaveAttribute('data-adopted', 'true');
     await expect(page.locator('button[data-action="adopt-repertoire"]').first()).toContainText('Adopted');
   });
 
   test('Scenario 6: Interactive Step-by-Step Opening Drill with feedback loop', async ({ page }) => {
-    const lessonTab = page.locator('button:has-text("Interactive Lessons"), [data-tab="lessons"]').first();
-    await lessonTab.click();
+    await openSection(page, 'lessons');
 
     // The Scandinavian drill opens after 1.e4 d5 with White to move
     await page.locator('[data-lesson-id="lesson-scandinavian-refutation-drill"]').click();
@@ -181,9 +178,10 @@ test.describe('09. Tier 4 Real-World User Scenarios (Journeys 1 - 15)', () => {
     await expect(e4Pawn).toBeVisible();
 
     // Wrong move 2.e5?!: the board shakes, the mistake is explained, 2...d4 is played, then everything rolls back
+    const shaken = boardShakes(page);
     await page.locator('[data-square="e4"]').click();
     await page.locator('[data-square="e5"]').click();
-    await expect(page.locator('.animate-shake')).toHaveCount(1);
+    expect(await shaken).toBe(true);
     await expect(page.locator('[data-feedback="wrong"]').first()).toBeVisible({ timeout: 5000 });
     await expect(page.locator('[data-square="d4"] img[alt="Black p"]')).toBeVisible({ timeout: 3000 });
     await expect(page.locator('[data-square="d4"] img')).toHaveCount(0, { timeout: 5000 });
@@ -200,8 +198,7 @@ test.describe('09. Tier 4 Real-World User Scenarios (Journeys 1 - 15)', () => {
   });
 
   test('Scenario 7: Spaced Repetition Lifecycle (SM-2)', async ({ page }) => {
-    const lessonTab = page.locator('button:has-text("Interactive Lessons"), [data-tab="lessons"]').first();
-    await lessonTab.click();
+    await openSection(page, 'lessons');
 
     // The rating is inferred per decision as the lesson is played; there is no self-grade bar
     await expect(page.locator('[data-grade]')).toHaveCount(0);
@@ -219,8 +216,7 @@ test.describe('09. Tier 4 Real-World User Scenarios (Journeys 1 - 15)', () => {
   });
 
   test('Scenario 8: Printable Worksheet Generation for Physical Board Practice', async ({ page }) => {
-    const wsTab = page.locator('button:has-text("Printable Worksheets"), [data-tab="worksheets"]').first();
-    await wsTab.click();
+    await openSection(page, 'worksheets');
 
     const diagram = page.locator('.print-diagram, .worksheet-board, [data-printable="board"]').first();
     await expect(diagram).toBeVisible();
@@ -230,8 +226,7 @@ test.describe('09. Tier 4 Real-World User Scenarios (Journeys 1 - 15)', () => {
   });
 
   test('Scenario 9: Personalized Weakness Drill Worksheet for hoot65', async ({ page }) => {
-    const wsTab = page.locator('button:has-text("Printable Worksheets"), [data-tab="worksheets"]').first();
-    await wsTab.click();
+    await openSection(page, 'worksheets');
 
     const hootDrill = page.locator('.worksheet-item', { hasText: 'hoot65 Weakness Drill' }).first();
     await expect(hootDrill).toBeVisible();
@@ -241,8 +236,7 @@ test.describe('09. Tier 4 Real-World User Scenarios (Journeys 1 - 15)', () => {
   });
 
   test('Scenario 10: Manual PGN Upload with Deduplication', async ({ page }) => {
-    const dbTab = page.locator('button:has-text("Game Database"), [data-tab="database"]').first();
-    await dbTab.click();
+    await openSection(page, 'database');
 
     const game = '[Event "Casual"]\n[Site "Local"]\n[Date "2026.10.26"]\n[White "hoot65"]\n[Black "Club Friend"]\n[Result "0-1"]\n\n1. e4 c6 2. d4 d5 0-1';
     const dialog = page.locator('[data-modal="feedback"]');
@@ -258,15 +252,14 @@ test.describe('09. Tier 4 Real-World User Scenarios (Journeys 1 - 15)', () => {
   });
 
   test('Scenario 11: Full Database Backup & Restore Round-Trip', async ({ page }) => {
-    const dbTab = page.locator('button:has-text("Game Database"), [data-tab="database"]').first();
-    await dbTab.click();
+    await openSection(page, 'database');
 
     const exportBtn = page.locator('button[data-action="export-json"], button:has-text("Export")').first();
     await expect(exportBtn).toBeVisible();
   });
 
   test('Scenario 12: Custom Position Setup & Endgame Practice (Lucena Position)', async ({ page }) => {
-    await page.locator('[data-tab="play"]').click();
+    await openSection(page, 'play');
 
     const setupBtn = page.locator('button[data-action="setup-position"]').first();
     await setupBtn.click();
@@ -281,7 +274,7 @@ test.describe('09. Tier 4 Real-World User Scenarios (Journeys 1 - 15)', () => {
   });
 
   test('Scenario 13: Offline & Worker Fallback Resilience', async ({ page }) => {
-    await page.locator('[data-tab="play"]').click();
+    await openSection(page, 'play');
 
     // Make move 1. e4
     await page.locator('[data-square="e2"]').click();
@@ -295,7 +288,7 @@ test.describe('09. Tier 4 Real-World User Scenarios (Journeys 1 - 15)', () => {
   });
 
   test('Scenario 14: Move History Scrubbing during Live Game', async ({ page }) => {
-    await page.locator('[data-tab="play"]').click();
+    await openSection(page, 'play');
 
     // Turn off engine
     await page.locator('button[data-engine-color="none"]').click();

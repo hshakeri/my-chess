@@ -565,6 +565,29 @@
    "color": "white"
   },
   {
+   "kind": "win",
+   "ply": 20,
+   "fenBefore": "r1b1k2r/pppp1Bpp/2n5/4P3/3N2nq/8/PPP2PPP/RN1Q1RK1 b kq - 0 10",
+   "lastSan": "Kf8",
+   "played": "h3",
+   "target": "",
+   "line": [
+    "Nf3",
+    "Qe7",
+    "Bb3",
+    "Ngxe5",
+    "Nc3"
+   ],
+   "accepted": [
+    "Nf3"
+   ],
+   "id": "win-187648314838-20",
+   "url": "https://www.chess.com/game/live/187648314838",
+   "date": "2026-11-20",
+   "opponent": "daguerdi",
+   "color": "white"
+  },
+  {
    "kind": "free",
    "ply": 16,
    "fenBefore": "r1b1k1nr/pppp1p1p/5qp1/2bNp3/2B1P3/3Q4/PPnP1PPP/R1BK2NR b kq - 1 8",
@@ -580,6 +603,29 @@
    "date": "2026-11-19",
    "opponent": "andres8818",
    "color": "white"
+  },
+  {
+   "kind": "win",
+   "ply": 25,
+   "fenBefore": "r2qk2r/ppp3pp/6b1/2b1np2/4n1P1/2P4P/PP1NPPBB/R2Q1RK1 w kq - 0 13",
+   "lastSan": "Bxe5",
+   "played": "fxg4",
+   "target": "",
+   "line": [
+    "Qxd2",
+    "Bxg7",
+    "Qxd1",
+    "Raxd1",
+    "Rg8"
+   ],
+   "accepted": [
+    "Qxd2"
+   ],
+   "id": "win-187445612336-25",
+   "url": "https://www.chess.com/game/live/187445612336",
+   "date": "2026-11-18",
+   "opponent": "hibard00",
+   "color": "black"
   },
   {
    "kind": "hang",

@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { openSection } from './sections';
 
 // The opening book is the archive opponents' own moves, drawn by frequency (DC-6)
 const book = JSON.parse(readFileSync('src/data/openingBook.json', 'utf8')) as Record<string, Array<{ san: string }>>;
@@ -7,7 +8,7 @@ const book = JSON.parse(readFileSync('src/data/openingBook.json', 'utf8')) as Re
 test.describe('02. Human-Like Maia Engine Opponent (F05 - F06)', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
-    await page.locator('[data-tab="play"]').click();
+    await openSection(page, 'play');
     await expect(page.locator('[data-square="e4"]').first()).toBeVisible();
   });
 

@@ -1,14 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
+import { openSection } from './sections';
 
 test.describe('04. Personalized Diagnostics & Repertoire Recommendation (F13 - F15)', () => {
   test.beforeEach(async ({ page }) => {
     // These tests drive lesson moves; the board question before each move (CL-5) is tested on its own, with it on
     await page.addInitScript(() => window.localStorage.setItem('my_chess_cct_gate', 'off'));
     await page.goto('/');
-    const diagTab = page.locator('button:has-text("Opening Diagnostics"), button:has-text("Diagnostics"), [data-tab="diagnostics"]').first();
-    await expect(diagTab).toBeVisible();
-    await diagTab.click();
+    await openSection(page, 'diagnostics');
     await expect(page.locator('.diagnostics-view, [data-view="diagnostics"]').first()).toBeVisible({ timeout: 10000 });
   });
 
@@ -141,6 +140,8 @@ test.describe('04. Personalized Diagnostics & Repertoire Recommendation (F13 - F
     await expect(panel.locator('select[data-select="batch-size"]')).toHaveValue('10');
     // The habit scorecard reads the opening habits from every game; the board habit waits for reviews
     const habits = panel.locator('[data-section="habits"]');
+    // It replays all 301 games between frames, and counts them on the page meanwhile
+    await expect(habits).toBeVisible({ timeout: 20000 });
     for (const key of ['castled', 'developed', 'queen_home']) {
       await expect(habits.locator(`[data-habit="${key}"]`)).toHaveAttribute('data-rate', /^0\.\d{3}$/);
     }

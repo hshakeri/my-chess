@@ -18,7 +18,17 @@ export type BoardCueColor = 'green' | 'red' | 'yellow' | 'blue';
 export interface BoardArrow {
   from: string;
   to: string;
-  color?: BoardCueColor;
+  /** One of the cue colours, or any CSS colour (a hint's arrow has the colour of its mark). */
+  color?: BoardCueColor | (string & {});
+  /** A short label on the arrow: a hint's place in the order. */
+  label?: string;
+}
+
+/** A sign in the corner of a square: the mark of the move that went there. */
+export interface BoardBadge {
+  square: string;
+  sign: string;
+  color: string;
 }
 
 export interface BoardHighlight {
@@ -26,7 +36,7 @@ export interface BoardHighlight {
   color?: BoardCueColor;
 }
 
-/** At most this many arrows and this many highlights are drawn (sparse cues). */
+/** At most this many arrows and this many highlights are drawn (sparse cues), unless `maxArrows` allows more. */
 export const MAX_BOARD_CUES = 3;
 
 const CUE_FILL: Record<string, string> = {
@@ -49,6 +59,8 @@ export interface ChessboardProps {
   arrows?: BoardArrow[];
   /** Coaching square highlights drawn as an SVG overlay (first three are used). */
   highlights?: BoardHighlight[];
+  maxArrows?: number;
+  badge?: BoardBadge | null;
   /** When set, a click on any square answers a board question (CL-5) instead of moving a piece. */
   onSquarePick?: (square: Square) => void;
   className?: string;
@@ -89,6 +101,8 @@ export const Chessboard: React.FC<ChessboardProps> = ({
   customSquareStyles = {},
   arrows = [],
   highlights = [],
+  maxArrows = MAX_BOARD_CUES,
+  badge = null,
   onSquarePick,
   className = '',
 }) => {
@@ -183,9 +197,9 @@ export const Chessboard: React.FC<ChessboardProps> = ({
     return { x: fx + 0.5, y: ry + 0.5 };
   };
 
-  const visibleArrows = arrows.slice(0, MAX_BOARD_CUES);
+  const visibleArrows = arrows.slice(0, maxArrows);
   const visibleHighlights = highlights.slice(0, MAX_BOARD_CUES);
-  const hasOverlay = visibleArrows.length > 0 || visibleHighlights.length > 0;
+  const hasOverlay = visibleArrows.length > 0 || visibleHighlights.length > 0 || !!badge;
   const cueColors = Array.from(
     new Set([...visibleArrows, ...visibleHighlights].map((c) => c.color || 'green'))
   );
@@ -431,7 +445,7 @@ export const Chessboard: React.FC<ChessboardProps> = ({
             {cueColors.map((color) => (
               <marker
                 key={color}
-                id={`arrowhead-${overlayId}-${color}`}
+                id={`arrowhead-${overlayId}-${color.replace('#', '')}`}
                 viewBox="0 0 10 10"
                 refX="7"
                 refY="5"
@@ -487,10 +501,45 @@ export const Chessboard: React.FC<ChessboardProps> = ({
                 strokeWidth={0.17}
                 strokeLinecap="round"
                 opacity={0.85}
-                markerEnd={`url(#arrowhead-${overlayId}-${color})`}
+                markerEnd={`url(#arrowhead-${overlayId}-${color.replace('#', '')})`}
               />
             );
           })}
+          {visibleArrows.map((a, idx) => {
+            const from = squareCentre(a.from);
+            const to = squareCentre(a.to);
+            if (!a.label || !from || !to) return null;
+            // Past the middle, where two arrows from one square or to one square are apart; ahead of a short
+            // arrow, which it would cover
+            const len = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+            const t = len < 1.5 ? 1 + 0.27 / len : 0.55;
+            const x = from.x + (to.x - from.x) * t;
+            const y = from.y + (to.y - from.y) * t;
+            return (
+              <g key={`no-${idx}`} data-arrow-label={a.label}>
+                <circle cx={x} cy={y} r={0.2} fill={CUE_FILL[a.color || 'green'] || a.color} stroke="#fff" strokeWidth={0.035} />
+                <text x={x} y={y} dy="0.09" textAnchor="middle" fontSize={0.27} fontWeight={800} fill="#fff">
+                  {a.label}
+                </text>
+              </g>
+            );
+          })}
+          {badge &&
+            (() => {
+              const c = squareCentre(badge.square);
+              if (!c) return null;
+              // On the corner of the square, and inside the board at its edges
+              const x = Math.min(c.x + 0.42, 7.72);
+              const y = Math.max(c.y - 0.42, 0.28);
+              return (
+                <g data-badge={badge.sign} data-badge-square={badge.square} className="board-badge" style={{ transformOrigin: `${x}px ${y}px` }}>
+                  <circle cx={x} cy={y} r={0.25} fill={badge.color} stroke="#fff" strokeWidth={0.04} />
+                  <text x={x} y={y} dy="0.105" textAnchor="middle" fontSize={0.3} fontWeight={800} fill="#fff">
+                    {badge.sign}
+                  </text>
+                </g>
+              );
+            })()}
         </svg>
       )}
 

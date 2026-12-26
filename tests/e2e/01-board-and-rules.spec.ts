@@ -1,10 +1,11 @@
 import { test, expect } from '@playwright/test';
+import { openSection } from './sections';
 
 test.describe('01. 2D Chessboard & Rules Engine (F01 - F04)', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
     // Ensure we are on the Play tab
-    await page.locator('[data-tab="play"]').click();
+    await openSection(page, 'play');
     // Wait for the chessboard to be visible
     await expect(page.locator('[data-square="e4"]').first()).toBeVisible({ timeout: 10000 });
   });
@@ -251,7 +252,7 @@ test.describe('01. 2D Chessboard & Rules Engine (F01 - F04)', () => {
 test.describe('01d. The board question in games (CL-5)', () => {
   test('switched on, each of your moves waits for the question about Maia\'s last move', async ({ page }) => {
     await page.goto('/');
-    await page.locator('[data-tab="play"]').click();
+    await openSection(page, 'play');
     await page.locator('input[data-toggle="play-gate"]').check();
     // White's first move has no engine move before it: no question
     await page.locator('[data-square="e2"]').click();
@@ -276,9 +277,9 @@ test.describe('01d. The board question in games (CL-5)', () => {
   test("Today's game step opens the Play tab against Maia with both checks on", async ({ page }) => {
     await page.goto('/');
     // Two players on the board first: the step gives Maia the other side
-    await page.locator('[data-tab="play"]').click();
+    await openSection(page, 'play');
     await page.locator('button[data-engine-color="none"]').click();
-    await page.locator('[data-tab="practice"]').click();
+    await openSection(page, 'practice');
     const step = page.locator('[data-section="today"] [data-today="game"]');
     await expect(step).toHaveAttribute('data-done', 'false');
     await step.click();
@@ -327,7 +328,7 @@ test.describe('01c. Practice clock (DC-3)', () => {
   test('10+0: the clock of the side to move runs, a move stops it, and a flag ends the game', async ({ page }) => {
     await page.clock.install();
     await page.goto('/');
-    await page.locator('[data-tab="play"]').click();
+    await openSection(page, 'play');
     await page.locator('button[data-engine-color="none"]').click();
     await page.locator('select[data-select="practice-clock"]').selectOption('600+0');
     const white = page.locator('[data-clock-side="w"]');
@@ -371,9 +372,9 @@ test.describe('01b. Phone play (iPhone viewport)', () => {
     // No horizontal page scroll
     const widths = await page.evaluate(() => ({ doc: document.documentElement.scrollWidth, win: window.innerWidth }));
     expect(widths.doc).toBeLessThanOrEqual(widths.win);
-    // The sections are a bar at the foot of the screen
-    await expect(page.locator('[data-tab="lessons"]')).toContainText('Lessons');
-    expect((await page.locator('[data-tab="lessons"]').boundingBox())!.y).toBeGreaterThan(boardBox.y);
+    // The sections wait in the menu, and one tap leads back to the board
+    await expect(page.locator('[data-tab="lessons"]')).toBeHidden();
+    await expect(page.locator('[data-action="to-board"]')).toBeVisible();
 
     await page.locator('[data-square="e2"]').tap();
     await page.locator('[data-square="e4"]').tap();
