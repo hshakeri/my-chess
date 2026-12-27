@@ -51,6 +51,18 @@ describe('Chessboard coaching overlay (arrows and highlights)', () => {
     expect(html).toMatch(/marker-end="url\(#arrowhead-[^#)]+\)"/);
   });
 
+  it('keeps the numbers of arrows on one line apart: one step and two steps of a pawn, two bishop moves on a diagonal', () => {
+    const numbers = (moves: string[]) => {
+      const html = renderBoard({ orientation: 'b', maxArrows: 4, arrows: moves.map((s, k) => ({ from: s.slice(0, 2), to: s.slice(2), label: String(k + 1) })) });
+      return [...html.matchAll(/data-arrow-label="(\d)"><circle cx="([\d.]+)" cy="([\d.]+)"/g)].map((m) => ({ x: Number(m[2]), y: Number(m[3]) }));
+    };
+    for (const moves of [['d8b6', 'd7d6', 'g7g6', 'd7d5'], ['d7d5', 'd7d6'], ['c8g4', 'c8f5'], ['e2e4', 'd2d4', 'e2e3', 'd2d3']]) {
+      const at = numbers(moves);
+      expect(at, moves.join(' ')).toHaveLength(moves.length);
+      at.forEach((p, i) => at.slice(i + 1).forEach((q) => expect(Math.hypot(p.x - q.x, p.y - q.y), moves.join(' ')).toBeGreaterThanOrEqual(0.4)));
+    }
+  });
+
   it('puts a move\'s mark on the corner of its square, inside the board at the edge', () => {
     const html = renderBoard({ badge: { square: 'h8', sign: '!!', color: '#1baca6' } });
     expect(html).toContain('data-badge="!!"');

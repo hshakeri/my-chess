@@ -170,9 +170,12 @@ describe('LessonsView interactions (jsdom)', () => {
     });
     const farFuture = Date.now() + 30 * 24 * 60 * 60 * 1000;
     const all = await CardService.getAllCards();
-    // In one write: one update per card took longer with every lesson added
-    await db.cards.bulkPut(all.filter((c) => c.id !== STALEMATE_KEY).map((c) => ({ ...c, due: farFuture })));
     cleanup();
+    // Written to an empty table: the simulated database takes seconds to overwrite this many cards, and longer
+    // with every lesson added
+    await db.cards.clear();
+    await db.cards.bulkPut(all.map((c) => (c.id === STALEMATE_KEY ? c : { ...c, due: farFuture })));
+    expect(await db.cards.count()).toBe(all.length);
 
     render(<LessonsView initialLessonId="lesson-legals-mate" />);
     await waitFor(() => expect(document.querySelector('[data-due-count]')?.getAttribute('data-due-count')).toBe('1'), { timeout: 4000 });

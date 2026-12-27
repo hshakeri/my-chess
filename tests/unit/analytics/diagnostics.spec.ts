@@ -407,17 +407,17 @@ describe('Repertoire divergence (CL-4)', () => {
   });
 
   it('matches positions, not move orders: the 2.Nf3 move orders join the London and Slav lines and are judged by their continuations', () => {
-    // 1.d4 d5 2.Nf3 c6 3.Bf4 Bf5 4.e3 e6 5.Bd3 Bxd3 6.Qxd3 is the London line by transposition; 6...Nf6 instead of 6...Qb6
-    const london = synthetic(['d4', 'd5', 'Nf3', 'c6', 'Bf4', 'Bf5', 'e3', 'e6', 'Bd3', 'Bxd3', 'Qxd3', 'Nf6'], 'black');
+    // 1.d4 Nf6 2.Nf3 c6 3.Bf4 Qb6 4.b3 d5 5.e3 Bf5 6.Bd3 is the London line by transposition; 6...e6 instead of 6...Bxd3
+    const london = synthetic(['d4', 'Nf6', 'Nf3', 'c6', 'Bf4', 'Qb6', 'b3', 'd5', 'e3', 'Bf5', 'Bd3', 'e6'], 'black');
     expect(detectRepertoireDivergence(london, blackTree, 'black', { lineNames })).toMatchObject({
       ply: 12,
-      playedSan: 'Nf6',
-      bookSan: 'Qb6',
+      playedSan: 'e6',
+      bookSan: 'Bxd3',
       lineName: 'The c6-d5 wall vs the London (2.Bf4)',
-      fen: fenAfter(['d4', 'd5', 'Nf3', 'c6', 'Bf4', 'Bf5', 'e3', 'e6', 'Bd3', 'Bxd3', 'Qxd3']),
+      fen: fenAfter(['d4', 'Nf6', 'Nf3', 'c6', 'Bf4', 'Qb6', 'b3', 'd5', 'e3', 'Bf5', 'Bd3']),
     });
-    // 2.Nf3 c6 3.c4 Nf6 is the Slav; after the transposition the 2.c4 line's 7...Bb4 is the book move
-    const slav = synthetic(['d4', 'd5', 'Nf3', 'c6', 'c4', 'Nf6', 'Nc3', 'dxc4', 'a4', 'Bf5', 'e3', 'e6', 'Bxc4', 'Be7'], 'black');
+    // 2.Nf3 c6 3.c4 d5 is the Slav; after the transposition the 2.c4 line's 7...Bb4 is the book move
+    const slav = synthetic(['d4', 'Nf6', 'Nf3', 'c6', 'c4', 'd5', 'Nc3', 'dxc4', 'a4', 'Bf5', 'e3', 'e6', 'Bxc4', 'Be7'], 'black');
     expect(detectRepertoireDivergence(slav, blackTree, 'black', { lineNames })).toMatchObject({
       ply: 14,
       playedSan: 'Be7',
@@ -476,15 +476,14 @@ describe('Repertoire divergence (CL-4)', () => {
       if (deficit(a) === deficit(b)) expect(a.games).toBeGreaterThanOrEqual(b.games);
     }
 
-    // The maintainer's decision shows up in the data: 1...Nf6 against 1.d4 in 29 games is the biggest leak
-    const top = leaks[0];
-    expect(top).toMatchObject({ color: 'black', playedSan: 'Nf6', bookSan: 'd5', games: 29 });
-    expect(top.fenKey).toBe(fenKey(fenAfter(['d4'])));
-    expect(top.lineName).toBe('Slav Defence: the c6-d5 wall vs 2.c4');
-    expect(top.score).toBeCloseTo(0.379, 3);
-    expect(top.scoreOther).toBeCloseTo(0.508, 3);
-    // scoreOther is measured on the other Black games (151 - 29)
-    expect(top.deviations[0].impact?.gamesWithout).toBe(151 - 29);
+    // Since 2026-12-27 the wall starts with hoot65's own 1...Nf6, so that move (29 games) is no leak any more;
+    // what shows instead is 2.Nc3 c6, which allows 3.e4
+    expect(leaks.some((l) => l.color === 'black' && l.playedSan === 'Nf6' && l.fenKey === fenKey(fenAfter(['d4'])))).toBe(false);
+    const nc3 = leaks.find((l) => l.color === 'black' && l.fenKey === fenKey(fenAfter(['d4', 'Nf6', 'Nc3'])))!;
+    expect(nc3).toMatchObject({ playedSan: 'c6', bookSan: 'd5', games: 6, lineName: 'The c6-d5 wall vs 2.Nc3' });
+    expect(nc3.score).toBeCloseTo(0.5, 3);
+    // scoreOther is measured on the other Black games (151 - 6)
+    expect(nc3.deviations[0].impact?.gamesWithout).toBe(151 - 6);
 
     // The 15 Scandinavian 2.e5 games are one White leak; the Evans 4.b4 is in the plan and never a leak
     const scandi = leaks.find((l) => l.color === 'white' && l.playedSan === 'e5' && l.bookSan === 'exd5')!;

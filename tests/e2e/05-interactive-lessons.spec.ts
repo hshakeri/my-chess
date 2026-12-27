@@ -725,7 +725,7 @@ test.describe('05. Interactive Lessons, Feedback Loops & Spaced Repetition (F16 
     await expect(summary.locator('[data-due-day]')).toHaveCount(14);
     // Mastery by study-path group: one row per group, and a card played once is not mastered yet
     // (ten since the group "Castle, d4, e5" of 2026-12-25)
-    await expect(summary.locator('[data-mastery-group]')).toHaveCount(12);
+    await expect(summary.locator('[data-mastery-group]')).toHaveCount(13);
     await expect(summary.locator('[data-mastery-group="pattern-castle-d4-e5"]')).toHaveAttribute('data-mastered', '0');
     await expect(summary.locator('[data-mastery-group="pattern-queen-takes-on-g4"]')).toHaveAttribute('data-mastered', '0');
     // The tactics deck in one line: nothing seen yet in a fresh profile

@@ -145,22 +145,25 @@ describe('Repertoire Engine & Tailored Repertoire Generator', () => {
       expect(lineIds).toContain('black-wall-vs-london');
       expect(lineIds).toContain('black-wall-vs-nf3-bf4');
       expect(lineIds).toContain('black-wall-vs-nf3-c4');
+      expect(lineIds).toContain('black-wall-vs-nc3');
+      expect(lineIds).toContain('black-wall-vs-bg5');
       expect(lineIds).toContain('black-wall-vs-english');
       expect(lineIds).toContain('black-wall-vs-reti');
       expect(lineIds).not.toContain('black-kings-indian-defense');
 
-      // Against 1.c4 and 1.Nf3 the c-pawn goes first and ...d5 follows
+      // Against 1.c4 and 1.Nf3 the c-pawn goes first; 1.Nf3 c6 2.d4 Nf6 joins the 1.d4 lines
       for (const line of rep.lines.filter((l) => l.movesSan[0] === 'c4' || l.movesSan[0] === 'Nf3')) {
         expect(line.movesSan[1]).toBe('c6');
-        expect(line.movesSan[3]).toBe('d5');
+        expect(line.movesSan[3]).toBe(line.movesSan[2] === 'd4' ? 'Nf6' : 'd5');
       }
 
-      // Against 1.d4 every line answers 1...d5 and puts a pawn on c6 by move three
+      // Against 1.d4 every line starts with hoot65's own 1...Nf6 (since 2026-12-27) and then ...c6; only a
+      // knight on c3 is met by ...d5 first
       for (const line of rep.lines.filter((l) => l.movesSan[0] === 'd4')) {
-        expect(line.movesSan[1]).toBe('d5');
-        expect(line.movesSan.slice(0, 6)).toContain('c6');
+        expect(line.movesSan[1]).toBe('Nf6');
+        expect(line.movesSan[3]).toBe(line.movesSan[2] === 'Nc3' ? 'd5' : 'c6');
+        expect(line.movesSan.slice(0, 8)).toContain('c6');
       }
-      expect(rep.lines.some((l) => l.movesSan[1] === 'Nf6')).toBe(false);
       expect(rep.description).not.toContain("King's Indian");
       expect(rep.keyThemes.join(' ')).not.toContain("King's Indian");
     });
@@ -206,7 +209,7 @@ describe('Repertoire Engine & Tailored Repertoire Generator', () => {
       const rep = getRecommendedBlackRepertoire();
       const slav = rep.lines.find((l) => l.id === 'black-slav-wall')!;
       expect(slav.movesSan).toEqual([
-        'd4', 'd5', 'c4', 'c6', 'Nf3', 'Nf6', 'Nc3', 'dxc4', 'a4', 'Bf5',
+        'd4', 'Nf6', 'c4', 'c6', 'Nc3', 'd5', 'Nf3', 'dxc4', 'a4', 'Bf5',
         'e3', 'e6', 'Bxc4', 'Bb4', 'O-O', 'O-O',
       ]);
       // The ...Bb4 commentary claims a pin on c3 against the king on e1 through an empty d2: check it on the board
@@ -218,24 +221,24 @@ describe('Repertoire Engine & Tailored Repertoire Generator', () => {
       expect(slav.moves[13].commentary).toMatch(/pins the c3 knight/);
     });
 
-    it('meets the London with ...Bf5, the bishop trade and ...Qb6 against the loose b2 pawn', () => {
+    it('meets the London with ...Qb6 against the loose b2 pawn, then ...d5, ...Bf5 and the bishop trade', () => {
       const rep = getRecommendedBlackRepertoire();
       const london = rep.lines.find((l) => l.id === 'black-wall-vs-london')!;
-      expect(london.movesSan.slice(0, 12)).toEqual(['d4', 'd5', 'Bf4', 'c6', 'e3', 'Bf5', 'Nf3', 'e6', 'Bd3', 'Bxd3', 'Qxd3', 'Qb6']);
+      expect(london.movesSan.slice(0, 12)).toEqual(['d4', 'Nf6', 'Bf4', 'c6', 'e3', 'Qb6', 'b3', 'd5', 'Nf3', 'Bf5', 'Bd3', 'Bxd3']);
       // b2 is undefended before ...Qb6 and attacked after it: the commentary's claim, on the board
-      const before = new Chess(london.moves[10].fen);
+      const before = new Chess(london.moves[4].fen);
       expect(before.isAttacked('b2', 'w')).toBe(false);
-      const after = new Chess(london.moves[11].fen);
+      const after = new Chess(london.moves[5].fen);
       expect(after.isAttacked('b2', 'b')).toBe(true);
-      expect(london.moves[11].commentary).toMatch(/b2/);
+      expect(london.moves[5].commentary).toMatch(/b2/);
     });
 
     it('serializes valid PGN for all Black repertoire lines', () => {
       const rep = getRecommendedBlackRepertoire();
       expect(rep.pgn).toBeDefined();
       expect(rep.pgn).toContain('1. e4 c6 2. d4 d5');
-      expect(rep.pgn).toContain('1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 dxc4 5. a4 Bf5');
-      expect(rep.pgn).toContain('1. d4 d5 2. Bf4 c6 3. e3 Bf5');
+      expect(rep.pgn).toContain('1. d4 Nf6 2. c4 c6 3. Nc3 d5 4. Nf3 dxc4 5. a4 Bf5');
+      expect(rep.pgn).toContain('1. d4 Nf6 2. Bf4 c6 3. e3 Qb6 4. b3 d5');
     });
 
     it('does not cite page numbers in its attributions', () => {
@@ -294,25 +297,25 @@ describe('Repertoire Engine & Tailored Repertoire Generator', () => {
       expect(exd5.lineIds).toEqual(['white-scandi-refutation']);
     });
 
-    it('merges transpositions: 2.Nf3 c6 3.Bf4 Bf5 4.e3 e6 and 2.Bf4 c6 3.e3 Bf5 4.Nf3 e6 are one node with both lines, and the London continuation follows', () => {
-      const viaLondon = pathNode(blackTree, ['d4', 'd5', 'Bf4', 'c6', 'e3', 'Bf5', 'Nf3', 'e6']);
-      const viaNf3 = pathNode(blackTree, ['d4', 'd5', 'Nf3', 'c6', 'Bf4', 'Bf5', 'e3', 'e6']);
+    it('merges transpositions: 2.Nf3 c6 3.Bf4 Qb6 4.b3 d5 5.e3 Bf5 and 2.Bf4 c6 3.e3 Qb6 4.b3 d5 5.Nf3 Bf5 are one node with both lines, and the London continuation follows', () => {
+      const viaLondon = pathNode(blackTree, ['d4', 'Nf6', 'Bf4', 'c6', 'e3', 'Qb6', 'b3', 'd5', 'Nf3', 'Bf5']);
+      const viaNf3 = pathNode(blackTree, ['d4', 'Nf6', 'Nf3', 'c6', 'Bf4', 'Qb6', 'b3', 'd5', 'e3', 'Bf5']);
       expect(viaNf3).toBe(viaLondon);
       expect(viaLondon.lineIds).toEqual(expect.arrayContaining(['black-wall-vs-london', 'black-wall-vs-nf3-bf4']));
       expect(viaLondon.children.map((c) => c.san)).toEqual(['Bd3']);
-      expect(fenKey(viaLondon.fen)).toBe(fenKey(fenAfter(['d4', 'd5', 'Nf3', 'c6', 'Bf4', 'Bf5', 'e3', 'e6'])));
+      expect(fenKey(viaLondon.fen)).toBe(fenKey(fenAfter(['d4', 'Nf6', 'Nf3', 'c6', 'Bf4', 'Qb6', 'b3', 'd5', 'e3', 'Bf5'])));
 
-      const slavViaC4 = pathNode(blackTree, ['d4', 'd5', 'c4', 'c6', 'Nf3', 'Nf6']);
-      const slavViaNf3 = pathNode(blackTree, ['d4', 'd5', 'Nf3', 'c6', 'c4', 'Nf6']);
+      const slavViaC4 = pathNode(blackTree, ['d4', 'Nf6', 'c4', 'c6', 'Nc3', 'd5', 'Nf3', 'dxc4']);
+      const slavViaNf3 = pathNode(blackTree, ['d4', 'Nf6', 'Nf3', 'c6', 'c4', 'd5', 'Nc3', 'dxc4']);
       expect(slavViaNf3).toBe(slavViaC4);
       expect(slavViaC4.lineIds).toEqual(expect.arrayContaining(['black-slav-wall', 'black-wall-vs-nf3-c4']));
       // Past the transposition the 2.c4 line continues to the end
-      expect(pathNode(slavViaNf3, ['Nc3', 'dxc4', 'a4', 'Bf5', 'e3', 'e6', 'Bxc4', 'Bb4', 'O-O', 'O-O']).children).toEqual([]);
+      expect(pathNode(slavViaNf3, ['a4', 'Bf5', 'e3', 'e6', 'Bxc4', 'Bb4', 'O-O', 'O-O']).children).toEqual([]);
 
-      // 1.Nf3 c6 2.d4 d5 is 1.d4 d5 2.Nf3 c6: the two entry nodes (last moves d5 and c6) share the
+      // 1.Nf3 c6 2.d4 Nf6 is 1.d4 Nf6 2.Nf3 c6: the two entry nodes (last moves Nf6 and c6) share the
       // position's continuations and lines, so the London and Slav lines follow from both
-      const viaReti = pathNode(blackTree, ['Nf3', 'c6', 'd4', 'd5']);
-      const viaD4 = pathNode(blackTree, ['d4', 'd5', 'Nf3', 'c6']);
+      const viaReti = pathNode(blackTree, ['Nf3', 'c6', 'd4', 'Nf6']);
+      const viaD4 = pathNode(blackTree, ['d4', 'Nf6', 'Nf3', 'c6']);
       expect(viaReti.children).toBe(viaD4.children);
       expect(viaReti.lineIds).toBe(viaD4.lineIds);
       expect(viaReti.lineIds).toEqual(expect.arrayContaining(['black-wall-vs-reti', 'black-wall-vs-nf3-bf4', 'black-wall-vs-nf3-c4']));

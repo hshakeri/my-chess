@@ -313,16 +313,17 @@ export function getRecommendedBlackRepertoire(): RepertoirePlan {
     pgn: '1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5! 5. Ng3 Bg6 6. h4 h6 7. Nf3 Nd7 8. h5 Bh7 9. Bd3 Bxd3 10. Qxd3 e6'
   };
 
-  // Line 3: the c6-d5 wall against 2.c4: the Slav (Dutch variation with 5...Bf5)
+  // Lines 3 to 6b: the c6-d5 wall against 1.d4, from hoot65's own 1...Nf6 (the order is ...Nf6, ...c6, ...d5;
+  // only 2.Nc3 is met by 2...d5 at once). Main lines of the three lessons in src/curriculum/wallPlan.ts.
   const slavMoves = [
-    'd4', 'd5', 'c4', 'c6', 'Nf3', 'Nf6', 'Nc3', 'dxc4', 'a4', 'Bf5',
+    'd4', 'Nf6', 'c4', 'c6', 'Nc3', 'd5', 'Nf3', 'dxc4', 'a4', 'Bf5',
     'e3', 'e6', 'Bxc4', 'Bb4', 'O-O', 'O-O'
   ];
   const slavAnnotations: Record<number, { commentary?: string; annotation?: string; tacticalMotif?: string; isKeyMove?: boolean }> = {
-    2: { commentary: 'The same pawn as against 1.e4: d5 claims the centre and c6 will support it.', isKeyMove: true },
-    4: { commentary: 'The Slav. c6 supports d5 and keeps the c8 bishop\'s diagonal open, which ...e6 would close.', isKeyMove: true },
-    6: { commentary: 'Develop the knight first; ...dxc4 waits until White has put the b1 knight on c3.' },
-    8: { commentary: 'Take the pawn now that Nc3 is played. White spends a move on 5.a4 to stop ...b5 holding it; otherwise 5...b5 is available.', tacticalMotif: 'Central capture', isKeyMove: true },
+    2: { commentary: 'Your own first move. It stops e4 for now.', isKeyMove: true },
+    4: { commentary: 'c6 prepares ...d5, so that a pawn takes back there.', isKeyMove: true },
+    6: { commentary: 'The wall. The pawn stops e4 and attacks c4.', isKeyMove: true },
+    8: { commentary: 'White has not played e3, so nothing guards c4: take it. White spends a move on 5.a4 to stop ...b5; otherwise 5...b5 holds the pawn.', tacticalMotif: 'Central capture', isKeyMove: true },
     10: { commentary: 'The bishop comes out before ...e6, the Caro-Kann idea in a Slav shape. a4 has given up the b4 square, which the f8 bishop will use.', isKeyMove: true },
     12: { commentary: 'Now ...e6 shuts nothing in: the bishop is already outside the pawn chain.' },
     14: { commentary: 'The bishop comes to the b4 square that a4 gave away and pins the c3 knight against the king on e1 (d2 is empty).', tacticalMotif: 'Pin on the c3 knight', isKeyMove: true },
@@ -334,10 +335,10 @@ export function getRecommendedBlackRepertoire(): RepertoirePlan {
     name: 'Slav Defence: the c6-d5 wall vs 2.c4',
     eco: 'D17',
     movesSan: slavMoves,
-    description: 'Against 1.d4 Black builds the same c6-d5 wall as in the Caro-Kann. After 2.c4 c6 3.Nf3 Nf6 4.Nc3 Black takes on c4, waits for 5.a4 and develops the light-squared bishop to f5 before playing ...e6, exactly as against 1.e4. The bishop then uses the b4 square that a4 gave up.',
+    description: 'Against 1.d4 Black builds the same c6-d5 wall as in the Caro-Kann, starting with 1...Nf6. After 2.c4 c6 3.Nc3 d5 4.Nf3 Black takes on c4, waits for 5.a4 and develops the light-squared bishop to f5 before playing ...e6, exactly as against 1.e4. The bishop then uses the b4 square that a4 gave up.',
     keyIdeas: [
-      'c6 and d5 against 1.d4 as well: one structure for both colours of first move',
-      'Take on c4 only after Nc3; 5.a4 costs White a move',
+      '...Nf6, ...c6, ...d5: one structure for both of White\'s first moves',
+      'Take on c4 unless e3 guards it; 5.a4 costs White a move',
       '...Bf5 before ...e6 so the bishop stays outside the pawn chain',
       '...Bb4 pins the c3 knight on the square a4 gave up, then castle'
     ],
@@ -345,19 +346,19 @@ export function getRecommendedBlackRepertoire(): RepertoirePlan {
     pgn: toPgn(slavMoves)
   };
 
-  // Line 4: the wall against the London (2.Bf4): ...Bf5, trade bishops, ...Qb6
+  // Line 4: the wall against the London (2.Bf4): ...Qb6 at b2 first, then ...d5, ...Bf5 and the bishop trade
   const londonMoves = [
-    'd4', 'd5', 'Bf4', 'c6', 'e3', 'Bf5', 'Nf3', 'e6', 'Bd3', 'Bxd3',
-    'Qxd3', 'Qb6', 'b3', 'Nf6', 'O-O', 'Nbd7', 'c4', 'Be7', 'Nc3', 'O-O'
+    'd4', 'Nf6', 'Bf4', 'c6', 'e3', 'Qb6', 'b3', 'd5', 'Nf3', 'Bf5', 'Bd3', 'Bxd3',
+    'Qxd3', 'e6', 'O-O', 'Nbd7', 'c4', 'Be7', 'Nc3', 'O-O'
   ];
   const londonAnnotations: Record<number, { commentary?: string; annotation?: string; tacticalMotif?: string; isKeyMove?: boolean }> = {
-    2: { commentary: 'Same reply as against 2.c4: the wall starts with d5.' },
-    4: { commentary: 'The London has no c4 pawn hitting d5, so c6 simply supports it and keeps ...Qb6 in reserve.', isKeyMove: true },
-    6: { commentary: 'Bishop out before ...e6, mirroring White\'s own set-up and preparing to trade the light-squared bishops.', isKeyMove: true },
-    8: { commentary: 'The wall is complete: c6, d5 and e6 with the bishop already outside it.' },
-    10: { commentary: 'Trade when offered: it removes White\'s attacking bishop, and after the queen recapture no white piece defends b2.', isKeyMove: true },
-    12: { commentary: 'The point of the trade: the queen hits b2, which nothing defends, so White must spend a move on it.', tacticalMotif: 'Attack on the loose b2 pawn', isKeyMove: true },
-    14: { commentary: 'With b2 covered, develop. A pawn on b3 no longer guards a3 and c3, so the queen on b6 stays well placed.' },
+    2: { commentary: 'Your own first move, as against everything after 1.d4.' },
+    4: { commentary: 'The first stone of the wall, and a square for the queen on b6.', isKeyMove: true },
+    6: { commentary: 'The bishop has left c1, so nothing defends b2: the queen hits it, and White must spend a move on it.', tacticalMotif: 'Attack on the loose b2 pawn', isKeyMove: true },
+    8: { commentary: 'White has spent the move. Now the wall.', isKeyMove: true },
+    10: { commentary: 'Bishop out before ...e6, mirroring White\'s own set-up and preparing to trade the light-squared bishops.', isKeyMove: true },
+    12: { commentary: 'Trade when offered: it removes White\'s attacking bishop.', isKeyMove: true },
+    14: { commentary: 'The wall is complete: c6, d5 and e6.' },
     16: { commentary: 'The knight goes to d7, keeping c6 for the pawn; ...Be7 and ...O-O follow.' },
     18: { commentary: 'Develop before reacting in the centre: d5 is covered by the c6 and e6 pawns and the f6 knight.' },
     20: { commentary: 'Castled with the wall intact and every piece developed; Black has no pawn weaknesses to defend.', isKeyMove: true }
@@ -366,48 +367,49 @@ export function getRecommendedBlackRepertoire(): RepertoirePlan {
   const londonLine: RepertoireLine = {
     id: 'black-wall-vs-london',
     name: 'The c6-d5 wall vs the London (2.Bf4)',
-    eco: 'D02',
+    eco: 'A45',
     movesSan: londonMoves,
-    description: 'Against the London System Black plays the Caro-Kann set-up: c6, d5, ...Bf5 before ...e6, and trades the light-squared bishops on d3. After the queen recapture ...Qb6 hits the b2 pawn that nothing defends, so White has to spend a move on it while Black completes development.',
+    description: 'Against the London System Black plays ...Nf6 and ...c6, and then ...Qb6: the bishop has left c1, so nothing defends b2 and White has to spend a move on it. Then comes the Caro-Kann set-up: ...d5, ...Bf5 before ...e6, and a trade of the light-squared bishops on d3.',
     keyIdeas: [
-      '...Bf5 before ...e6 so the bishop is never shut in',
+      '...Qb6 hits the undefended b2 pawn once the bishop has left c1',
+      '...d5 and ...Bf5 before ...e6 so the bishop is never shut in',
       'Trade the light-squared bishops on d3 when offered',
-      '...Qb6 hits the undefended b2 pawn after Qxd3',
-      'Develop ...Nf6, ...Nbd7, ...Be7 and castle; no pawn weaknesses'
+      'Develop ...Nbd7, ...Be7 and castle; no pawn weaknesses'
     ],
     moves: buildMoveChain(londonMoves, initialFen, londonAnnotations),
     pgn: toPgn(londonMoves)
   };
 
-  // Line 5: 2.Nf3 c6 3.Bf4 Bf5 4.e3 e6, transposing into the London line by another move order
-  const nf3LondonMoves = ['d4', 'd5', 'Nf3', 'c6', 'Bf4', 'Bf5', 'e3', 'e6'];
+  // Line 5: 2.Nf3 c6 3.Bf4, transposing into the London line by another move order
+  const nf3LondonMoves = ['d4', 'Nf6', 'Nf3', 'c6', 'Bf4', 'Qb6', 'b3', 'd5', 'e3', 'Bf5'];
   const nf3LondonAnnotations: Record<number, { commentary?: string; annotation?: string; tacticalMotif?: string; isKeyMove?: boolean }> = {
-    4: { commentary: 'Against the quiet 2.Nf3 the wall is the same: c6 supports d5 and waits to see where White\'s bishop goes.', isKeyMove: true },
-    6: { commentary: 'The London bishop is met the same way: bishop out before ...e6.', isKeyMove: true },
-    8: { commentary: 'This is the London line by another move order; after 5.Bd3 Bxd3 6.Qxd3 Qb6 the same plan follows.', isKeyMove: true }
+    4: { commentary: 'Against the quiet 2.Nf3 the wall is the same: c6 first, and see where White\'s bishop goes.', isKeyMove: true },
+    6: { commentary: 'The London bishop is met the same way: it has left c1, so hit b2.', isKeyMove: true },
+    8: { commentary: 'Now the wall.' },
+    10: { commentary: 'This is the London line by another move order; 6.Bd3 Bxd3 7.Qxd3 e6 follows.', isKeyMove: true }
   };
 
   const nf3LondonLine: RepertoireLine = {
     id: 'black-wall-vs-nf3-bf4',
     name: 'The c6-d5 wall vs 2.Nf3 and 3.Bf4',
-    eco: 'D02',
+    eco: 'A46',
     movesSan: nf3LondonMoves,
-    description: 'After 2.Nf3 Black plays 2...c6 and waits. When the bishop comes to f4, ...Bf5 and ...e6 reach the London line by transposition.',
+    description: 'After 2.Nf3 Black plays 2...c6 and waits. When the bishop comes to f4, ...Qb6, ...d5 and ...Bf5 reach the London line by transposition.',
     keyIdeas: [
       '2...c6 keeps the wall and commits to nothing',
-      '...Bf5 before ...e6 whenever the bishop comes to f4',
-      'The position after 4...e6 is the London line: ...Bxd3 and ...Qb6 follow'
+      '...Qb6 as soon as the bishop has left c1',
+      'The position after 5...Bf5 is the London line: ...Bxd3 and ...e6 follow'
     ],
     moves: buildMoveChain(nf3LondonMoves, initialFen, nf3LondonAnnotations),
     pgn: toPgn(nf3LondonMoves)
   };
 
-  // Line 6: 2.Nf3 c6 3.c4 Nf6, transposing into the Slav line
-  const nf3SlavMoves = ['d4', 'd5', 'Nf3', 'c6', 'c4', 'Nf6', 'Nc3', 'dxc4', 'a4', 'Bf5'];
+  // Line 6: 2.Nf3 c6 3.c4 d5, transposing into the Slav line
+  const nf3SlavMoves = ['d4', 'Nf6', 'Nf3', 'c6', 'c4', 'd5', 'Nc3', 'dxc4', 'a4', 'Bf5'];
   const nf3SlavAnnotations: Record<number, { commentary?: string; annotation?: string; tacticalMotif?: string; isKeyMove?: boolean }> = {
-    4: { commentary: 'Against 2.Nf3 the wall is the same: c6 supports d5 and commits to nothing.', isKeyMove: true },
-    6: { commentary: 'With c4 on the board this is the Slav: the position after 3...Nf6 is the main line by transposition.', isKeyMove: true },
-    8: { commentary: 'Take once Nc3 is played, as in the main line.' },
+    4: { commentary: 'Against 2.Nf3 the wall is the same: c6 commits to nothing.', isKeyMove: true },
+    6: { commentary: 'With c4 on the board this is the Slav: after 4.Nc3 it is the main line by transposition.', isKeyMove: true },
+    8: { commentary: 'No e3, so nothing guards c4: take it, as in the main line.' },
     10: { commentary: 'Bishop out before ...e6; from here the Slav line continues with 6.e3 e6 7.Bxc4 Bb4 8.O-O O-O.', isKeyMove: true }
   };
 
@@ -416,14 +418,57 @@ export function getRecommendedBlackRepertoire(): RepertoirePlan {
     name: 'The c6-d5 wall vs 2.Nf3 and 3.c4',
     eco: 'D11',
     movesSan: nf3SlavMoves,
-    description: 'After 2.Nf3 c6 3.c4 the game is a Slav by transposition: 3...Nf6 reaches the same position as 2.c4 c6 3.Nf3 Nf6, and the plan with ...dxc4, ...Bf5 and ...Bb4 is unchanged.',
+    description: 'After 2.Nf3 c6 3.c4 d5 the game is a Slav by transposition: 4.Nc3 reaches the same position as 2.c4 c6 3.Nc3 d5 4.Nf3, and the plan with ...dxc4, ...Bf5 and ...Bb4 is unchanged.',
     keyIdeas: [
-      '2...c6 against everything; 3.c4 Nf6 is the Slav by transposition',
-      'Take on c4 only after Nc3',
+      '2...c6; 3.c4 d5 is the Slav by transposition',
+      'Take on c4 unless e3 guards it',
       '...Bf5 before ...e6, then ...Bb4 and castle'
     ],
     moves: buildMoveChain(nf3SlavMoves, initialFen, nf3SlavAnnotations),
     pgn: toPgn(nf3SlavMoves)
+  };
+
+  // Line 6a: the one exception to ...c6: a knight on c3 prepares e4
+  const nc3Moves = ['d4', 'Nf6', 'Nc3', 'd5', 'Bf4', 'Bf5', 'e3', 'c6', 'Nf3', 'e6'];
+  const nc3Annotations: Record<number, { commentary?: string; annotation?: string; tacticalMotif?: string; isKeyMove?: boolean }> = {
+    4: { commentary: 'The one exception to ...c6: White wants e4, so ...d5 comes at once.', isKeyMove: true },
+    6: { commentary: 'Bishop out before ...e6, and it looks at e4.', isKeyMove: true },
+    8: { commentary: 'Now ...c6: it keeps the knight out of b5.' },
+    10: { commentary: 'The wall is complete, with the bishop outside it.' }
+  };
+
+  const nc3Line: RepertoireLine = {
+    id: 'black-wall-vs-nc3',
+    name: 'The c6-d5 wall vs 2.Nc3',
+    eco: 'D00',
+    movesSan: nc3Moves,
+    description: 'Against 2.Nc3 the d-pawn moves first: 2...c6 would allow 3.e4. After 2...d5 the bishop comes to f5, and ...c6 and ...e6 complete the wall.',
+    keyIdeas: [
+      'A knight on c3 prepares e4: stop it with ...d5 at once',
+      '...Bf5 before ...e6, whatever White plays',
+      '...c6 keeps the knight out of b5'
+    ],
+    moves: buildMoveChain(nc3Moves, initialFen, nc3Annotations),
+    pgn: toPgn(nc3Moves)
+  };
+
+  // Line 6b: 2.Bg5 c6, and 3.e3 loses the bishop
+  const bg5Moves = ['d4', 'Nf6', 'Bg5', 'c6', 'e3', 'Qa5+', 'c3', 'Qxg5'];
+  const bg5Annotations: Record<number, { commentary?: string; annotation?: string; tacticalMotif?: string; isKeyMove?: boolean }> = {
+    4: { commentary: 'The wall, and the way to a5 is open for the queen.', isKeyMove: true },
+    6: { commentary: 'Check, and the bishop on g5 has no guard: e3 cut off its way back.', tacticalMotif: 'A check that hits a loose piece', isKeyMove: true },
+    8: { commentary: 'A bishop for nothing.', isKeyMove: true }
+  };
+
+  const bg5Line: RepertoireLine = {
+    id: 'black-wall-vs-bg5',
+    name: 'The c6-d5 wall vs 2.Bg5',
+    eco: 'A45',
+    movesSan: bg5Moves,
+    description: 'Against 2.Bg5 Black plays 2...c6. If White answers 3.e3, the queen checks on a5 and takes the bishop.',
+    keyIdeas: ['2...c6 opens the way to a5', '3.e3 loses the bishop to ...Qa5+', 'Otherwise ...d5, and ...Qb6 at b2'],
+    moves: buildMoveChain(bg5Moves, initialFen, bg5Annotations),
+    pgn: toPgn(bg5Moves)
   };
 
   // Line 7: the wall against 1.c4, the main line of lesson-black-wall-vs-flank
@@ -451,11 +496,11 @@ export function getRecommendedBlackRepertoire(): RepertoirePlan {
     pgn: toPgn(englishMoves)
   };
 
-  // Line 8: 1.Nf3 c6 2.d4 d5, the position of 1.d4 d5 2.Nf3 c6 (lines 5 and 6 continue from it)
-  const retiMoves = ['Nf3', 'c6', 'd4', 'd5'];
+  // Line 8: 1.Nf3 c6 2.d4 Nf6, the position of 1.d4 Nf6 2.Nf3 c6 (lines 5 and 6 continue from it)
+  const retiMoves = ['Nf3', 'c6', 'd4', 'Nf6'];
   const retiAnnotations: Record<number, { commentary?: string; annotation?: string; tacticalMotif?: string; isKeyMove?: boolean }> = {
     2: { commentary: 'The same first move as against 1.c4; ...d5 comes next. After 2.e4 d5 it is the Caro-Kann.', isKeyMove: true },
-    4: { commentary: 'The same position as 1.d4 d5 2.Nf3 c6: 3.Bf4 leads to the London line, 3.c4 to the Slav.', isKeyMove: true }
+    4: { commentary: 'The same position as 1.d4 Nf6 2.Nf3 c6: 3.Bf4 leads to the London line, 3.c4 to the Slav.', isKeyMove: true }
   };
 
   const retiLine: RepertoireLine = {
@@ -463,10 +508,10 @@ export function getRecommendedBlackRepertoire(): RepertoirePlan {
     name: 'The c6-d5 wall vs 1.Nf3',
     eco: 'D02',
     movesSan: retiMoves,
-    description: 'Against 1.Nf3 Black plays 1...c6 and 2...d5 as well. After 2.d4 the position is 1.d4 d5 2.Nf3 c6, so the London and Slav lines take over; after 2.e4 it is the Caro-Kann against 2.Nf3.',
+    description: 'Against 1.Nf3 Black plays 1...c6 as well. After 2.d4 Nf6 the position is 1.d4 Nf6 2.Nf3 c6, so the London and Slav lines take over; after 2.e4 d5 it is the Caro-Kann against 2.Nf3.',
     keyIdeas: [
       '1...c6 against 1.Nf3 too',
-      '2.d4 d5 transposes to the 2.Nf3 lines against 1.d4',
+      '2.d4 Nf6 transposes to the 2.Nf3 lines against 1.d4',
       '2.e4 d5 is the Caro-Kann'
     ],
     moves: buildMoveChain(retiMoves, initialFen, retiAnnotations),
@@ -511,20 +556,21 @@ export function getRecommendedBlackRepertoire(): RepertoirePlan {
     ),
   ];
 
-  const lines = [advanceLine, classicalLine, ...sicilianLines, slavLine, londonLine, nf3LondonLine, nf3SlavLine, englishLine, retiLine];
+  const lines = [advanceLine, classicalLine, ...sicilianLines, slavLine, londonLine, nf3LondonLine, nf3SlavLine, nc3Line, bg5Line, englishLine, retiLine];
 
   return {
     id: 'repertoire-black-caro-kann-wall',
     color: 'black',
     name: 'Caro-Kann & the c6-d5 Wall',
-    description: 'One structure for Black against everything: the pawns go to c6 and d5, the light-squared bishop comes out to f5 before ...e6, and the queen stays home until the minor pieces are out. Against 1.e4 that is the disciplined Caro-Kann (3...Bf5 and 4...Bf5, never a premature ...Bg4); against 1.d4 the same wall gives the Slav after 2.c4 and a Caro-style set-up against the London and 2.Nf3; against 1.c4 and 1.Nf3 Black plays ...c6 first and ...d5 next.',
-    targetOpponentResponses: ['1.e4 (Caro-Kann Defence or Sicilian)', '1.d4 2.c4 (Slav Defence)', '1.d4 2.Bf4 or 2.Nf3 (London and quiet systems)', '1.c4 and 1.Nf3 (...c6 first, then ...d5)'],
+    description: 'One structure for Black against everything: the pawns go to c6 and d5, the light-squared bishop comes out to f5 before ...e6, and every piece finds its square behind the pawns. Against 1.e4 that is the disciplined Caro-Kann (3...Bf5 and 4...Bf5, never a premature ...Bg4); against 1.d4 the order is ...Nf6, ...c6 and ...d5, which gives the Slav after 2.c4 and a Caro-style set-up against the London and 2.Nf3, with ...d5 first against 2.Nc3; against 1.c4 and 1.Nf3 Black plays ...c6 first and ...d5 next.',
+    targetOpponentResponses: ['1.e4 (Caro-Kann Defence or Sicilian)', '1.d4 2.c4 (Slav Defence)', '1.d4 2.Bf4 or 2.Nf3 (London and quiet systems)', '1.d4 2.Nc3 (...d5 at once) and 2.Bg5', '1.c4 and 1.Nf3 (...c6 first, then ...d5)'],
     keyThemes: [
       'Pawns on c6 and d5 against every first move; the light-squared bishop goes to f5 before ...e6',
+      'Against 1.d4: ...Nf6, ...c6, ...d5; a knight on c3 before ...d5 means ...d5 at once',
       'Against the Advance 3.e5 play 3...Bf5, not ...Bg4; against 3.Nc3 take on e4 and play 4...Bf5',
       'The Sicilian against 1.e4: ...g6, ...Bg7 and ...Nc6 look at d4, and White\'s d-pawn decides between ...Nf6 and ...d5',
-      'Slav after 2.c4: ...c6, ...Nf6, ...dxc4 and ...Bf5 once 5.a4 has stopped ...b5',
-      'London and 2.Nf3: ...Bf5 to trade the light-squared bishops, then ...Qb6 hits the loose b2 pawn',
+      'Slav after 2.c4: ...c6, ...d5, ...dxc4 unless e3 guards the pawn, and ...Bf5 once 5.a4 has stopped ...b5',
+      'London: ...Qb6 hits the loose b2 pawn as soon as the bishop has left c1, then ...d5 and ...Bf5',
       '1.c4 and 1.Nf3: ...c6 first, then ...d5; d4 leads into the Slav and London lines, and without d4 the plan is unchanged'
     ],
     rootFen: initialFen,

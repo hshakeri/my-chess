@@ -83,20 +83,21 @@ describe('lessonFromDeviation', () => {
     const lineNames = Object.fromEntries(black.lines.map((l) => [l.id, l.name]));
     const game = synthetic(['d4', 'Nf6', 'c4', 'g6'], 'black');
     const divergence = detectRepertoireDivergence(game, tree, 'black', { lineNames })!;
-    expect(divergence.bookSan).toBe('d5');
+    expect(divergence.bookSan).toBe('c6');
 
     const lesson = lessonFromDeviation(divergence, { id: 'drill-wall-1' });
     expect(lesson.id).toBe('drill-wall-1');
     expect(lesson.targetColor).toBe('black');
-    expect(lesson.title).toBe('Repertoire drill: move 1 as Black vs rival');
-    expect(lesson.moves[0].san).toBe('d5');
+    expect(lesson.title).toBe('Repertoire drill: move 2 as Black vs rival');
+    expect(lesson.moves[0].san).toBe('c6');
     expect(lesson.moves[0].annotation).toContain('Slav Defence');
-    expect(lesson.moves[0].wrongMoveFeedback?.Nf6).toMatch(/left the Slav Defence/);
+    expect(lesson.moves[0].wrongMoveFeedback?.g6).toMatch(/left the Slav Defence/);
     expect(lesson.description).toContain('Slav Defence');
-    const afterD4 = new Chess();
-    afterD4.move('d4');
-    expect(lesson.initialFen).toBe(afterD4.fen());
-    expect(lesson.moves[0].fenAfter).toBe(new Chess(afterD4.fen()).move('d5') && afterD4.move('d5') && afterD4.fen());
+    const afterC4 = new Chess();
+    for (const san of ['d4', 'Nf6', 'c4']) afterC4.move(san);
+    expect(lesson.initialFen).toBe(afterC4.fen());
+    afterC4.move('c6');
+    expect(lesson.moves[0].fenAfter).toBe(afterC4.fen());
   });
 
   it('refuses a deviation without a verified book move', () => {

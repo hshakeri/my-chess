@@ -88,6 +88,14 @@ export const patternPath: PatternGroup[] = [
     lessonIds: ['lesson-black-caro-take-e4', 'lesson-black-caro-h3-question'],
   },
   {
+    id: 'pattern-one-wall',
+    title: 'One wall against 1.d4',
+    idea:
+      'Keep your 1...Nf6 and build the same wall every time: ...c6, ...d5, the bishop out to f5, then ...e6. Three questions find the exceptions. Is a knight on c3 before ...d5 is played? Then ...d5 at once, because e4 is coming. Has the c1 bishop left home? Then ...Qb6 hits b2, and a check on a5 may hit g5. Is there a pawn on c4 that e3 does not guard? Then take it. Against 1.c4 and 1.Nf3 the c-pawn moves first.',
+    check: 'Knight on c3? Bishop gone from c1? Pawn on c4 without e3?',
+    lessonIds: ['lesson-black-wall-vs-london', 'lesson-black-slav-wall', 'lesson-black-wall-vs-nc3-bg5', 'lesson-black-wall-vs-flank'],
+  },
+  {
     id: 'pattern-queen-takes-on-g4',
     title: 'The undefended piece on g4',
     idea:
@@ -99,12 +107,9 @@ export const patternPath: PatternGroup[] = [
     id: 'pattern-loose-pieces-long-lines',
     title: 'Loose pieces on the long lines',
     idea:
-      'A bishop or queen on an open line takes whatever nothing defends: the b2 pawn once White\'s c1 bishop has left (which is why, as White in the French Advance, that bishop stays at home while a queen is on b6), the queen on c2, the bishop on d3 and the bishop on b5, and a queen that recaptures on d5 in front of a bishop on c4.',
+      'A bishop or queen on an open line takes whatever nothing defends: the b2 pawn once White\'s c1 bishop has left (which is why, as White in the French Advance, that bishop stays at home while a queen is on b6), the bishop on b5, and a queen that recaptures on d5 in front of a bishop on c4.',
     check: 'What does each enemy bishop and queen line hit, and is everything on it defended?',
     lessonIds: [
-      'lesson-black-wall-vs-london',
-      'lesson-black-slav-wall',
-      'lesson-black-wall-vs-flank',
       'lesson-black-caro-kann-advance',
       'lesson-white-vs-french',
       'lesson-black-caro-vs-bc4',
@@ -114,14 +119,13 @@ export const patternPath: PatternGroup[] = [
     id: 'pattern-king-in-the-centre',
     title: 'The king in the centre',
     idea:
-      'A king that has not castled can be mated by a knight check. In Legal\'s mate nothing can take the knight on d5; against Nd6# and Nf3# the only piece that could take it is pinned. Against 1...Nc6 a knight on b5 eyes a check on c7 that forks king and rook, and against 2...f6 the queen checks on h5 along the diagonal the f-pawn opened, which is why, as Black against 2.e5 in the Caro-Kann, the f-pawn stays home; there the queen checks on a5 instead and takes the loose e5 pawn.',
+      'A king that has not castled can be mated by a knight check. In Legal\'s mate nothing can take the knight on d5; against Nf3# in the Blackburne-Shilling the only piece that could take it is pinned. Against 1...Nc6 a knight on b5 eyes a check on c7 that forks king and rook, and against 2...f6 the queen checks on h5 along the diagonal the f-pawn opened, which is why, as Black against 2.e5 in the Caro-Kann, the f-pawn stays home; there the queen checks on a5 instead and takes the loose e5 pawn.',
     check: 'With a king still on e1 or e8: which knight checks are possible, and can each checking knight be taken?',
     lessonIds: [
       'lesson-white-vs-nimzowitsch',
       'lesson-white-vs-damiano',
       'lesson-black-caro-vs-e5-d3',
       'lesson-legals-mate',
-      'lesson-black-wall-vs-nc3-bg5',
       'lesson-blackburne-shilling-drill',
     ],
   },

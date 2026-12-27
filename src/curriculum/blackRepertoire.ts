@@ -2,14 +2,11 @@ import { CurriculumLesson } from '../types/curriculum';
 import { buildVerifiedLesson } from './builder';
 
 /**
- * Black repertoire lessons: the c6-d5 wall against 1.d4 (decision 2 of the pedagogy audit)
- * and the Caro-Kann lines hoot65 actually reaches. Each lesson is the interactive form of a
- * line in `src/analytics/repertoire.ts`.
+ * Black repertoire lessons: the Caro-Kann lines hoot65 actually reaches, and the c6-d5 wall against 1.c4
+ * and 1.Nf3. The wall against 1.d4 is in wallPlan.ts, the Caro-Kann's two captures in caroPlan.ts.
  *
- * Archive weights. Against 1.d4 hoot65 answered 1...Nf6 in 29 of 30 games, so White's second
- * and third moves are counted from those games: the London, 2.c4 and 2.Nc3 players are the same
- * opponents whatever Black's first move is. Counts against 1.e4 c6 are exact (67 games). Against
- * 1.c4 and 1.Nf3 (6 games, 1...Nf6 in 4 of them) White's second move is counted the same way.
+ * Archive weights. Counts against 1.e4 c6 are exact (67 games). Against 1.c4 and 1.Nf3 (6 games, 1...Nf6
+ * in 4 of them) White's second move is counted whatever Black answered.
  */
 
 const SOURCE = {
@@ -19,421 +16,12 @@ const SOURCE = {
 } as const;
 
 /**
- * hoot65's own first moves as Black, answered where a lesson asks for the repertoire's: 1...d6
- * against 1.e4 and 1...Nf6 against 1.d4 are what the seed games show most after the repertoire's
- * moves (counts and points from src/data/seed_hoot65_games.json).
+ * hoot65's other first move against 1.e4, answered where a lesson asks for the repertoire's (counts and
+ * points from src/data/seed_hoot65_games.json).
  */
 export const AGAINST_E4 = {
   d6: '1...d6 is your other answer to 1.e4 (41 of your games, 20 points; the Caro-Kann scored 36 in 67). This course trains the Caro-Kann: 1...c6.',
 };
-const AGAINST_D4 = {
-  Nf6: '1...Nf6 was your move in 29 of your 30 games against 1.d4 (11 points). This course trains the c6-d5 wall: 1...d5, then ...c6.',
-};
-
-export const slavWallLesson: CurriculumLesson = buildVerifiedLesson({
-  ...SOURCE,
-  id: 'lesson-black-slav-wall',
-  title: 'The Wall Against 2.c4 (Slav)',
-  subtitle: 'Support d5 with the c-pawn, take on c4 when the knights are out, and develop the bishop before ...e6',
-  category: 'opening',
-  eco: 'D17',
-  targetColor: 'black',
-  targetRatingBand: 'intermediate',
-  relevance: 'core',
-  description:
-    'Against 2.c4 you scored 2 points in 7 games. The Slav keeps the Caro-Kann structure: pawns on c6 and d5, the light-squared bishop out to f5 before ...e6. After 3.Nc3 Nf6 4.Nf3 Black takes on c4; if White plays 5.a4 to stop ...b5, the bishop comes to f5 and later to b4, a square no white pawn can attack any more.',
-  thematicObjective:
-    'Pawns on c6 and d5. Take on c4 once the knights are out. Bishop to f5 before ...e6, then ...Bb4 and castle.',
-  keyTacticalMotif: 'Bishop outside the pawn chain; pin on the c3 knight from b4',
-  moves: [
-    { san: 'd4', isUserMove: false },
-    {
-      san: 'd5',
-      isUserMove: true,
-      annotation: 'The same pawn as the Caro-Kann\'s ...d5: it claims e4 and c4.',
-      hintTheme: 'Claim the centre',
-      wrongMoveFeedback: AGAINST_D4,
-    },
-    {
-      san: 'c4',
-      isUserMove: false,
-      // After 1.d4 Nf6 White's second move was 2.Bf4 11, 2.c4 7, 2.Nc3 6, 2.Bg5 3, 2.e3 1, 2.Nf3 1.
-      frequency: 7,
-      annotation: 'The Queen\'s Gambit: White attacks d5 with a second pawn.',
-      alternatives: {
-        Nf3: [
-          {
-            san: 'c6',
-            isUserMove: true,
-            frequency: 1,
-            annotation: 'Against 2.Nf3 the wall is the same: c6 supports d5 and commits to nothing.',
-          },
-          { san: 'c4', isUserMove: false, annotation: 'A Slav by another move order.' },
-          { san: 'Nf6', isUserMove: true, annotation: 'The same position as 2.c4 c6 3.Nf3 Nf6.' },
-          { san: 'Nc3', isUserMove: false },
-          { san: 'dxc4', isUserMove: true, annotation: 'Take now that both white knights are out, as in the main line.' },
-          { san: 'a4', isUserMove: false },
-          { san: 'Bf5', isUserMove: true, annotation: 'Bishop out before ...e6. From here the main line continues.' },
-        ],
-      },
-    },
-    {
-      san: 'c6',
-      isUserMove: true,
-      annotation: 'The Slav. c6 supports d5, and unlike ...e6 it leaves the c8 bishop\'s diagonal open.',
-      hintTheme: 'Support d5 without shutting in the bishop',
-      wrongMoveFeedback: {
-        e6: '2...e6 is the Queen\'s Gambit Declined: solid, but the c8 bishop is shut in behind the e6 pawn. The wall uses c6 so the bishop can come out first.',
-        dxc4: 'Taking at once is the Queen\'s Gambit Accepted, a different structure. In the wall the pawn on d5 stays supported, and Black takes on c4 later.',
-      },
-    },
-    {
-      san: 'Nc3',
-      isUserMove: false,
-      // After 1.d4 Nf6 2.c4 c6: 3.Nc3 4, 3.Nf3 1.
-      frequency: 4,
-      alternatives: {
-        Nf3: [
-          {
-            san: 'Nf6',
-            isUserMove: true,
-            frequency: 1,
-            annotation: 'Develop the knight. With the c6 pawn and the queen, d5 now has three defenders.',
-          },
-          { san: 'Nc3', isUserMove: false, annotation: 'The main-line position by another move order.' },
-          { san: 'dxc4', isUserMove: true, annotation: 'Take on c4, as in the main line.' },
-        ],
-        cxd5: [
-          {
-            san: 'cxd5',
-            isUserMove: true,
-            annotation: 'The Exchange Slav. Recapture with the c-pawn: the position is symmetrical and the c8 bishop is still free.',
-          },
-          { san: 'Nf3', isUserMove: false },
-          { san: 'Nf6', isUserMove: true, annotation: 'Develop and guard d5.' },
-          { san: 'Nc3', isUserMove: false },
-          { san: 'Nc6', isUserMove: true, annotation: 'Develop the second knight; it covers d4 and e5.' },
-          { san: 'Bf4', isUserMove: false },
-          {
-            san: 'Bf5',
-            isUserMove: true,
-            annotation: 'Copy White\'s bishop: out to f5 before ...e6, exactly as in the Caro-Kann.',
-            hintTheme: 'Bishop out before ...e6',
-          },
-        ],
-      },
-    },
-    {
-      san: 'Nf6',
-      isUserMove: true,
-      annotation:
-        'Develop the knight. d5 is attacked twice (the c4 pawn and the c3 knight) and now defended three times (the c6 pawn, the f6 knight and the queen).',
-    },
-    { san: 'Nf3', isUserMove: false },
-    {
-      san: 'dxc4',
-      isUserMove: true,
-      annotation: 'Take the pawn now that both white knights are out. If White does not stop it, ...b5 will defend it.',
-      hintTheme: 'Take the gambit pawn at the right moment',
-    },
-    {
-      san: 'a4',
-      isUserMove: false,
-      annotation: 'White stops ...b5: the a4 pawn attacks b5.',
-      alternatives: {
-        e3: [
-          {
-            san: 'b5',
-            isUserMove: true,
-            annotation: 'Without a4, ...b5 defends the c4 pawn, so White has to work to win it back.',
-            hintTheme: 'Defend the extra pawn',
-          },
-        ],
-      },
-    },
-    {
-      san: 'Bf5',
-      isUserMove: true,
-      annotation:
-        'The bishop comes out before ...e6, the Caro-Kann idea in a Slav. White wins the c4 pawn back with e3 and Bxc4, which takes two moves.',
-      hintTheme: 'Bishop out before ...e6',
-      wrongMoveFeedback: {
-        e6: '5...e6 shuts the c8 bishop in behind its own pawns. Bring it to f5 first; ...e6 comes next move.',
-      },
-    },
-    { san: 'e3', isUserMove: false },
-    {
-      san: 'e6',
-      isUserMove: true,
-      annotation: 'Now ...e6 shuts nothing in: the bishop is already outside, and the f8 bishop\'s diagonal opens.',
-    },
-    { san: 'Bxc4', isUserMove: false, annotation: 'White takes the pawn back.' },
-    {
-      san: 'Bb4',
-      isUserMove: true,
-      annotation:
-        'The bishop takes the b4 square and pins the c3 knight against the king on e1. With the a-pawn on a4 and the c-pawn gone, no white pawn can chase it.',
-      hintTheme: 'Pin the c3 knight',
-      arrows: [{ from: 'b4', to: 'e1', color: 'red' }],
-    },
-    { san: 'O-O', isUserMove: false },
-    {
-      san: 'O-O',
-      isUserMove: true,
-      annotation: 'Castled, with the wall intact and both bishops outside it. ...Nbd7 comes next.',
-    },
-  ],
-  exercises: [
-    {
-      id: 'ex-slav-bishop-diagonal',
-      title: 'The Bishop Outside the Chain',
-      // 1.d4 d5 2.c4 c6 3.Nc3 Nf6 4.Nf3 dxc4 5.a4 Bf5 6.e3 e6 7.Bxc4 Bb4 8.O-O O-O 9.Qc2
-      fen: 'rn1q1rk1/pp3ppp/2p1pn2/5b2/PbBP4/2N1PN2/1PQ2PPP/R1B2RK1 b - - 4 9',
-      turn: 'b',
-      difficultyRating: 1,
-      prompt: 'Black to play. White put the queen on c2 to prepare e4. What does Black play?',
-      solutionSan: ['Bxc2'],
-      explanation:
-        '9...Bxc2 wins the queen: c2 lies on the f5 bishop\'s diagonal (e4 and d3 are empty) and nothing defends it. This is why the bishop comes out before ...e6: from f5 it watches c2, d3 and e4.',
-    },
-  ],
-});
-
-export const londonWallLesson: CurriculumLesson = buildVerifiedLesson({
-  ...SOURCE,
-  id: 'lesson-black-wall-vs-london',
-  title: 'The Wall Against the London',
-  subtitle: 'Mirror the London bishop, trade it on d3, and hit the b2 pawn that nothing defends',
-  category: 'opening',
-  eco: 'D02',
-  targetColor: 'black',
-  targetRatingBand: 'intermediate',
-  relevance: 'core',
-  description:
-    'The London (2.Bf4) was the most common system you met against 1.d4: 11 of 30 games, 5 points. Against it Black plays the Caro-Kann set-up: c6 and d5, the bishop to f5 before ...e6, and a trade of light-squared bishops on d3. Once the f4 bishop has left c1, nothing defends b2, and ...Qb6 makes White spend a move on it.',
-  thematicObjective:
-    'c6 and d5; ...Bf5 before ...e6; trade on d3; ...Qb6 at the undefended b2 pawn; then ...Nf6, ...Nbd7, ...Be7 and castle.',
-  keyTacticalMotif: 'Attack on the undefended b2 pawn after the c1 bishop has left',
-  moves: [
-    { san: 'd4', isUserMove: false },
-    { san: 'd5', isUserMove: true, annotation: 'The wall starts with d5, as against 2.c4.', wrongMoveFeedback: AGAINST_D4 },
-    {
-      san: 'Bf4',
-      isUserMove: false,
-      // After 1.d4 Nf6: 2.Bf4 11, 2.Nf3 1.
-      frequency: 11,
-      annotation: 'The London bishop. It has left c1, so nothing defends b2 any more.',
-      alternatives: {
-        Nf3: [
-          {
-            san: 'c6',
-            isUserMove: true,
-            frequency: 1,
-            annotation: 'Against 2.Nf3 the wall is the same: c6 supports d5 and waits to see where White\'s bishop goes.',
-          },
-          { san: 'Bf4', isUserMove: false, annotation: 'The London by another move order.' },
-          { san: 'Bf5', isUserMove: true, annotation: 'Meet the bishop the same way: out to f5 before ...e6.' },
-          { san: 'e3', isUserMove: false },
-          { san: 'e6', isUserMove: true, annotation: 'The main-line position: ...Bxd3 and ...Qb6 come next.' },
-        ],
-      },
-    },
-    {
-      san: 'c6',
-      isUserMove: true,
-      annotation: 'c6 supports d5 and keeps ...Qb6 ready: from b6 the queen will look at b2.',
-      hintTheme: 'Build the wall',
-    },
-    {
-      san: 'e3',
-      isUserMove: false,
-      // After 1.d4 Nf6 2.Bf4 c6: 3.e3 2, 3.Nf3 1.
-      frequency: 2,
-      alternatives: {
-        Nf3: [
-          { san: 'Bf5', isUserMove: true, frequency: 1, annotation: 'Bishop out before ...e6.' },
-          { san: 'e3', isUserMove: false },
-          { san: 'e6', isUserMove: true, annotation: 'The main-line position by another move order.' },
-        ],
-      },
-    },
-    {
-      san: 'Bf5',
-      isUserMove: true,
-      annotation: 'Mirror White\'s bishop: out to f5 before ...e6 shuts it in.',
-      hintTheme: 'Bishop out before ...e6',
-      wrongMoveFeedback: {
-        e6: '3...e6 shuts the c8 bishop in. Bring it to f5 first; ...e6 comes next move.',
-        Bg4: '3...Bg4?? hangs the bishop: after 3.e3 the e2 square is empty, so the queen on d1 takes on g4. Bring it to f5.',
-      },
-    },
-    {
-      san: 'Nf3',
-      isUserMove: false,
-      alternatives: {
-        c4: [
-          { san: 'e6', isUserMove: true, annotation: 'White hits d5 with a second pawn; ...e6 keeps it supported, and the bishop is already out.' },
-          { san: 'Qb3', isUserMove: false, annotation: 'With the c-pawn gone from c2 the queen can reach b3, and b7 has lost the c8 bishop\'s protection.' },
-          {
-            san: 'Qb6',
-            isUserMove: true,
-            annotation: 'Defend b7 and offer the trade of queens.',
-            hintTheme: 'Defend b7 and offer the trade',
-          },
-          { san: 'Qxb6', isUserMove: false },
-          {
-            san: 'axb6',
-            isUserMove: true,
-            annotation: 'The a-pawn takes back, and the a8 rook gets the half-open a-file.',
-          },
-        ],
-      },
-    },
-    { san: 'e6', isUserMove: true, annotation: 'The wall is complete: c6, d5 and e6 with the bishop already outside it.' },
-    { san: 'Bd3', isUserMove: false, annotation: 'White offers the bishop trade.' },
-    {
-      san: 'Bxd3',
-      isUserMove: true,
-      annotation: 'Take: it removes White\'s attacking bishop, and the queen that recaptures has to leave d1.',
-      hintTheme: 'Trade the light-squared bishops',
-    },
-    { san: 'Qxd3', isUserMove: false },
-    {
-      san: 'Qb6',
-      isUserMove: true,
-      annotation: 'The point of the plan: the queen hits b2, which nothing defends, so White has to spend a move on it.',
-      hintTheme: 'Attack the undefended pawn',
-      arrows: [{ from: 'b6', to: 'b2', color: 'red' }],
-    },
-    { san: 'b3', isUserMove: false, annotation: 'White removes the pawn from the queen\'s line.' },
-    { san: 'Nf6', isUserMove: true, annotation: 'With b2 dealt with, develop.' },
-    { san: 'O-O', isUserMove: false },
-    { san: 'Nbd7', isUserMove: true, annotation: 'The knight goes to d7, keeping c6 for the pawn; ...Be7 and ...O-O follow.' },
-    { san: 'c4', isUserMove: false },
-    { san: 'Be7', isUserMove: true, annotation: 'Develop before reacting in the centre: d5 is covered by the c6 and e6 pawns and the f6 knight.' },
-    { san: 'Nc3', isUserMove: false },
-    {
-      san: 'O-O',
-      isUserMove: true,
-      annotation: 'Castled with the wall intact and every piece developed.',
-    },
-  ],
-  exercises: [
-    {
-      id: 'ex-london-queen-pin',
-      title: 'Guarding b2 the Wrong Way',
-      // 1.d4 d5 2.Bf4 c6 3.e3 Bf5 4.Nf3 e6 5.Bd3 Bxd3 6.Qxd3 Qb6 7.Qc3
-      fen: 'rn2kbnr/pp3ppp/1qp1p3/3p4/3P1B2/2Q1PN2/PPP2PPP/RN2K2R b KQkq - 2 7',
-      turn: 'b',
-      difficultyRating: 2,
-      prompt: 'Black to play. White answered ...Qb6 by guarding b2 with 7.Qc3. What does Black play?',
-      solutionSan: ['Bb4'],
-      explanation:
-        '7...Bb4 pins the queen to the king on e1 (d2 is empty). The queen can only take on b4, where the b6 queen takes back with check, or step to d2, where the bishop takes it: either way White loses the queen for a bishop. 7.b3 or 7.Qc2 deal with b2 safely.',
-    },
-  ],
-});
-
-export const wallVsNc3Bg5Lesson: CurriculumLesson = buildVerifiedLesson({
-  ...SOURCE,
-  id: 'lesson-black-wall-vs-nc3-bg5',
-  title: 'The Wall Against 2.Nc3 and 2.Bg5',
-  subtitle: 'The same c6-d5 set-up turns 2.Nc3 and 3.e4 into a Caro-Kann you already know',
-  category: 'opening',
-  eco: 'D00',
-  targetColor: 'black',
-  targetRatingBand: 'intermediate',
-  relevance: 'core',
-  description:
-    '2.Nc3 and 2.Bg5 came up in 9 of your 30 games against 1.d4 (4 points). With the wall, 2.Nc3 c6 3.e4 dxe4 4.Nxe4 Bf5 is the Caro-Kann Classical, the same position as 1.e4 c6 2.d4 d5 3.Nc3 dxe4 4.Nxe4 Bf5. Against 2.Bg5 the bishop has left c1, so ...Qb6 hits b2 as it does against the London.',
-  thematicObjective:
-    'Against 2.Nc3: ...c6, and if 3.e4 take and play ...Bf5 (the Classical Caro-Kann). Against 2.Bg5: ...c6 and ...Qb6 at b2, then ...Bf5.',
-  keyTacticalMotif: 'Transposition into the Caro-Kann; attack on b2 after the c1 bishop leaves',
-  moves: [
-    { san: 'd4', isUserMove: false },
-    { san: 'd5', isUserMove: true, wrongMoveFeedback: AGAINST_D4 },
-    {
-      san: 'Nc3',
-      isUserMove: false,
-      // After 1.d4 Nf6: 2.Nc3 6, 2.Bg5 3.
-      frequency: 6,
-      alternatives: {
-        Bg5: [
-          { san: 'c6', isUserMove: true, frequency: 3, annotation: 'The wall again. The g5 bishop has left c1, so b2 has lost its defender.' },
-          { san: 'e3', isUserMove: false },
-          {
-            san: 'Qb6',
-            isUserMove: true,
-            annotation: 'Hit b2, which nothing defends now that the c1 bishop is on g5.',
-            hintTheme: 'Attack the undefended pawn',
-            arrows: [{ from: 'b6', to: 'b2', color: 'red' }],
-          },
-          { san: 'Qc1', isUserMove: false, annotation: 'The queen guards b2.' },
-          {
-            san: 'Bf5',
-            isUserMove: true,
-            annotation: 'Bishop out before ...e6, and the wall is complete after ...e6 and ...Nd7.',
-          },
-        ],
-      },
-    },
-    {
-      san: 'c6',
-      isUserMove: true,
-      annotation: 'Keep the wall. If White plays e4, the game becomes a Caro-Kann.',
-      hintTheme: 'Same structure against everything',
-    },
-    {
-      san: 'e4',
-      isUserMove: false,
-      // After 1.d4 Nf6 2.Nc3 c6: 3.e4 4, 3.Bf4 2.
-      frequency: 4,
-      annotation: 'This is the Caro-Kann: the same position as 1.e4 c6 2.d4 d5 3.Nc3.',
-      alternatives: {
-        Bf4: [
-          { san: 'Bf5', isUserMove: true, frequency: 2, annotation: 'Against the bishop on f4, the London plan: bishop out before ...e6.' },
-          { san: 'e3', isUserMove: false },
-          { san: 'e6', isUserMove: true },
-          { san: 'Nf3', isUserMove: false },
-          { san: 'Nf6', isUserMove: true, annotation: 'Develop; ...Nbd7, ...Be7 and castling follow, and ...Qb6 at b2 is an option.' },
-        ],
-      },
-    },
-    {
-      san: 'dxe4',
-      isUserMove: true,
-      annotation: 'Take on e4, as in the Caro-Kann Classical.',
-    },
-    { san: 'Nxe4', isUserMove: false },
-    {
-      san: 'Bf5',
-      isUserMove: true,
-      annotation: 'Develop the bishop with a gain of time on the e4 knight.',
-      hintTheme: 'Develop with tempo',
-    },
-    { san: 'Ng3', isUserMove: false },
-    {
-      san: 'Bg6',
-      isUserMove: true,
-      annotation: 'The bishop steps back to g6 and stays on the h7-b1 diagonal. The Caro-Kann Classical lesson continues from here.',
-    },
-  ],
-  exercises: [
-    {
-      id: 'ex-caro-smothered-d6',
-      title: 'Why Move Order Matters',
-      // 1.d4 d5 2.Nc3 c6 3.e4 dxe4 4.Nxe4 Nd7 5.Qe2 Ngf6
-      fen: 'r1bqkb1r/pp1npppp/2p2n2/8/3PN3/8/PPP1QPPP/R1B1KBNR w KQkq - 3 6',
-      turn: 'w',
-      difficultyRating: 2,
-      prompt:
-        'White to play. Black chose 4...Nd7 instead of 4...Bf5, and after 5.Qe2 developed the other knight to f6. Find White\'s move.',
-      solutionSan: ['Nd6#'],
-      explanation:
-        '6.Nd6# is checkmate: the e7 pawn is pinned to the king by the queen on e2, so it cannot take the knight, and the king is boxed in by its own pieces. With 4...Bf5 this never happens: the bishop chases the knight off e4 first.',
-    },
-  ],
-});
 
 export const caroKannAdvanceLesson: CurriculumLesson = buildVerifiedLesson({
   ...SOURCE,
@@ -1261,6 +849,19 @@ export const caroKannClassicalLesson: CurriculumLesson = buildVerifiedLesson({
   ],
   exercises: [
     {
+      id: 'ex-caro-smothered-d6',
+      title: 'Why Move Order Matters',
+      // 1.e4 c6 2.d4 d5 3.Nc3 dxe4 4.Nxe4 Nd7 5.Qe2 Ngf6
+      fen: 'r1bqkb1r/pp1npppp/2p2n2/8/3PN3/8/PPP1QPPP/R1B1KBNR w KQkq - 3 6',
+      turn: 'w',
+      difficultyRating: 2,
+      prompt:
+        'White to play. Black chose 4...Nd7 instead of 4...Bf5, and after 5.Qe2 developed the other knight to f6. Find White\'s move.',
+      solutionSan: ['Nd6#'],
+      explanation:
+        '6.Nd6# is checkmate: the e7 pawn is pinned to the king by the queen on e2, so it cannot take the knight, and the king is boxed in by its own pieces. With 4...Bf5 this never happens: the bishop chases the knight off e4 first.',
+    },
+    {
       id: 'ex-classical-open-diagonal',
       title: 'The Wrong Square for the Bishop',
       // 1.e4 c6 2.d4 d5 3.Nc3 dxe4 4.Nxe4 Bg4
@@ -1286,7 +887,7 @@ export const wallVsFlankLesson: CurriculumLesson = buildVerifiedLesson({
   targetRatingBand: 'intermediate',
   relevance: 'core',
   description:
-    '1.c4 and 1.Nf3 came up in 6 of your 151 Black games: 2.5 points from the 4 against 1.c4, none from the 2 against 1.Nf3. Answer both with the wall, c-pawn first: ...c6, then ...d5. In this lesson d4 leads into the Slav and London lessons, 1.Nf3 c6 2.e4 d5 is the Caro-Kann, and without d4 the plan stays the same: bishop to f5 before ...e6, then ...Nbd7, ...Bd6 and castle. Twice you met 1.c4 Nf6 2.Nc3 c6 3.d4 and played 3...Qa5; 3...d5 there is the Slav.',
+    '1.c4 and 1.Nf3 came up in 6 of your 151 Black games: 2.5 points from the 4 against 1.c4, none from the 2 against 1.Nf3. Answer both with the wall, c-pawn first: ...c6, and ...d5 as soon as it fits. In this lesson d4 leads into the Slav and London lessons, 1.Nf3 c6 2.e4 d5 is the Caro-Kann, and without d4 the plan stays the same: bishop to f5 before ...e6, then ...Nbd7, ...Bd6 and castle. Twice you met 1.c4 Nf6 2.Nc3 c6 3.d4 and played 3...Qa5; 3...d5 there is the Slav.',
   thematicObjective:
     '...c6, then ...d5. Against d4 or e4 follow the Slav, London or Caro-Kann lesson. Otherwise ...Nf6, ...Bf5 before ...e6, ...Nbd7, ...Bd6 and castle.',
   keyTacticalMotif: 'Transposition into known lines; the f5 bishop\'s diagonal to c2, d3 and e4',
@@ -1324,11 +925,12 @@ export const wallVsFlankLesson: CurriculumLesson = buildVerifiedLesson({
             },
           },
           {
-            san: 'd5',
+            san: 'Nf6',
             isUserMove: true,
             annotation:
-              'The same position as 1.d4 d5 2.Nf3 c6. If the bishop comes to f4, the London lesson takes over; if the c-pawn comes to c4, the Slav lesson.',
-            hintTheme: 'Claim the centre',
+              'The same position as 1.d4 Nf6 2.Nf3 c6. If the bishop comes to f4, the London lesson takes over; if the c-pawn comes to c4, the Slav lesson.',
+            hintTheme: 'Which 1.d4 position is this?',
+            accept: { san: ['d5'] },
           },
         ],
       },
@@ -1379,7 +981,7 @@ export const wallVsFlankLesson: CurriculumLesson = buildVerifiedLesson({
                   san: 'Bf5',
                   isUserMove: true,
                   annotation:
-                    'Bishop out before ...e6. This is the Exchange Slav, the same position as 1.d4 d5 2.c4 c6 3.cxd5 cxd5 4.Nf3 Nf6 5.Nc3 Nc6 6.Bf4 Bf5.',
+                    'Bishop out before ...e6. This is the Exchange Slav, the same position as 1.d4 Nf6 2.c4 c6 3.Nc3 d5 4.cxd5 cxd5 5.Nf3 Nc6 6.Bf4 Bf5.',
                   hintTheme: 'Bishop out before ...e6',
                 },
               ],
@@ -1389,7 +991,7 @@ export const wallVsFlankLesson: CurriculumLesson = buildVerifiedLesson({
             san: 'Nf6',
             isUserMove: true,
             annotation:
-              'This is the Slav, the same position as 1.d4 d5 2.c4 c6 3.Nc3 Nf6, and the Slav lesson continues from here. Twice you were one move from it, after 1.c4 Nf6 2.Nc3 c6 3.d4, and played 3...Qa5; 3...d5 would have reached it.',
+              'This is the Slav, the same position as 1.d4 Nf6 2.c4 c6 3.Nc3 d5, and the Slav lesson continues from here. Twice you were one move from it, after 1.c4 Nf6 2.Nc3 c6 3.d4, and played 3...Qa5; 3...d5 would have reached it.',
           },
         ],
       },
@@ -1608,9 +1210,6 @@ export const caroKannE5D3Lesson: CurriculumLesson = buildVerifiedLesson({
 });
 
 export const blackRepertoireLessons: CurriculumLesson[] = [
-  londonWallLesson,
-  slavWallLesson,
-  wallVsNc3Bg5Lesson,
   wallVsFlankLesson,
   caroKannAdvanceLesson,
   caroKannBg4TimingLesson,

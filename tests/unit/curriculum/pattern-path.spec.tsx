@@ -48,8 +48,8 @@ describe('Study path: every core lesson once, grouped by a pattern its lessons r
     const sets = [...missedThreatLessons, ...freePieceLessons, ...hangingMoveLessons, ...allowedMateLessons];
     const drills = sets.length;
     expect(ordered.slice(0, drills)).toEqual(sets.map((l) => l.id));
-    // ...with the opening hoot65 plays most first, then the Sicilian and the Caro-Kann as Black, then the Scandinavian drill
-    expect(ordered.slice(drills, drills + 10)).toEqual([
+    // ...with the opening hoot65 plays most first, then the Sicilian, the Caro-Kann and the wall as Black, then the Scandinavian drill
+    expect(ordered.slice(drills, drills + 14)).toEqual([
       'lesson-italian-vs-h6',
       'lesson-two-knights-d4',
       'lesson-white-vs-philidor',
@@ -59,6 +59,10 @@ describe('Study path: every core lesson once, grouped by a pattern its lessons r
       'lesson-black-sicilian-c3',
       'lesson-black-caro-take-e4',
       'lesson-black-caro-h3-question',
+      'lesson-black-wall-vs-london',
+      'lesson-black-slav-wall',
+      'lesson-black-wall-vs-nc3-bg5',
+      'lesson-black-wall-vs-flank',
       'lesson-scandinavian-refutation-drill',
     ]);
   });
@@ -109,7 +113,7 @@ describe('Study path: every core lesson once, grouped by a pattern its lessons r
   it('group 3: three knight mates against a king that never castled, and the Evans castles before taking back', () => {
     const mates: Array<[string, string | null]> = [
       ['lesson-legals-mate', null], // nothing can take the d5 knight
-      ['lesson-black-wall-vs-nc3-bg5', 'e2'], // the e7 pawn is pinned by the queen on e2
+      ['lesson-black-caro-kann-classical', 'e2'], // the e7 pawn is pinned by the queen on e2
       ['lesson-blackburne-shilling-drill', 'e4'], // the e2 bishop is pinned by the queen on e4
     ];
     for (const [id, pinner] of mates) {

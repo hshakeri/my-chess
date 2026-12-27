@@ -199,9 +199,21 @@ any defence, and the best score (53%, against 48% for 1...d6 and 47% for 1...c5)
   and three missed queen checks that win a loose piece (in the 2.f4 and the 2.e5/2.d3 lessons).
 - The Advance lesson now answers 4.c4, 4.Nc3, 4.f4 and 4.h3. Every position of the Black Caro-Kann lessons
   has one main answer (`tests/unit/curriculum/caro-plan.spec.ts`); keep it so.
-- Next, by the year's games: 1.d4 as Black (56 games, 45%). The wall lessons exist, but hoot65 played 1...Nf6
-  in 51 of the 56; 1...Nf6 2.c4 scored 3 points in 11. Then small gaps as White: 1...g6 (12 games, 8 points),
-  1...d6 (10, 6), the Petrov (5, 2).
+
+Update (2026-12-27): "Build 1.d4 lessons", from hoot65's own 1...Nf6 (51 of 56 games) instead of 1...d5. The
+three lessons keep their ids and moved to `src/curriculum/wallPlan.ts`; the wall itself (decision 2) stands.
+- Order: ...Nf6, ...c6, ...d5. One exception: 2.Nc3 d5 at once, because 2...c6 allows 3.e4 (played in 6 of 8
+  games, 2 points).
+- London: 3.e3 Qb6 hits b2 (Stockfish's first choice), then ...d5, ...Bf5, ...e6. 2.c4: take on c4 unless e3
+  guards it. 2.Bg5 c6 3.e3? Qa5+ wins the bishop.
+- hoot65's usual ...d6 is not called a mistake: against the London it is as good by the engine, and with ...d6 the
+  year brought 19 points in 37 games against 2 in 8 with c6 and d5. The case for the wall is one structure with
+  the Caro-Kann and the engine's verdict against 2.c4 and 2.Nc3; if hoot65 prefers ...d6 against the London, the
+  lesson can follow that (3...Qb6 4.b3 d6 is sound).
+- `repertoire.ts` has the new order and two new lines (2.Nc3, 2.Bg5), so Diagnostics no longer flags 1...Nf6 and
+  flags 2.Nc3 c6 instead. Study-path group "One wall against 1.d4" (`pattern-one-wall`); 13 groups now.
+- Counts and facts are replayed in `tests/unit/curriculum/wall-plan.spec.ts`.
+- Next, small gaps as White: 1...g6 (12 games, 8 points), 1...d6 (10, 6), the Petrov (5, 2).
 
 Status (2026-11-01): White 1-5 and Black 1-4 and 6 are done (Black 5 needs no new content).
 Engine pass (2026-11-01): Stockfish 19 and Maia changed five lines (the reasons are in

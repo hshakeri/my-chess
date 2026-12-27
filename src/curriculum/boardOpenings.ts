@@ -63,9 +63,9 @@ export const boardOpenings: BoardOpening[] = [
       'lesson-black-caro-vs-f4',
     ],
   },
-  { id: 'london', name: 'London', color: 'b', skip: 1, lessonIds: ['lesson-black-wall-vs-london'] },
-  { id: 'slav', name: 'Slav', color: 'b', skip: 1, lessonIds: ['lesson-black-slav-wall'] },
-  { id: 'd4-other', name: '1.d4, 2.Nc3', color: 'b', skip: 1, lessonIds: ['lesson-black-wall-vs-nc3-bg5'] },
+  { id: 'london', name: 'London', color: 'b', skip: 2, lessonIds: ['lesson-black-wall-vs-london'] },
+  { id: 'slav', name: 'Slav', color: 'b', skip: 2, lessonIds: ['lesson-black-slav-wall'] },
+  { id: 'd4-other', name: '1.d4, others', color: 'b', skip: 2, lessonIds: ['lesson-black-wall-vs-nc3-bg5'] },
   { id: 'flank', name: '1.c4, 1.Nf3', color: 'b', skip: 1, lessonIds: ['lesson-black-wall-vs-flank'] },
 ];
 

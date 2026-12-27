@@ -39,6 +39,32 @@ export interface BoardHighlight {
 /** At most this many arrows and this many highlights are drawn (sparse cues), unless `maxArrows` allows more. */
 export const MAX_BOARD_CUES = 3;
 
+type Point = { x: number; y: number };
+const LABEL_RADIUS = 0.2;
+
+/**
+ * Where the number of each arrow goes, in squares: past the middle, where two arrows from one square or to one
+ * square are apart, and ahead of a short arrow, which it would cover. The shortest arrow chooses first; a longer
+ * one on the same line (d7-d5 over d7-d6) moves its number along when the place is taken.
+ */
+export function labelPlaces(arrows: Array<{ from: Point | null; to: Point | null } | null>): Array<Point | null> {
+  const length = (k: number) => {
+    const a = arrows[k];
+    return a?.from && a.to ? Math.hypot(a.to.x - a.from.x, a.to.y - a.from.y) : 0;
+  };
+  const places: Array<Point | null> = arrows.map(() => null);
+  const order = arrows.map((_, k) => k).filter((k) => length(k) > 0).sort((a, b) => length(a) - length(b));
+  for (const k of order) {
+    const { from, to } = arrows[k] as { from: Point; to: Point };
+    const len = length(k);
+    const ahead = 1 + 0.27 / len;
+    const options = (len < 1.5 ? [ahead, 0.55] : [0.55, ahead, 0.75, 0.35]).map((t) => ({ x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t }));
+    const free = (p: Point) => places.every((q) => !q || Math.hypot(p.x - q.x, p.y - q.y) >= LABEL_RADIUS * 2);
+    places[k] = options.find(free) ?? options[0];
+  }
+  return places;
+}
+
 const CUE_FILL: Record<string, string> = {
   green: '#15803d',
   red: '#dc2626',
@@ -505,20 +531,13 @@ export const Chessboard: React.FC<ChessboardProps> = ({
               />
             );
           })}
-          {visibleArrows.map((a, idx) => {
-            const from = squareCentre(a.from);
-            const to = squareCentre(a.to);
-            if (!a.label || !from || !to) return null;
-            // Past the middle, where two arrows from one square or to one square are apart; ahead of a short
-            // arrow, which it would cover
-            const len = Math.hypot(to.x - from.x, to.y - from.y) || 1;
-            const t = len < 1.5 ? 1 + 0.27 / len : 0.55;
-            const x = from.x + (to.x - from.x) * t;
-            const y = from.y + (to.y - from.y) * t;
+          {labelPlaces(visibleArrows.map((a) => (a.label ? { from: squareCentre(a.from), to: squareCentre(a.to) } : null))).map((at, idx) => {
+            if (!at) return null;
+            const a = visibleArrows[idx];
             return (
               <g key={`no-${idx}`} data-arrow-label={a.label}>
-                <circle cx={x} cy={y} r={0.2} fill={CUE_FILL[a.color || 'green'] || a.color} stroke="#fff" strokeWidth={0.035} />
-                <text x={x} y={y} dy="0.09" textAnchor="middle" fontSize={0.27} fontWeight={800} fill="#fff">
+                <circle cx={at.x} cy={at.y} r={LABEL_RADIUS} fill={CUE_FILL[a.color || 'green'] || a.color} stroke="#fff" strokeWidth={0.035} />
+                <text x={at.x} y={at.y} dy="0.09" textAnchor="middle" fontSize={0.27} fontWeight={800} fill="#fff">
                   {a.label}
                 </text>
               </g>

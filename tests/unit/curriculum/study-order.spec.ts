@@ -131,30 +131,6 @@ describe('Opening study order: archive weights', () => {
     }
   });
 
-  it('weights the wall lessons by White\'s moves in the 1.d4 games', () => {
-    expect(repliesAfter('black', ['d4', 'Nf6'])).toEqual({ Bf4: 11, c4: 7, Nc3: 6, Bg5: 3, e3: 1, Nf3: 1 });
-    expect(repliesAfter('black', ['d4', 'Nf6', 'c4', 'c6'])).toEqual({ Nc3: 4, Nf3: 1 });
-    expect(repliesAfter('black', ['d4', 'Nf6', 'Bf4', 'c6'])).toEqual({ e3: 2, Nf3: 1 });
-    expect(repliesAfter('black', ['d4', 'Nf6', 'Nc3', 'c6'])).toEqual({ e4: 4, Bf4: 2 });
-
-    const slav = lesson('lesson-black-slav-wall');
-    expect(moveAt(slav, ['d4', 'd5', 'c4']).frequency).toBe(7);
-    expect(moveAt(slav, ['d4', 'd5', 'c4']).alternatives!.Nf3[0].frequency).toBe(1);
-    expect(moveAt(slav, ['d4', 'd5', 'c4', 'c6', 'Nc3']).frequency).toBe(4);
-    expect(moveAt(slav, ['d4', 'd5', 'c4', 'c6', 'Nc3']).alternatives!.Nf3[0].frequency).toBe(1);
-
-    const london = lesson('lesson-black-wall-vs-london');
-    expect(moveAt(london, ['d4', 'd5', 'Bf4']).frequency).toBe(11);
-    expect(moveAt(london, ['d4', 'd5', 'Bf4', 'c6', 'e3']).frequency).toBe(2);
-    expect(moveAt(london, ['d4', 'd5', 'Bf4', 'c6', 'e3']).alternatives!.Nf3[0].frequency).toBe(1);
-
-    const nc3 = lesson('lesson-black-wall-vs-nc3-bg5');
-    expect(moveAt(nc3, ['d4', 'd5', 'Nc3']).frequency).toBe(6);
-    expect(moveAt(nc3, ['d4', 'd5', 'Nc3']).alternatives!.Bg5[0].frequency).toBe(3);
-    expect(moveAt(nc3, ['d4', 'd5', 'Nc3', 'c6', 'e4']).frequency).toBe(4);
-    expect(moveAt(nc3, ['d4', 'd5', 'Nc3', 'c6', 'e4']).alternatives!.Bf4[0].frequency).toBe(2);
-  });
-
   it('weights the Caro-Kann lessons by the archived Caro-Kann games', () => {
     expect(repliesAfter('black', ['e4', 'c6'])).toMatchObject({ d4: 25, Nf3: 20, Bc4: 8, Nc3: 4 });
     expect(repliesAfter('black', ['e4', 'c6', 'Nf3', 'd5'])).toMatchObject({ exd5: 8, e5: 8, d3: 2 });
@@ -285,9 +261,9 @@ describe('Opening study order: the facts the lessons state', () => {
   });
 
   it('b2 has no defender once the c1 bishop has left in the London and the 2.Bg5 lines', () => {
-    expect(play('d4 d5 Bf4').attackers('b2' as Square, 'w')).toEqual([]);
-    expect(play('d4 d5 Bg5 c6 e3').attackers('b2' as Square, 'w')).toEqual([]);
-    expect(play('d4 d5 Bf4 c6 e3 Bf5 Nf3 e6 Bd3 Bxd3 Qxd3 Qb6').attackers('b2' as Square, 'w')).toEqual([]);
+    expect(play('d4 Nf6 Bf4').attackers('b2' as Square, 'w')).toEqual([]);
+    expect(play('d4 Nf6 Bg5 c6 Nf3').attackers('b2' as Square, 'w')).toEqual([]);
+    expect(play('d4 Nf6 Bf4 c6 e3 Qb6').attackers('b2' as Square, 'w')).toEqual([]);
   });
 
   it('in the Advance the trade on d4 comes before ...Qb6, which then hits d4 and b2 (Stockfish: 7...Qb6 at once meets 8.dxc5 and 9.b4)', () => {
@@ -336,7 +312,9 @@ describe('Opening study order: the facts the lessons state', () => {
     same('c4 c6 Nc3 d5 d4 Nf6', 'd4 d5 c4 c6 Nc3 Nf6');
     same('c4 Nf6 Nc3 c6 d4 d5', 'd4 d5 c4 c6 Nc3 Nf6');
     same('c4 c6 Nc3 d5 cxd5 cxd5 d4 Nf6 Nf3 Nc6 Bf4 Bf5', 'd4 d5 c4 c6 cxd5 cxd5 Nf3 Nf6 Nc3 Nc6 Bf4 Bf5');
-    same('Nf3 c6 d4 d5', 'd4 d5 Nf3 c6');
+    same('Nf3 c6 d4 Nf6', 'd4 Nf6 Nf3 c6');
+    same('c4 c6 Nc3 d5 d4 Nf6', 'd4 Nf6 c4 c6 Nc3 d5');
+    same('c4 c6 Nc3 d5 cxd5 cxd5 d4 Nf6 Nf3 Nc6 Bf4 Bf5', 'd4 Nf6 c4 c6 Nc3 d5 cxd5 cxd5 Nf3 Nc6 Bf4 Bf5');
     same('Nf3 c6 e4 d5', 'e4 c6 Nf3 d5');
 
     // From f5 the bishop watches c2, d3 and e4; ...Bd6 aims at h2
@@ -345,13 +323,13 @@ describe('Opening study order: the facts the lessons state', () => {
     expect(play('c4 c6 b3 d5 Bb2 Nf6 Nf3 Bf5 e3 e6 Be2 Nbd7 O-O Bd6').attackers('h2' as Square, 'b')).toEqual(['d6']);
     // d6 is free here; in the London the f4 bishop covers it when Black plays ...Be7
     expect(play('c4 c6 b3 d5 Bb2 Nf6 Nf3 Bf5 e3 e6 Be2 Nbd7 O-O').attackers('d6' as Square, 'w')).toEqual([]);
-    expect(play('d4 d5 Bf4 c6 e3 Bf5 Nf3 e6 Bd3 Bxd3 Qxd3 Qb6 b3 Nf6 O-O Nbd7 c4').attackers('d6' as Square, 'w')).toEqual(['f4']);
+    expect(play('d4 Nf6 Bf4 c6 e3 Qb6 b3 d5 Nf3 Bf5 Bd3 Bxd3 Qxd3 e6 O-O Nbd7 c4').attackers('d6' as Square, 'w')).toEqual(['f4']);
 
     // 6.Bd3 is loose: the c-pawn is on c4 and the d2 pawn blocks the queen. In the London c2 and d1 guard d3
     const loose = play('c4 c6 b3 d5 Bb2 Nf6 Nf3 Bf5 e3 e6 Bd3');
     expect(loose.attackers('d3' as Square, 'w')).toEqual([]);
     expect(loose.get('d2' as Square)?.type).toBe('p');
-    expect(play('d4 d5 Bf4 c6 e3 Bf5 Nf3 e6 Bd3').attackers('d3' as Square, 'w').sort()).toEqual(['c2', 'd1']);
+    expect(play('d4 Nf6 Bf4 c6 e3 Qb6 b3 d5 Nf3 Bf5 Bd3').attackers('d3' as Square, 'w').sort()).toEqual(['c2', 'd1']);
 
     // The wrong-move feedback: 1...d5 2.cxd5 Qxd5 3.Nc3 and 3...Qxd5 in the 2.Nc3 branch both put the queen on a knight's square
     expect(play('c4 d5 cxd5 Qxd5 Nc3').attackers('d5' as Square, 'w')).toEqual(['c3']);

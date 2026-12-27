@@ -8,6 +8,7 @@ import { antiSicilianLessons } from './antiSicilian';
 import { blackRepertoireLessons } from './blackRepertoire';
 import { caroPlanLessons } from './caroPlan';
 import { sicilianPlanLessons } from './sicilianPlan';
+import { wallPlanLessons } from './wallPlan';
 import { gameDrillLessons, gameDrillData } from './gameDrills';
 
 export * from './builder';
@@ -20,6 +21,7 @@ export * from './antiSicilian';
 export * from './blackRepertoire';
 export * from './caroPlan';
 export * from './sicilianPlan';
+export * from './wallPlan';
 export * from './gameDrills';
 export * from './worksheetsData';
 
@@ -31,6 +33,7 @@ export const allCurriculumLessons: CurriculumLesson[] = [
   ...antiSicilianLessons,
   ...sicilianPlanLessons,
   ...caroPlanLessons,
+  ...wallPlanLessons,
   ...blackRepertoireLessons,
   ...antiGambitLessons,
   ...trapLessons,
@@ -68,14 +71,14 @@ export const curriculumCourses: ChessCurriculumCourse[] = [
     targetColor: 'black',
     targetRatingBand: 'intermediate',
     description:
-      'The lines hoot65 reaches as Black, weighted by hoot65\'s own games: the Sicilian with ...g6, ...Bg7 and ...Nc6, the wall against the London, 2.c4, 2.Nc3 and 2.Bg5, the same wall against 1.c4 and 1.Nf3, and the Caro-Kann against the Advance, the Classical, and 2.Nf3 or 2.Nc3 with the question of when ...Bg4 is safe.',
+      'The lines hoot65 reaches as Black, weighted by hoot65\'s own games: the Sicilian with ...g6, ...Bg7 and ...Nc6, the wall against 1.d4 from 1...Nf6 (the London, 2.c4, 2.Nc3, 2.Bg5 and 2.Nf3), the same wall against 1.c4 and 1.Nf3, and the Caro-Kann against the Advance, the Classical, and 2.Nf3 or 2.Nc3 with the question of when ...Bg4 is safe.',
     sourceAttribution: {
       bookTitle: 'Chess.com Live Archive',
       author: 'hoot65 Diagnostic Analysis',
       publicationYear: 2026,
       pagesRef: 'Repertoire plan: Caro-Kann & the c6-d5 Wall',
     },
-    lessons: [...sicilianPlanLessons, ...caroPlanLessons, ...blackRepertoireLessons],
+    lessons: [...sicilianPlanLessons, ...caroPlanLessons, ...wallPlanLessons, ...blackRepertoireLessons],
   },
   {
     id: 'course-anti-gambit',

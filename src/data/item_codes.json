@@ -110,7 +110,12 @@
     "ex-caro-f3-advance": "E65",
     "ex-caro-d3-knight-a4": "E66",
     "ex-caro-f4-qb6-check": "E67",
-    "ex-caro-f4-qc5-check": "E68"
+    "ex-caro-f4-qc5-check": "E68",
+    "ex-london-fifth-rank": "E69",
+    "ex-london-fifth-rank-take": "E70",
+    "ex-london-e5-fork": "E71",
+    "ex-slav-e5-fork": "E72",
+    "ex-wall-qa5-e5": "E73"
   },
   "game": {
     "lesson-game-threat-186294577658-12": "G1",
