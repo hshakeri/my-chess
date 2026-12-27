@@ -62,14 +62,16 @@ test.describe('04. Personalized Diagnostics & Repertoire Recommendation (F13 - F
     await expect(pattern.getByText('info', { exact: true })).toBeVisible();
   });
 
-  test('Recommends tailored White (Italian/Anti-Scandi) and Black (Caro-Kann/KID) repertoires', async ({ page }) => {
+  test('Recommends a White plan (Italian and Anti-Scandinavian) and a Black plan (Caro-Kann and the wall)', async ({ page }) => {
     const view = page.locator('.diagnostics-view, [data-view="diagnostics"]').first();
+    // On their own tab: the first tab names lines only where games happen to leave them
+    await view.locator('[data-diag-tab="repertoires"]').click();
 
-    // Tailored White Repertoire recommendation
-    await expect(view.getByText(/Italian|Scotch|Anti-Scandinavian|2\.exd5/i).first()).toBeVisible();
-
-    // Tailored Black Repertoire recommendation
-    await expect(view.getByText(/Caro-Kann|King's Indian/i).first()).toBeVisible();
+    await expect(view.getByRole('button', { name: /White Repertoire.*Italian & Anti-Scandinavian/s })).toBeVisible();
+    const black = view.getByRole('button', { name: /Black Repertoire.*Caro-Kann & the c6-d5 Wall/s });
+    await expect(black).toBeVisible();
+    await black.click();
+    await expect(view.getByText('The c6-d5 wall vs the London (2.Bf4)').first()).toBeVisible();
   });
 
   test('Practice Line hands the selected repertoire line over to the matching lesson', async ({ page }) => {

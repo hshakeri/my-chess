@@ -72,6 +72,14 @@ export const patternPath: PatternGroup[] = [
     lessonIds: ['lesson-italian-vs-h6', 'lesson-two-knights-d4', 'lesson-white-vs-philidor', 'lesson-evans-gambit-destruction'],
   },
   {
+    id: 'pattern-c3-d4-sicilian',
+    title: 'c3 and d4 against the Sicilian',
+    idea:
+      'Keep your 2.Nf3 and build the centre of the Italian: 3.c3, then d4, and the c-pawn takes back. When a knight comes to f6, look at d6. No black pawn there: push e5. A pawn there: 4.Be2, and the check on a4 guards e4 for you. The bishop goes to c4 when it hits something, a knight on d5 or f7 after ...e5. After ...e6 and ...d5 push e5, and you are in your French Advance.',
+    check: 'A knight on f6: is there a black pawn on d6? And would a bishop on c4 hit something?',
+    lessonIds: ['lesson-alapin-sicilian-centre', 'lesson-white-sicilian-nc6-e6'],
+  },
+  {
     id: 'pattern-three-moves-at-d4',
     title: 'Three moves at d4',
     idea:
@@ -99,9 +107,9 @@ export const patternPath: PatternGroup[] = [
     id: 'pattern-queen-takes-on-g4',
     title: 'The undefended piece on g4',
     idea:
-      'Once e2 and f3 are empty, the queen on d1 sees g4; from a4 it sees g4 along an open fourth rank. A bishop or knight on g4 that nothing defends is simply taken: the answer is Qxg4 in all three lessons.',
+      'Once e2 and f3 are empty, the queen on d1 sees g4; from a4 it sees g4 along an open fourth rank. A bishop or knight on g4 that nothing defends is simply taken: the answer is Qxg4 in both lessons.',
     check: 'Before a piece goes to g4 (or g5), or when one arrives there: does anything defend it?',
-    lessonIds: ['lesson-scandinavian-refutation-drill', 'lesson-alapin-sicilian-centre', 'lesson-black-caro-bg4-timing'],
+    lessonIds: ['lesson-scandinavian-refutation-drill', 'lesson-black-caro-bg4-timing'],
   },
   {
     id: 'pattern-loose-pieces-long-lines',

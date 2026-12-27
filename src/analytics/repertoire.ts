@@ -219,6 +219,38 @@ export function getRecommendedWhiteRepertoire(): RepertoirePlan {
     pgn: '1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Bc4 Nf6 5. e5 d5 6. Bb5 Ne4 7. Nxd4 Bd7 8. Bxc6 bxc6 9. O-O Bc5 10. f3 Ng5'
   };
 
+  // The Sicilian: c3 and d4 behind hoot65's own 2.Nf3, main lines of the two lessons in src/curriculum/antiSicilian.ts
+  const sicilianLine = (id: string, name: string, eco: string, line: string, description: string, keyIdeas: string[]): RepertoireLine => {
+    const movesSan = line.split(' ');
+    return { id, name, eco, movesSan, description, keyIdeas, moves: buildMoveChain(movesSan, initialFen, {}), pgn: toPgn(movesSan) };
+  };
+  const sicilianLines = [
+    sicilianLine(
+      'white-sicilian-nc6',
+      'Sicilian: c3 and d4 vs 2...Nc6',
+      'B22',
+      'e4 c5 Nf3 Nc6 c3 Nf6 e5 Nd5 d4 cxd4 cxd4 d6 Bc4 Nb6 Bb5 dxe5 Nxe5 Bd7 Nxd7 Qxd7 O-O',
+      'White prepares d4 with the c-pawn. When the knight hits e4 the pawn pushes past it, and the bishop comes to c4 with a gain of time on the knight on d5.',
+      ['3.c3 and 4.d4 behind your own 2.Nf3', '...Nf6 is met by e5: no pawn covers it', 'Bc4 when it hits the knight on d5']
+    ),
+    sicilianLine(
+      'white-sicilian-d6',
+      'Sicilian: c3 and d4 vs 2...d6',
+      'B50',
+      'e4 c5 Nf3 d6 c3 Nf6 Be2 Nc6 d4 cxd4 cxd4 d5 e5 Ne4 O-O',
+      'With a pawn on d6 the push e5 is not possible yet. 4.Be2 guards e4 with a trick: 4...Nxe4 5.Qa4+ wins the knight. Then d4 comes.',
+      ['4.Be2: the e4 pawn is guarded by Qa4+', 'd4 as soon as ...Nc6 blocks the check', 'e5 once the d-pawn has left d6']
+    ),
+    sicilianLine(
+      'white-sicilian-e6',
+      'Sicilian: c3 and d4 vs 2...e6',
+      'B40',
+      'e4 c5 Nf3 e6 c3 d5 e5 Nc6 d4',
+      'After 2...e6 a bishop on c4 would look at a wall. 3.c3 d5 4.e5 and 5.d4 is the French Advance by another move order.',
+      ['No Bc4 against ...e6', '4.e5 and 5.d4: the French Advance', 'The French lesson goes on from here']
+    ),
+  ];
+
   return {
     id: 'repertoire-white-italian-scandi',
     color: 'white',
@@ -230,12 +262,13 @@ export function getRecommendedWhiteRepertoire(): RepertoirePlan {
       'One plan against 3...h6, 3...Nf6 and 2...d6: castle, d4, e5',
       'Evans Gambit 4.b4 as the Italian main line after 3...Bc5; 4.c3 as the quiet alternative',
       'Italian Game c3-d4 classical center dominance',
+      'The Sicilian: 2.Nf3, 3.c3 and d4, the same centre; after ...e6 and ...d5 it is the French Advance',
       'Dynamic Scotch Gambit attacking options',
       'Rapid kingside castling and open-file piece activity'
     ],
     rootFen: initialFen,
-    lines: [scandiLine, evansLine, italianLine, ...castleD4E5Lines, scotchLine],
-    pgn: [scandiLine, evansLine, italianLine, ...castleD4E5Lines, scotchLine].map((l) => l.pgn).join('\n\n'),
+    lines: [scandiLine, evansLine, italianLine, ...castleD4E5Lines, ...sicilianLines, scotchLine],
+    pgn: [scandiLine, evansLine, italianLine, ...castleD4E5Lines, ...sicilianLines, scotchLine].map((l) => l.pgn).join('\n\n'),
     sourceReferences: [
       'TacticsInJuniorOpenings.pdf (Italian Game, Scotch Gambit, and Scandinavian Refutation chapters)',
       'Chess-Openings.pdf (King\'s Pawn Openings)',

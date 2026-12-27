@@ -8,6 +8,9 @@ export const REPERTOIRE_LINE_TO_LESSON: Record<string, string> = {
   'white-italian-evans-gambit': 'lesson-evans-gambit-destruction',
   'white-italian-vs-h6': 'lesson-italian-vs-h6',
   'white-italian-two-knights': 'lesson-two-knights-d4',
+  'white-sicilian-nc6': 'lesson-white-sicilian-nc6-e6',
+  'white-sicilian-d6': 'lesson-alapin-sicilian-centre',
+  'white-sicilian-e6': 'lesson-white-sicilian-nc6-e6',
   'white-vs-philidor': 'lesson-white-vs-philidor',
   // The Scotch line has no authored lesson on the plan's own move order: it is built from the line
   'black-caro-kann-advance': 'lesson-black-caro-kann-advance',

@@ -67,6 +67,19 @@ describe('Which line comes next', () => {
     expect(nextLine(lines, () => 1, seen)!.id).toBe('common');
   });
 
+  it('where no reply is counted, the lesson\'s own line weighs twice a side line, so a visit starts with a main line', () => {
+    // After 2.Nf3 Nc6 3.c3 none of Black's five replies has a count: 3...Nf6, the lesson's line, gets two parts of six
+    const sicilian = openingBook(boardOpenings.find((o) => o.id === 'vs-sicilian')!);
+    const from = (moves: string) => sicilian.lines.filter((l) => l.moves.join(' ').startsWith(moves)).reduce((sum, l) => sum + l.reach, 0);
+    expect(from('e4 c5 Nf3 Nc6 c3 Nf6 ') / from('e4 c5 Nf3 Nc6 c3 ')).toBeCloseTo(2 / 6, 5);
+    expect(from('e4 c5 Nf3 Nc6 c3 d5 ') / from('e4 c5 Nf3 Nc6 c3 ')).toBeCloseTo(1 / 6, 5);
+    // Counted replies keep their counts: 2...Nc6 11, 2...e6 4
+    expect(from('e4 c5 Nf3 Nc6 ') / from('e4 c5 Nf3 e6 ')).toBeCloseTo(11 / 4, 5);
+    const first = nextLine(sicilian.lines, () => 1, new Set())!;
+    const main = allCurriculumLessons.find((l) => l.id === first.lessonId)!.moves.map((m) => m.san);
+    expect(first.moves).toEqual(main);
+  });
+
   it('known lines wait for the ones with something new or due', () => {
     expect(nextLine(lines, (c) => (['a', 'b', 'f'].includes(c) ? 0 : 1), new Set())!.id).toBe('rare');
     expect(nextLine([], () => 1, new Set())).toBeUndefined();

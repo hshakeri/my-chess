@@ -213,7 +213,22 @@ three lessons keep their ids and moved to `src/curriculum/wallPlan.ts`; the wall
 - `repertoire.ts` has the new order and two new lines (2.Nc3, 2.Bg5), so Diagnostics no longer flags 1...Nf6 and
   flags 2.Nc3 c6 instead. Study-path group "One wall against 1.d4" (`pattern-one-wall`); 13 groups now.
 - Counts and facts are replayed in `tests/unit/curriculum/wall-plan.spec.ts`.
-- Next, small gaps as White: 1...g6 (12 games, 8 points), 1...d6 (10, 6), the Petrov (5, 2).
+
+Update (2026-12-27): White against the Sicilian, from hoot65's own 2.Nf3 (22 of 26 games) instead of 2.c3, which
+hoot65 had not played once. `src/curriculum/antiSicilian.ts`, study-path group "c3 and d4 against the Sicilian"
+(`pattern-c3-d4-sicilian`); 14 groups now.
+- `lesson-alapin-sicilian-centre` (same id): 2...d6, 2...g6, 2...a6. 3.c3 and d4; against ...d6 and ...Nf6 4.Be2, because
+  4...Nxe4 loses the knight to 5.Qa4+.
+- `lesson-white-sicilian-nc6-e6` (new): 2...Nc6 (11 of 22 games) and 2...e6. ...Nf6 is met by e5, and Bc4 comes when
+  it hits the knight on d5; after ...e6 and ...d5 the push e5 is the French Advance hoot65 already studies.
+- Do not claim more than the evidence: with the bishop on c4 by move three hoot65 scored 11 points in 22 games,
+  and against 2...d6 Stockfish rates 3.c3 and 3.Bc4 alike (0.0). The case for c3 is one plan for every reply.
+- Four exercises from hoot65's games. Three White lines in `repertoire.ts`, so Diagnostics shows where the Sicilians
+  leave the plan. Counts and facts: `tests/unit/curriculum/anti-sicilian.spec.ts`.
+- The board now weighs a lesson's own line twice a side line where no reply is counted (`boardOpenings.ts`).
+- Advice given to hoot65: play 20 to 30 games with the new lines, then sync and compare ...d5 with ...d6 against 1.d4
+  and 3.c3 with 3.Bc4 against the Sicilian. Small gaps as White after that: 1...g6 (12 games, 8 points), 1...d6
+  (10, 6), the Petrov (5, 2).
 
 Status (2026-11-01): White 1-5 and Black 1-4 and 6 are done (Black 5 needs no new content).
 Engine pass (2026-11-01): Stockfish 19 and Maia changed five lines (the reasons are in

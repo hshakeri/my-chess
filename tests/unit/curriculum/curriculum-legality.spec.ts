@@ -129,6 +129,7 @@ describe('Curriculum Move Legality & Verification (chess.js)', () => {
       'lesson-refuting-konikowski-gambit',
       'lesson-scandinavian-refutation-drill',
       'lesson-two-knights-d4',
+      'lesson-white-sicilian-nc6-e6',
       'lesson-white-vs-caro-kann',
       'lesson-white-vs-damiano',
       'lesson-white-vs-french',

@@ -34,7 +34,7 @@ export const boardOpenings: BoardOpening[] = [
       'lesson-legals-mate',
     ],
   },
-  { id: 'vs-sicilian', name: 'Sicilian', color: 'w', skip: 2, lessonIds: ['lesson-alapin-sicilian-centre'] },
+  { id: 'vs-sicilian', name: 'Sicilian', color: 'w', skip: 2, lessonIds: ['lesson-white-sicilian-nc6-e6', 'lesson-alapin-sicilian-centre'] },
   { id: 'vs-french', name: 'French', color: 'w', skip: 2, lessonIds: ['lesson-white-vs-french'] },
   { id: 'vs-caro', name: 'Caro-Kann', color: 'w', skip: 2, lessonIds: ['lesson-white-vs-caro-kann'] },
   { id: 'vs-scandinavian', name: 'Scandinavian', color: 'w', skip: 2, lessonIds: ['lesson-scandinavian-refutation-drill'] },
@@ -101,6 +101,16 @@ export interface OpeningBook {
 /** A line counts less by its exercise's place after the lines themselves. */
 const EXERCISE_REACH = 0.15;
 
+/**
+ * The replies at an opponent move with the share of games that go each way. Where no game has been counted, the
+ * lesson's own line weighs twice a side line: it is the one the lesson was written around.
+ */
+function repliesByReach(move: CurriculumMove) {
+  const options = replyOptions(move);
+  const counted = move.frequency !== undefined || options.some((o) => o.continuation?.[0]?.frequency !== undefined);
+  return counted ? options : options.map((o) => ({ ...o, share: (o.continuation ? 1 : 2) / (options.length + 1) }));
+}
+
 function linesOfLesson(lesson: CurriculumLesson, color: 'w' | 'b', skip: number, positions: Map<string, BookPosition>, share: number): BoardLine[] {
   const out: BoardLine[] = [];
   const at = (fen: string): BookPosition => {
@@ -125,7 +135,7 @@ function linesOfLesson(lesson: CurriculumLesson, color: 'w' | 'b', skip: number,
         for (const san of [move.san, ...(move.accept?.san ?? [])]) if (!here.mine.includes(san)) here.mine.push(san);
         if (live) asked.push(canonicalFenKey(before));
       } else if (live) {
-        const options = replyOptions(move);
+        const options = repliesByReach(move);
         const here = at(before);
         for (const option of options) {
           const known = here.replies.find((r) => r.san === option.san);

@@ -95,24 +95,6 @@ function swingAfter(fen: string, san: string): number {
 }
 
 describe('Opening study order: archive weights', () => {
-  it('weights the Alapin branches by Black\'s second move in the archived Sicilians', () => {
-    const counts: Record<string, number> = {};
-    for (const g of archive) {
-      if (g.white.name.toLowerCase() !== 'hoot65' || g.movesSan[0] !== 'e4' || g.movesSan[1] !== 'c5') continue;
-      if (g.movesSan.length < 4) continue; // one game ended before Black's second move
-      counts[g.movesSan[3]] = (counts[g.movesSan[3]] || 0) + 1;
-    }
-    expect(counts).toEqual({ d6: 5, Nc6: 5, e6: 2, a6: 2 });
-    expect(repliesAfter('white', ['e4', 'c5'])).toMatchObject({ Nf3: 12, Bc4: 2 });
-    const l = lesson('lesson-alapin-sicilian-centre');
-    const d6 = moveAt(l, ['e4', 'c5', 'c3', 'd6']);
-    expect(d6.frequency).toBe(counts.d6);
-    expect(d6.alternatives!.Nc6[0].frequency).toBe(counts.Nc6);
-    expect(d6.alternatives!.e6[0].frequency).toBe(counts.e6);
-    expect(d6.alternatives!.d5[0].frequency).toBeUndefined();
-    expect(d6.alternatives!.Nf6[0].frequency).toBeUndefined();
-  });
-
   it('builds the Blackburne-Shilling drill on the five archived 3...Nd4 games', () => {
     const nd4 = ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Nd4'];
     expect(repliesAfter('white', nd4)).toEqual({ Nxd4: 3, Nxe5: 2 });
@@ -200,16 +182,13 @@ describe('Opening study order: the facts the lessons state', () => {
     expect(c3.attackers('d4' as Square, 'b')).toEqual([]);
   });
 
-  it('the practical traps: 4.dxc5 Nxe4? 5.Qa4+ in the Alapin, and 5.Ng5 h6 6.Nxf7? Kxf7 in the Classical', () => {
+  it('the practical traps: 4.Be2 Nxe4? 5.Qa4+ against the Sicilian with ...d6, and 5.Ng5 h6 6.Nxf7? Kxf7 in the Classical', () => {
     const material = (c: ReturnType<typeof play>) =>
       c.board().flat().reduce((n, p) => n + (p ? (p.color === 'w' ? 1 : -1) * ({ p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 } as const)[p.type] : 0), 0);
-    const check = play('e4 c5 c3 d6 d4 Nf6 dxc5 Nxe4 Qa4+');
+    const check = play('e4 c5 Nf3 d6 c3 Nf6 Be2 Nxe4 Qa4+');
     expect(check.inCheck()).toBe(true);
     expect(check.attackers('e4' as Square, 'w')).toEqual(['a4']);
-    expect(material(play('e4 c5 c3 d6 d4 Nf6 dxc5 Nxe4 Qa4+ Nc6 Qxe4'))).toBe(3);
-    // 4...dxc5 5.Qxd8+: the king must take, and castling is gone
-    expect(play('e4 c5 c3 d6 d4 Nf6 dxc5 dxc5 Qxd8+').moves()).toEqual(['Kxd8']);
-    expect(play('e4 c5 c3 d6 d4 Nf6 dxc5 dxc5 Qxd8+ Kxd8').fen().split(' ')[2]).not.toMatch(/[kq]/);
+    expect(material(play('e4 c5 Nf3 d6 c3 Nf6 Be2 Nxe4 Qa4+ Nc6 Qxe4'))).toBe(2);
     // The Classical: 6.Nxf7 Kxf7 leaves Black a piece for a pawn up
     expect(material(play('e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng5 h6 Nxf7 Kxf7'))).toBe(-2);
   });

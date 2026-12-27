@@ -40,7 +40,8 @@
     "lesson-black-sicilian-open": "L38",
     "lesson-black-sicilian-c3": "L39",
     "lesson-black-caro-take-e4": "L40",
-    "lesson-black-caro-h3-question": "L41"
+    "lesson-black-caro-h3-question": "L41",
+    "lesson-white-sicilian-nc6-e6": "L42"
   },
   "exercise": {
     "ex-scandi-drill-1": "E1",
@@ -115,7 +116,11 @@
     "ex-london-fifth-rank-take": "E70",
     "ex-london-e5-fork": "E71",
     "ex-slav-e5-fork": "E72",
-    "ex-wall-qa5-e5": "E73"
+    "ex-wall-qa5-e5": "E73",
+    "ex-sicilian-white-bxf7": "E74",
+    "ex-sicilian-white-nxe5": "E75",
+    "ex-sicilian-white-qb3": "E76",
+    "ex-sicilian-white-mate": "E77"
   },
   "game": {
     "lesson-game-threat-186294577658-12": "G1",

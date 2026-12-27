@@ -48,12 +48,14 @@ describe('Study path: every core lesson once, grouped by a pattern its lessons r
     const sets = [...missedThreatLessons, ...freePieceLessons, ...hangingMoveLessons, ...allowedMateLessons];
     const drills = sets.length;
     expect(ordered.slice(0, drills)).toEqual(sets.map((l) => l.id));
-    // ...with the opening hoot65 plays most first, then the Sicilian, the Caro-Kann and the wall as Black, then the Scandinavian drill
-    expect(ordered.slice(drills, drills + 14)).toEqual([
+    // ...with the opening hoot65 plays most first, then the Sicilian as White, and the Sicilian, the Caro-Kann and the wall as Black, then the Scandinavian drill
+    expect(ordered.slice(drills, drills + 16)).toEqual([
       'lesson-italian-vs-h6',
       'lesson-two-knights-d4',
       'lesson-white-vs-philidor',
       'lesson-evans-gambit-destruction',
+      'lesson-alapin-sicilian-centre',
+      'lesson-white-sicilian-nc6-e6',
       'lesson-black-sicilian-quiet',
       'lesson-black-sicilian-open',
       'lesson-black-sicilian-c3',

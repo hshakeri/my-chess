@@ -151,11 +151,11 @@ heading shows the check that catches the pattern at the board.
 0. **Castle, d4, e5** (since 2026-12-25, and first because hoot65 plays it most). The Italian against
    3...h6, the Two Knights, 2...d6, and the Evans. One plan against 1...e5; the pawn on h6 decides whether
    a knight on g4 is trapped (h3) or can go home (Bf4 guards e5).
-   After it stand the Sicilian as Black, "Three moves at d4", and since 2026-12-27 **Two captures in the
+   After it stand **c3 and d4 against the Sicilian** as White, then the Sicilian as Black, "Three moves at d4", and since 2026-12-27 **Two captures in the
    Caro-Kann**: take on e4 when White guards it, take on f3 when h3 asks the bishop. Then **One wall against
    1.d4**: the London, 2.c4, 2.Nc3 and the quiet moves, 1.c4 and 1.Nf3.
-1. **The undefended piece on g4.** The Scandinavian drill, Meeting the Sicilian, and the Caro-Kann
-   lesson on when ...Bg4 is safe. The answer is Qxg4 in all three.
+1. **The undefended piece on g4.** The Scandinavian drill and the Caro-Kann lesson on when ...Bg4 is safe. The
+   answer is Qxg4 in both.
 2. **Loose pieces on the long lines.** The Caro-Kann Advance, the French Advance as White, and the Caro-Kann
    against 2.Bc4: the b2 pawn and the bishop on b5.
 3. **The king in the centre.** Legal's mate and the Blackburne-Shilling drill: knight mates against a king that has not castled.
@@ -251,6 +251,26 @@ What was missed, and what the lessons teach:
   missed ...e4 or the capture on g5 (about +5), one a pawn on e5 (+1.7).
 - **Two steps for the e-pawn.** ...e5 against a bishop on f4, then ...e4 with a fork on d3 and f3: missed in two
   games (+3 to +5).
+
+## White against the Sicilian in the last year's games
+
+26 games, 11 points: 2.Nf3 in 22 (9 points), 2.Bc4 in 4 (2 points), never 2.c3 or 3.c3. The first twelve moves were scored
+with Stockfish 19 at depth 16 to 20.
+
+| After 2.Nf3 | Games | Points |
+|---|---|---|
+| 2...Nc6 | 11 | 6 |
+| 2...d6 | 5 | 1 |
+| 2...e6 | 4 | 1 |
+| 2...a6 | 1 | 1 |
+| 2...g6 | 1 | 0 |
+
+- With the bishop on c4 by move three: 22 games, 11 points. The other four games brought none.
+- After twelve moves 11 games stood at a pawn and a half or more against hoot65; they brought 1 point. The causes are
+  single moves, not the opening: a queen or a piece left where it could be taken, 4.Bxf7+ without a follow-up.
+- Stockfish on 3.c3 and 3.Bc4: about the same against 2...Nc6 (+0.1 and 0.0) and 2...d6 (0.0 both).
+- Missed: mate in one with Nxf6 behind a hanging queen, 7.Nxe5 (+4.8), 8.Qb3 (+2.8), 5.Bxf7+ with a loose bishop on
+  g4 (+2.4). All four are exercises now.
 
 ## Drills from the games
 
