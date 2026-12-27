@@ -414,12 +414,15 @@ describe('Opening study order: lessons, courses and the repertoire plan agree', 
     const course = curriculumCourses.find((c) => c.id === 'course-black-repertoire')!;
     expect(course.category).toBe('black_repertoire');
     // The three Sicilian lessons (2026-12-26) stand beside the Caro-Kann as the other defence to 1.e4.
+    // The two captures (2026-12-27), on e4 and on f3, are the Caro-Kann's most missed moves.
     // The 2.Bc4, Exchange and 2.e5/2.d3 lessons (2026-11-02) cover replies to the Caro-Kann the seed games met without a lesson
     expect(course.lessons.map((l) => l.id).sort()).toEqual([
       'lesson-black-caro-bg4-timing',
       'lesson-black-caro-exchange',
+      'lesson-black-caro-h3-question',
       'lesson-black-caro-kann-advance',
       'lesson-black-caro-kann-classical',
+      'lesson-black-caro-take-e4',
       'lesson-black-caro-vs-bc4',
       'lesson-black-caro-vs-e5-d3',
       'lesson-black-caro-vs-f4',

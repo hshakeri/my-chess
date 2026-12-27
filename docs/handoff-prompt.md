@@ -189,6 +189,20 @@ once). It is hoot65's own set-up with one change of order, ...Nc6 before ...e6.
   covered as White: the Pirc (1...d6 and 2...Nf6), the Petrov, the Alekhine. Check any line with the
   engine before using it.
 
+Update (2026-12-27): "What is next, Pirc or Caro-Kann?" The Caro-Kann: 96 games in the year, the most of
+any defence, and the best score (53%, against 48% for 1...d6 and 47% for 1...c5). Two lessons in
+`src/curriculum/caroPlan.ts`, study-path group "Two captures in the Caro-Kann"
+(`pattern-caro-two-captures`), first in the board's Caro-Kann:
+- `lesson-black-caro-take-e4`: White guards e4 (Nc3, Nd2 or d3), take on e4. Not taken in 7 of 8 games, 1 point.
+- `lesson-black-caro-h3-question`: h3 against the bishop on g4, take on f3. 28 positions, back to h5 in 20.
+- Exercises from hoot65's games: two missed ...Bxf3 that win or keep a piece, one that keeps the balance,
+  and three missed queen checks that win a loose piece (in the 2.f4 and the 2.e5/2.d3 lessons).
+- The Advance lesson now answers 4.c4, 4.Nc3, 4.f4 and 4.h3. Every position of the Black Caro-Kann lessons
+  has one main answer (`tests/unit/curriculum/caro-plan.spec.ts`); keep it so.
+- Next, by the year's games: 1.d4 as Black (56 games, 45%). The wall lessons exist, but hoot65 played 1...Nf6
+  in 51 of the 56; 1...Nf6 2.c4 scored 3 points in 11. Then small gaps as White: 1...g6 (12 games, 8 points),
+  1...d6 (10, 6), the Petrov (5, 2).
+
 Status (2026-11-01): White 1-5 and Black 1-4 and 6 are done (Black 5 needs no new content).
 Engine pass (2026-11-01): Stockfish 19 and Maia changed five lines (the reasons are in
 `docs/pedagogy-audit.md`): the Blackburne-Shilling continuation is now 4...exd4 5.O-O, with 6.Bxf7+

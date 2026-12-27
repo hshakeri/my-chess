@@ -170,9 +170,8 @@ describe('LessonsView interactions (jsdom)', () => {
     });
     const farFuture = Date.now() + 30 * 24 * 60 * 60 * 1000;
     const all = await CardService.getAllCards();
-    for (const c of all) {
-      if (c.id !== STALEMATE_KEY) await db.cards.update(c.id, { due: farFuture });
-    }
+    // In one write: one update per card took longer with every lesson added
+    await db.cards.bulkPut(all.filter((c) => c.id !== STALEMATE_KEY).map((c) => ({ ...c, due: farFuture })));
     cleanup();
 
     render(<LessonsView initialLessonId="lesson-legals-mate" />);

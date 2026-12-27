@@ -80,6 +80,14 @@ export const patternPath: PatternGroup[] = [
     lessonIds: ['lesson-black-sicilian-quiet', 'lesson-black-sicilian-open', 'lesson-black-sicilian-c3'],
   },
   {
+    id: 'pattern-caro-two-captures',
+    title: 'Two captures in the Caro-Kann',
+    idea:
+      'Two moments decide most of your Caro-Kann games, and the answer to both is a capture. When White guards e4 with a knight or a pawn, take on e4: the knight that takes back is hit by ...Bf5. When h3 asks your bishop on g4, take on f3: the knight that guarded d4 is gone, and ...Nc6 hits the pawn.',
+    check: 'Does White guard e4? Did h3 just ask the bishop on g4? Then look at the capture first.',
+    lessonIds: ['lesson-black-caro-take-e4', 'lesson-black-caro-h3-question'],
+  },
+  {
     id: 'pattern-queen-takes-on-g4',
     title: 'The undefended piece on g4',
     idea:

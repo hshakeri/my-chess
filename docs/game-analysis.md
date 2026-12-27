@@ -151,6 +151,8 @@ heading shows the check that catches the pattern at the board.
 0. **Castle, d4, e5** (since 2026-12-25, and first because hoot65 plays it most). The Italian against
    3...h6, the Two Knights, 2...d6, and the Evans. One plan against 1...e5; the pawn on h6 decides whether
    a knight on g4 is trapped (h3) or can go home (Bf4 guards e5).
+   After it stand the Sicilian as Black, "Three moves at d4", and since 2026-12-27 **Two captures in the
+   Caro-Kann**: take on e4 when White guards it, take on f3 when h3 asks the bishop.
 1. **The undefended piece on g4.** The Scandinavian drill, Meeting the Sicilian, and the Caro-Kann
    lesson on when ...Bg4 is safe. The answer is Qxg4 in all three.
 2. **Loose pieces on the long lines.** The wall against the London, 2.c4, and 1.c4 or 1.Nf3, and the
@@ -199,6 +201,32 @@ hoot65 has played 1...c5 since 8 November 2026. By position, over the same 544 g
 The set-up does well while the centre stays closed and badly once White plays d4, where ...e6 leaves a hole
 on d6. The lessons keep the set-up for the first case and teach ...Nc6 and ...Nf6 for the second. 35 games
 are too few to say that the Sicilian is worse than the Caro-Kann.
+
+## The Caro-Kann in the last year's games
+
+All 96 games (50.5 points), the first twelve moves of each, scored move by move with Stockfish 19 at depth
+16 to 20. By position:
+
+| Position | Games | Points |
+|---|---|---|
+| 2.Nf3 | 28 | 18 |
+| 2.d4 d5 3.e5 | 19 | 11.5 |
+| 2.Bc4 | 10 | 6.5 |
+| 2.d4 d5 3.exd5 | 7 | 4 |
+| 2.d4 d5 3.Nc3 or 3.Nd2 | 8 | 1 |
+| 2.Nc3 | 5 | 1 |
+| 2.f4 | 5 | 0 |
+| 2.d3 | 5 | 2 |
+
+What was missed, and what the lessons teach:
+
+- **White guards e4: take it.** hoot65 took in 1 of the 8 games with a knight on c3 or d2. The other 7
+  brought 1 point. 3...Nf6 4.e5 (4 games, no point) is -1.4 for Black; taking is about -0.3.
+- **h3 asks the bishop on g4: take on f3.** 28 positions with a knight on f3; Stockfish's first choice was to
+  take in 20 of them. hoot65 went back to h5 in 20 and took in 5. The points do not show the difference (10
+  in the 20, 1 in the 5), so the reason for the lesson is the engine's verdict, not the score.
+- **A loose piece on b5 or a4: look for a queen check.** Five chances in the year, none taken; three are
+  exercises now, and one was already.
 
 ## Drills from the games
 

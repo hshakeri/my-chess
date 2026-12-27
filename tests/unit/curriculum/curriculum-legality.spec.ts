@@ -102,12 +102,15 @@ describe('Curriculum Move Legality & Verification (chess.js)', () => {
     // position), fourth and sixth (unobserved, so unweighted).
     // The two lessons of the shared Italian plan (2026-12-25), against 3...h6 and against 2...d6, are weighted
     // from the last year's games (italian-plan.spec.ts).
+    // The two Caro-Kann captures (2026-12-27) are weighted the same way (caro-plan.spec.ts).
     expect([...lessonsWithBranches].sort()).toEqual([
       'lesson-alapin-sicilian-centre',
       'lesson-black-caro-bg4-timing',
       'lesson-black-caro-exchange',
+      'lesson-black-caro-h3-question',
       'lesson-black-caro-kann-advance',
       'lesson-black-caro-kann-classical',
+      'lesson-black-caro-take-e4',
       'lesson-black-caro-vs-bc4',
       'lesson-black-caro-vs-e5-d3',
       'lesson-black-caro-vs-f4',

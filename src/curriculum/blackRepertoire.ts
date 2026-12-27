@@ -23,7 +23,7 @@ const SOURCE = {
  * against 1.e4 and 1...Nf6 against 1.d4 are what the seed games show most after the repertoire's
  * moves (counts and points from src/data/seed_hoot65_games.json).
  */
-const AGAINST_E4 = {
+export const AGAINST_E4 = {
   d6: '1...d6 is your other answer to 1.e4 (41 of your games, 20 points; the Caro-Kann scored 36 in 67). This course trains the Caro-Kann: 1...c6.',
 };
 const AGAINST_D4 = {
@@ -494,6 +494,34 @@ export const caroKannAdvanceLesson: CurriculumLesson = buildVerifiedLesson({
             hintTheme: 'Hit the base of the chain',
           },
         ],
+        c4: [
+          { san: 'e6', isUserMove: true, frequency: 1, annotation: 'The same wall: c6, d5, e6.' },
+          { san: 'Nc3', isUserMove: false },
+          { san: 'Ne7', isUserMove: true, annotation: 'A second guard for d5. The pawns stay where they are.', hintTheme: 'Guard d5 once more', accept: { san: ['Nd7', 'Bb4', 'dxc4'] } },
+        ],
+        Nc3: [
+          { san: 'e6', isUserMove: true, frequency: 1, annotation: 'The same wall: c6, d5, e6.' },
+          { san: 'g4', isUserMove: false },
+          {
+            san: 'Bg6',
+            isUserMove: true,
+            annotation: 'Back to g6. White\'s kingside has lost its pawns\' cover.',
+            hintTheme: 'Which square is safe?',
+            wrongMoveFeedback: {
+              Be4: '5...Be4 6.Nxe4 dxe4 leaves a weak pawn on e4: White is well over a pawn better (Stockfish -1.5). Go back to g6.',
+            },
+          },
+        ],
+        f4: [
+          { san: 'e6', isUserMove: true, frequency: 1, annotation: 'The same wall: c6, d5, e6.' },
+          { san: 'Nf3', isUserMove: false },
+          { san: 'c5', isUserMove: true, annotation: 'Strike at d4.', hintTheme: 'Hit the base of the chain', accept: { san: ['h5', 'Be7'] } },
+        ],
+        h3: [
+          { san: 'e6', isUserMove: true, annotation: 'The same wall: c6, d5, e6.' },
+          { san: 'g4', isUserMove: false },
+          { san: 'Bg6', isUserMove: true, annotation: 'Back to g6. White\'s kingside has lost its pawns\' cover.', hintTheme: 'Which square is safe?', accept: { san: ['Be4'] } },
+        ],
       },
     },
     {
@@ -644,20 +672,13 @@ export const caroKannBg4TimingLesson: CurriculumLesson = buildVerifiedLesson({
           { san: 'cxd5', isUserMove: true },
           { san: 'd4', isUserMove: false, frequency: 3 },
           {
-            san: 'Nf6',
+            san: 'Bf5',
             isUserMove: true,
-            annotation: 'Develop the knight first; the bishop decides once White\'s king knight comes out.',
-            wrongMoveFeedback: {
-              Bf5: '4...Bf5 is a normal move too (it was your choice in all three of these games). This lesson develops the knight first and keeps the bishop\'s choice open.',
-            },
+            annotation: 'No knight on f3 to pin yet, so the bishop goes to f5: your choice in all three of these games.',
+            hintTheme: 'Is there a knight to pin?',
           },
           { san: 'Nf3', isUserMove: false },
-          {
-            san: 'Bg4',
-            isUserMove: true,
-            annotation: 'Now the pin is safe: the d4 pawn closes the fourth rank.',
-            hintTheme: 'Pin with the rank closed',
-          },
+          { san: 'Nc6', isUserMove: true, annotation: 'Develop and hit d4. ...e6 comes next.', accept: { san: ['a6'] } },
         ],
       },
     },
@@ -740,13 +761,13 @@ export const caroKannBg4TimingLesson: CurriculumLesson = buildVerifiedLesson({
       arrows: [{ from: 'g4', to: 'd1', color: 'red' }],
     },
     { san: 'Be2', isUserMove: false, annotation: 'White breaks the pin to the queen with a developing move.' },
-    { san: 'Nc6', isUserMove: true, annotation: 'Develop and add pressure on d4.' },
-    { san: 'O-O', isUserMove: false },
     {
       san: 'e6',
       isUserMove: true,
       annotation: 'Complete the wall. The c8 bishop is already outside, and the f8 bishop can come out.',
     },
+    { san: 'O-O', isUserMove: false },
+    { san: 'Nc6', isUserMove: true, annotation: 'Develop and add pressure on d4.', accept: { san: ['Bd6', 'Nf6'] } },
   ],
   exercises: [
     {
@@ -1127,6 +1148,30 @@ export const caroKannF4Lesson: CurriculumLesson = buildVerifiedLesson({
       solutionSan: ['Qh5+', 'g6', 'Nxg6'],
       explanation:
         '5.Qh5+ g6 6.Nxg6: the knight takes on g6 and attacks the rook on h8, and 6...hxg6 7.Qxh8 wins it. That is why Black challenges the knight with 4...Nd7 instead.',
+    },
+    {
+      id: 'ex-caro-f4-qb6-check',
+      title: 'The Open Line to g1',
+      // Your game: 1.e4 c6 2.f4 d5 3.exd5 cxd5 4.Nf3 Bg4 5.Bb5+ Nc6 6.O-O
+      fen: 'r2qkbnr/pp2pppp/2n5/1B1p4/5Pb1/5N2/PPPP2PP/RNBQ1RK1 b kq - 5 6',
+      turn: 'b',
+      difficultyRating: 2,
+      prompt: 'Black to play. White has castled with the f-pawn already gone from f2. What does Black play?',
+      solutionSan: ['Qb6+', 'd4', 'Qxb5'],
+      explanation:
+        '6...Qb6+ checks along the open g1-a7 diagonal and attacks the bishop on b5, which nothing guards. White answers the check, and 7...Qxb5 wins the bishop (Stockfish +6). In your game you played 6...Qd6.',
+    },
+    {
+      id: 'ex-caro-f4-qc5-check',
+      title: 'The Second Chance',
+      // The same game, one move later: 6...Qd6 7.d3
+      fen: 'r3kbnr/pp2pppp/2nq4/1B1p4/5Pb1/3P1N2/PPP3PP/RNBQ1RK1 b kq - 0 7',
+      turn: 'b',
+      difficultyRating: 2,
+      prompt: 'Black to play. The king is still on g1 and the bishop still on b5. What does Black play?',
+      solutionSan: ['Qc5+', 'Kh1', 'Qxb5'],
+      explanation:
+        '7...Qc5+ is the same idea from another square: check, and an attack on the unguarded bishop. After 8.Kh1 or 8.d4 the queen takes on b5 (Stockfish +6). In your game you played 7...a6.',
     },
   ],
 });
@@ -1546,6 +1591,18 @@ export const caroKannE5D3Lesson: CurriculumLesson = buildVerifiedLesson({
       solutionSan: ['Qa5+', 'Nc3', 'Qxe5+'],
       explanation:
         '4...Qa5+! checks along the a5-e1 diagonal and hits the e5 pawn: whatever White plays, 5...Qxe5+ takes it with check (Stockfish +0.7). 4...Qxd1+ only trades queens.',
+    },
+    {
+      id: 'ex-caro-d3-knight-a4',
+      title: 'The Knight on the Edge',
+      // Your game: 1.e4 c6 2.Qf3 d5 3.d3 Nf6 4.Nc3 Bg4 5.Qg3 Nbd7 6.h3 Bh5 7.Be2 d4 8.Na4 Bxe2 9.Nxe2
+      fen: 'r2qkb1r/pp1npppp/2p2n2/8/N2pP3/3P2QP/PPP1NPP1/R1B1K2R b KQkq - 0 9',
+      turn: 'b',
+      difficultyRating: 2,
+      prompt: 'Black to play. A white knight went to a4, and nothing guards it. What does Black play?',
+      solutionSan: ['Qa5+', 'c3', 'Qxa4'],
+      explanation:
+        '9...Qa5+ checks along the a5-e1 diagonal and attacks the knight on a4. White answers the check, and 10...Qxa4 wins the knight (Stockfish +5). In your game you played 9...b5.',
     },
   ],
 });

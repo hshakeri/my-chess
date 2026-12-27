@@ -52,6 +52,8 @@ export const boardOpenings: BoardOpening[] = [
     color: 'b',
     skip: 2,
     lessonIds: [
+      'lesson-black-caro-h3-question',
+      'lesson-black-caro-take-e4',
       'lesson-black-caro-bg4-timing',
       'lesson-black-caro-kann-advance',
       'lesson-black-caro-vs-bc4',

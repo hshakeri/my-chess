@@ -124,9 +124,10 @@ describe('One plan against 1...e5: the counts', () => {
 
 describe('One plan against 1...e5: one answer for one position', () => {
   it('no two core lessons teach a different move in the same position', () => {
-    // Two older pairs in the Caro-Kann differ; both moves are sound and the shared card accepts both.
+    // White's old drill against the Caro-Kann keeps its own second move. The pair in the Exchange was settled on
+    // 2026-12-27 with 4...Bf5 (caro-plan.spec.ts allows no difference among the Black lessons).
     // Against 1.e4 there are two defences since 2026-12-26: the card accepts 1...c5 and 1...c6
-    const known = ['e4 c6: lesson-caro-kann-discipline-drill', 'e4 c6 d4 d5 exd5 cxd5 Nc3: lesson-black-caro-exchange'];
+    const known = ['e4 c6: lesson-caro-kann-discipline-drill'];
     const taught = new Map<string, { san: string; lesson: string }>();
     let shared = 0;
     for (const lesson of allCurriculumLessons.filter((l) => l.relevance !== 'outside-repertoire')) {

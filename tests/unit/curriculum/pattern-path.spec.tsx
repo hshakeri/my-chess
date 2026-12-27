@@ -48,8 +48,8 @@ describe('Study path: every core lesson once, grouped by a pattern its lessons r
     const sets = [...missedThreatLessons, ...freePieceLessons, ...hangingMoveLessons, ...allowedMateLessons];
     const drills = sets.length;
     expect(ordered.slice(0, drills)).toEqual(sets.map((l) => l.id));
-    // ...with the opening hoot65 plays most first, then the Sicilian as Black, then the Scandinavian drill
-    expect(ordered.slice(drills, drills + 8)).toEqual([
+    // ...with the opening hoot65 plays most first, then the Sicilian and the Caro-Kann as Black, then the Scandinavian drill
+    expect(ordered.slice(drills, drills + 10)).toEqual([
       'lesson-italian-vs-h6',
       'lesson-two-knights-d4',
       'lesson-white-vs-philidor',
@@ -57,6 +57,8 @@ describe('Study path: every core lesson once, grouped by a pattern its lessons r
       'lesson-black-sicilian-quiet',
       'lesson-black-sicilian-open',
       'lesson-black-sicilian-c3',
+      'lesson-black-caro-take-e4',
+      'lesson-black-caro-h3-question',
       'lesson-scandinavian-refutation-drill',
     ]);
   });

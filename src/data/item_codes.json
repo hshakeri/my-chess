@@ -38,7 +38,9 @@
     "lesson-white-vs-philidor": "L36",
     "lesson-black-sicilian-quiet": "L37",
     "lesson-black-sicilian-open": "L38",
-    "lesson-black-sicilian-c3": "L39"
+    "lesson-black-sicilian-c3": "L39",
+    "lesson-black-caro-take-e4": "L40",
+    "lesson-black-caro-h3-question": "L41"
   },
   "exercise": {
     "ex-scandi-drill-1": "E1",
@@ -101,7 +103,14 @@
     "ex-sicilian-long-diagonal": "E58",
     "ex-sicilian-c3-strike": "E59",
     "ex-sicilian-c3-queen-home": "E60",
-    "ex-sicilian-c3-two-bishops": "E61"
+    "ex-sicilian-c3-two-bishops": "E61",
+    "ex-caro-take-e4-g5-knight": "E62",
+    "ex-caro-f3-bishop-g5": "E63",
+    "ex-caro-f3-keep-the-piece": "E64",
+    "ex-caro-f3-advance": "E65",
+    "ex-caro-d3-knight-a4": "E66",
+    "ex-caro-f4-qb6-check": "E67",
+    "ex-caro-f4-qc5-check": "E68"
   },
   "game": {
     "lesson-game-threat-186294577658-12": "G1",

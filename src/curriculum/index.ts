@@ -6,6 +6,7 @@ import { fundamentalsLessons } from './fundamentals';
 import { weaknessDrillLessons } from './drills';
 import { antiSicilianLessons } from './antiSicilian';
 import { blackRepertoireLessons } from './blackRepertoire';
+import { caroPlanLessons } from './caroPlan';
 import { sicilianPlanLessons } from './sicilianPlan';
 import { gameDrillLessons, gameDrillData } from './gameDrills';
 
@@ -17,6 +18,7 @@ export * from './fundamentals';
 export * from './drills';
 export * from './antiSicilian';
 export * from './blackRepertoire';
+export * from './caroPlan';
 export * from './sicilianPlan';
 export * from './gameDrills';
 export * from './worksheetsData';
@@ -28,6 +30,7 @@ export const allCurriculumLessons: CurriculumLesson[] = [
   ...openingLessons,
   ...antiSicilianLessons,
   ...sicilianPlanLessons,
+  ...caroPlanLessons,
   ...blackRepertoireLessons,
   ...antiGambitLessons,
   ...trapLessons,
@@ -72,7 +75,7 @@ export const curriculumCourses: ChessCurriculumCourse[] = [
       publicationYear: 2026,
       pagesRef: 'Repertoire plan: Caro-Kann & the c6-d5 Wall',
     },
-    lessons: [...sicilianPlanLessons, ...blackRepertoireLessons],
+    lessons: [...sicilianPlanLessons, ...caroPlanLessons, ...blackRepertoireLessons],
   },
   {
     id: 'course-anti-gambit',
