@@ -226,9 +226,14 @@ hoot65 had not played once. `src/curriculum/antiSicilian.ts`, study-path group "
 - Four exercises from hoot65's games. Three White lines in `repertoire.ts`, so Diagnostics shows where the Sicilians
   leave the plan. Counts and facts: `tests/unit/curriculum/anti-sicilian.spec.ts`.
 - The board now weighs a lesson's own line twice a side line where no reply is counted (`boardOpenings.ts`).
+- Pirc, Modern and Petrov as White (2026-12-29), `src/curriculum/whitePlans.ts`, study-path group "Line up, then open the
+  line" (`pattern-line-up`); 15 groups now. `lesson-white-vs-pirc-modern` keeps hoot65's own set-up (Nc3, d4, Be3, Qd2,
+  O-O-O, h4: 10 points in 16 games) and answers ...Ng4 (Bg5), ...b5 (take) and ...c5 or ...e5 (take, the rook is on d1).
+  `lesson-white-vs-petrov`: 3...Nxe4 4.Qe2, 3...Nc6 4.Nxc6 and 5.d3, 3...Qe7 and 3...d6 4.Nf3. Tests:
+  `tests/unit/curriculum/white-plans.spec.ts`. With these every defence hoot65 met five times or more has a lesson.
 - Advice given to hoot65: play 20 to 30 games with the new lines, then sync and compare ...d5 with ...d6 against 1.d4
-  and 3.c3 with 3.Bc4 against the Sicilian. Small gaps as White after that: 1...g6 (12 games, 8 points), 1...d6
-  (10, 6), the Petrov (5, 2).
+  and 3.c3 with 3.Bc4 against the Sicilian. On 2026-12-29 only one
+  game had been played since the lessons went live (1.e4 e6 2.a3, lost), so nothing can be compared yet.
 
 Status (2026-11-01): White 1-5 and Black 1-4 and 6 are done (Black 5 needs no new content).
 Engine pass (2026-11-01): Stockfish 19 and Maia changed five lines (the reasons are in

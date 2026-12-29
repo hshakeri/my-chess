@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 const [user = 'hoot65', outDir = 'data/raw'] = process.argv.slice(2);
-const UA = { 'User-Agent': 'my-chess game analysis (personal use)' };
+const UA = { 'User-Agent': 'chess-game-analysis/1.0 (personal use)' };
 fs.mkdirSync(outDir, { recursive: true });
 const list = await (await fetch(`https://api.chess.com/pub/player/${user}/games/archives`, { headers: UA })).json();
 const archives = list.archives ?? [];

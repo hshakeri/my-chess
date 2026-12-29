@@ -9,6 +9,7 @@ import { blackRepertoireLessons } from './blackRepertoire';
 import { caroPlanLessons } from './caroPlan';
 import { sicilianPlanLessons } from './sicilianPlan';
 import { wallPlanLessons } from './wallPlan';
+import { whitePlanLessons } from './whitePlans';
 import { gameDrillLessons, gameDrillData } from './gameDrills';
 
 export * from './builder';
@@ -22,6 +23,7 @@ export * from './blackRepertoire';
 export * from './caroPlan';
 export * from './sicilianPlan';
 export * from './wallPlan';
+export * from './whitePlans';
 export * from './gameDrills';
 export * from './worksheetsData';
 
@@ -31,6 +33,7 @@ export * from './worksheetsData';
 export const allCurriculumLessons: CurriculumLesson[] = [
   ...openingLessons,
   ...antiSicilianLessons,
+  ...whitePlanLessons,
   ...sicilianPlanLessons,
   ...caroPlanLessons,
   ...wallPlanLessons,
@@ -61,7 +64,7 @@ export const curriculumCourses: ChessCurriculumCourse[] = [
       publicationYear: 2015,
       pagesRef: 'Scotch Gambit, Evans Gambit and Najdorf 6.h3 chapters',
     },
-    lessons: [...openingLessons, ...antiSicilianLessons],
+    lessons: [...openingLessons, ...antiSicilianLessons, ...whitePlanLessons],
   },
   {
     id: 'course-black-repertoire',

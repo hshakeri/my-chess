@@ -80,6 +80,14 @@ export const patternPath: PatternGroup[] = [
     lessonIds: ['lesson-alapin-sicilian-centre', 'lesson-white-sicilian-nc6-e6'],
   },
   {
+    id: 'pattern-line-up',
+    title: 'Line up, then open the line',
+    idea:
+      'Put a piece opposite something valuable while the line is still closed, and then open it. Against 1...d6 and 1...g6 you castle long, and the rook on d1 looks at the queen on d8: when Black plays ...c5 or ...e5, take. The rook on h1 waits behind the h-pawn in the same way. In the Petrov the queen on e2 looks at the king on e8, with two knights in between: when Black\'s leaves, yours gives a discovered check from c6 and wins the queen.',
+    check: 'Which of your pieces stands opposite the king or the queen, and what has to move to open the line?',
+    lessonIds: ['lesson-white-vs-pirc-modern', 'lesson-white-vs-petrov'],
+  },
+  {
     id: 'pattern-three-moves-at-d4',
     title: 'Three moves at d4',
     idea:

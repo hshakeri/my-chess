@@ -41,7 +41,9 @@
     "lesson-black-sicilian-c3": "L39",
     "lesson-black-caro-take-e4": "L40",
     "lesson-black-caro-h3-question": "L41",
-    "lesson-white-sicilian-nc6-e6": "L42"
+    "lesson-white-sicilian-nc6-e6": "L42",
+    "lesson-white-vs-pirc-modern": "L43",
+    "lesson-white-vs-petrov": "L44"
   },
   "exercise": {
     "ex-scandi-drill-1": "E1",
@@ -120,7 +122,11 @@
     "ex-sicilian-white-bxf7": "E74",
     "ex-sicilian-white-nxe5": "E75",
     "ex-sicilian-white-qb3": "E76",
-    "ex-sicilian-white-mate": "E77"
+    "ex-sicilian-white-mate": "E77",
+    "ex-pirc-qxh7": "E78",
+    "ex-pirc-e5": "E79",
+    "ex-pirc-gxf3": "E80",
+    "ex-petrov-qxe5": "E81"
   },
   "game": {
     "lesson-game-threat-186294577658-12": "G1",

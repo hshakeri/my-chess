@@ -151,7 +151,8 @@ heading shows the check that catches the pattern at the board.
 0. **Castle, d4, e5** (since 2026-12-25, and first because hoot65 plays it most). The Italian against
    3...h6, the Two Knights, 2...d6, and the Evans. One plan against 1...e5; the pawn on h6 decides whether
    a knight on g4 is trapped (h3) or can go home (Bf4 guards e5).
-   After it stand **c3 and d4 against the Sicilian** as White, then the Sicilian as Black, "Three moves at d4", and since 2026-12-27 **Two captures in the
+   After it stand **c3 and d4 against the Sicilian** as White and **Line up, then open the line** (the Pirc, the Modern and
+   the Petrov), then the Sicilian as Black, "Three moves at d4", and since 2026-12-27 **Two captures in the
    Caro-Kann**: take on e4 when White guards it, take on f3 when h3 asks the bishop. Then **One wall against
    1.d4**: the London, 2.c4, 2.Nc3 and the quiet moves, 1.c4 and 1.Nf3.
 1. **The undefended piece on g4.** The Scandinavian drill and the Caro-Kann lesson on when ...Bg4 is safe. The
@@ -271,6 +272,21 @@ with Stockfish 19 at depth 16 to 20.
 - Stockfish on 3.c3 and 3.Bc4: about the same against 2...Nc6 (+0.1 and 0.0) and 2...d6 (0.0 both).
 - Missed: mate in one with Nxf6 behind a hanging queen, 7.Nxe5 (+4.8), 8.Qb3 (+2.8), 5.Bxf7+ with a loose bishop on
   g4 (+2.4). All four are exercises now.
+
+## White against the Pirc, the Modern and the Petrov in the last year's games
+
+| Defence | Games | Points |
+|---|---|---|
+| 1...g6 | 12 | 8 |
+| 1...d6 | 10 | 6 |
+| 2...Nf6 (Petrov) | 5 | 2 |
+
+- Against 1...d6 and 1...g6 hoot65 has one set-up, Nc3, d4, Be3, Qd2 and O-O-O: 16 games, 10 points; with h4 in it 9
+  games, 7 points. Stockfish gives it +0.7 to +1.1.
+- What it lost to: ...Ng4 answered by Bf4 instead of Bg5, a free pawn on b5 left alone, ...c5 not taken with the rook on
+  d1. Missed: 11.e5 (+4.9), 12.gxf3 (+3.1).
+- The Petrov: 3.Nxe5 in all five games, then another fourth move each time than the best one. 4.Qe2 after 3...Nxe4 (+0.5,
+  and the natural replies lose the queen), 4.Nxc6 after 3...Nc6 (+1.9). Missed: 7.Qxe5+ (+4.9).
 
 ## Drills from the games
 

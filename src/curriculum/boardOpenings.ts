@@ -38,6 +38,8 @@ export const boardOpenings: BoardOpening[] = [
   { id: 'vs-french', name: 'French', color: 'w', skip: 2, lessonIds: ['lesson-white-vs-french'] },
   { id: 'vs-caro', name: 'Caro-Kann', color: 'w', skip: 2, lessonIds: ['lesson-white-vs-caro-kann'] },
   { id: 'vs-scandinavian', name: 'Scandinavian', color: 'w', skip: 2, lessonIds: ['lesson-scandinavian-refutation-drill'] },
+  { id: 'vs-pirc', name: 'Pirc, Modern', color: 'w', skip: 1, lessonIds: ['lesson-white-vs-pirc-modern'] },
+  { id: 'vs-petrov', name: 'Petrov', color: 'w', skip: 4, lessonIds: ['lesson-white-vs-petrov'] },
   { id: 'vs-nimzowitsch', name: '1…Nc6', color: 'w', skip: 2, lessonIds: ['lesson-white-vs-nimzowitsch'] },
   {
     id: 'sicilian',

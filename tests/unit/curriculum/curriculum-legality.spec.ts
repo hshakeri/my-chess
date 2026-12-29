@@ -134,7 +134,9 @@ describe('Curriculum Move Legality & Verification (chess.js)', () => {
       'lesson-white-vs-damiano',
       'lesson-white-vs-french',
       'lesson-white-vs-nimzowitsch',
+      'lesson-white-vs-petrov',
       'lesson-white-vs-philidor',
+      'lesson-white-vs-pirc-modern',
     ]);
   });
 

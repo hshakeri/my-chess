@@ -578,9 +578,11 @@ export function enumerateDecisions(lesson: CurriculumLesson): DecisionSpec[] {
           for (const san of matingMoves(fen)) if (!acceptedSan.includes(san)) acceptedSan.push(san);
         }
         const lastSan = path.length > 0 ? path[path.length - 1] : null;
-        // A recapture with the same SAN as the opponent's move would print the answer: use a neutral label then
+        // A recapture with the same SAN as the opponent's move, with or without check, would print the answer: use a
+        // neutral label then
+        const bare = (san: string) => san.replace(/[+#]$/, '');
         const last =
-          lastSan && !acceptedSan.includes(lastSan) ? plyLabel(lesson.initialFen, path.length - 1, lastSan) : null;
+          lastSan && !acceptedSan.some((san) => bare(san) === bare(lastSan)) ? plyLabel(lesson.initialFen, path.length - 1, lastSan) : null;
         const moveNumber = Math.floor(path.length / 2) + 1;
         out.push({
           fen,
