@@ -49,13 +49,16 @@ describe('Study path: every core lesson once, grouped by a pattern its lessons r
     const drills = sets.length;
     expect(ordered.slice(0, drills)).toEqual(sets.map((l) => l.id));
     // ...with the opening hoot65 plays most first, then the Sicilian, the Pirc and the Petrov as White, and the Sicilian, the Caro-Kann and the wall as Black, then the Scandinavian drill
-    expect(ordered.slice(drills, drills + 18)).toEqual([
+    expect(ordered.slice(drills, drills + 21)).toEqual([
       'lesson-italian-vs-h6',
       'lesson-two-knights-d4',
       'lesson-white-vs-philidor',
       'lesson-evans-gambit-destruction',
       'lesson-alapin-sicilian-centre',
       'lesson-white-sicilian-nc6-e6',
+      'lesson-white-vs-french',
+      'lesson-white-french-chain',
+      'lesson-black-caro-kann-advance',
       'lesson-white-vs-pirc-modern',
       'lesson-white-vs-petrov',
       'lesson-black-sicilian-quiet',

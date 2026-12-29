@@ -80,6 +80,14 @@ export const patternPath: PatternGroup[] = [
     lessonIds: ['lesson-alapin-sicilian-centre', 'lesson-white-sicilian-nc6-e6'],
   },
   {
+    id: 'pattern-one-chain',
+    title: 'One chain, both sides',
+    idea:
+      'White pawns on d4 and e5 against d5 and e6: the French Advance, your Sicilian after ...e6, and the Caro-Kann Advance are one pawn chain. As White you guard its base: c3 and Nf3 hold d4, and the c1 bishop stays home while a queen on b6 looks at b2. The tip on e5 keeps the knight off f6, so look at h7. As Black you do the opposite: hit the base with ...c5, ...Nc6 and ...Qb6, with your bishop already outside the chain.',
+    check: 'Who attacks d4, and who guards it? Does the queen on b6 also see b2?',
+    lessonIds: ['lesson-white-vs-french', 'lesson-white-french-chain', 'lesson-black-caro-kann-advance'],
+  },
+  {
     id: 'pattern-line-up',
     title: 'Line up, then open the line',
     idea:
@@ -120,18 +128,6 @@ export const patternPath: PatternGroup[] = [
     lessonIds: ['lesson-scandinavian-refutation-drill', 'lesson-black-caro-bg4-timing'],
   },
   {
-    id: 'pattern-loose-pieces-long-lines',
-    title: 'Loose pieces on the long lines',
-    idea:
-      'A bishop or queen on an open line takes whatever nothing defends: the b2 pawn once White\'s c1 bishop has left (which is why, as White in the French Advance, that bishop stays at home while a queen is on b6), the bishop on b5, and a queen that recaptures on d5 in front of a bishop on c4.',
-    check: 'What does each enemy bishop and queen line hit, and is everything on it defended?',
-    lessonIds: [
-      'lesson-black-caro-kann-advance',
-      'lesson-white-vs-french',
-      'lesson-black-caro-vs-bc4',
-    ],
-  },
-  {
     id: 'pattern-king-in-the-centre',
     title: 'The king in the centre',
     idea:
@@ -149,9 +145,9 @@ export const patternPath: PatternGroup[] = [
     id: 'pattern-caro-bishop-both-sides',
     title: 'The Caro-Kann bishop from both sides',
     idea:
-      'The same Classical line twice: as Black the bishop goes f5, g6 and h7 ahead of the h-pawn, and as White Ng3 and h4 chase it to gain time. In the Exchange the bishop on f5 meets Bd3 by trading or going back to g6, and as White against 3...Bg4, h3 and g4 chase it.',
+      'The same Classical line twice: as Black the bishop goes f5, g6 and h7 ahead of the h-pawn, and as White Ng3 and h4 chase it to gain time. In the Exchange the bishop on f5 meets Bd3 by trading or going back to g6, and as White against 3...Bg4, h3 and g4 chase it. Against 2.Bc4 the loose bishop is White\'s: on b5 nothing guards it, and a queen check from a5 hits it.',
     check: 'When a piece is chased: where is its next safe square, and does the chasing move also develop?',
-    lessonIds: ['lesson-black-caro-kann-classical', 'lesson-caro-kann-discipline-drill', 'lesson-black-caro-exchange', 'lesson-black-caro-vs-f4', 'lesson-white-vs-caro-kann'],
+    lessonIds: ['lesson-black-caro-kann-classical', 'lesson-caro-kann-discipline-drill', 'lesson-black-caro-exchange', 'lesson-black-caro-vs-f4', 'lesson-black-caro-vs-bc4', 'lesson-white-vs-caro-kann'],
   },
   {
     id: 'pattern-finish-the-game',

@@ -115,7 +115,7 @@ export const caroKannAdvanceLesson: CurriculumLesson = buildVerifiedLesson({
     {
       san: 'e6',
       isUserMove: true,
-      annotation: 'With the bishop outside, ...e6 completes the wall and opens the f8 bishop.',
+      annotation: 'With the bishop outside, ...e6 completes the wall. This is the French pawn chain from the other side, with your bishop on the right side of it.',
     },
     {
       san: 'c3',

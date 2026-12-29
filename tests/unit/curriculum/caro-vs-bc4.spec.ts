@@ -118,9 +118,9 @@ describe('Caro-Kann vs 2.Bc4: every fact the lesson states, replayed', () => {
     expect(m[12].frequency).toBe(count([...MAIN, 'Bb5+', 'Nc6', 'Nf3', 'a6', 'Bxc6+', 'bxc6', 'd4']));
   });
 
-  it('sits in the study path with the other lessons on loose pieces on long lines', () => {
+  it('sits in the study path with the other lessons on the Caro-Kann bishop', () => {
     const group = patternPath.find((g) => g.lessonIds.includes(caroKannBc4Lesson.id));
-    expect(group?.id).toBe('pattern-loose-pieces-long-lines');
+    expect(group?.id).toBe('pattern-caro-bishop-both-sides');
     for (const header of [caroKannBc4Lesson.title, caroKannBc4Lesson.subtitle ?? '']) expect(header).not.toMatch(/cxd5|Qa5|pawn|queen/i);
   });
 });

@@ -189,7 +189,7 @@ describe('Against the French as White: every fact the lesson states, replayed', 
   });
 
   it('the counts come from the seed games, by position, and the weights on the lesson are those counts', () => {
-    // "1...e6 came up in 10 of your White games: you answered 2.Nc3 in 7, 2.Nf3 in 2 and 2.d4 once"
+    // The weights are the seed games'; the description counts the last year (french-chain.spec.ts)
     expect(tally(reached(['e4', 'e6']))).toEqual({ Nc3: 7, Nf3: 2, d4: 1 });
     // "The position after 2.d4 d5 3.e5 came up in 6 of your games, five of them through 1.e4 d5 2.e5 e6 3.d4, and you scored 5 points"
     const advance = reached(A);
@@ -215,10 +215,10 @@ describe('Against the French as White: every fact the lesson states, replayed', 
     for (const continuation of Object.values(m[7].alternatives!)) expect(continuation[0].frequency).toBeUndefined();
   });
 
-  it('sits in the group on loose pieces on the long lines after the Caro-Kann Advance; its header names no answer', () => {
+  it('sits in the group on the pawn chain, before the lesson that goes on from it and the Caro-Kann Advance; its header names no answer', () => {
     const group = patternPath.find((g) => g.lessonIds.includes(frenchAdvanceForWhiteLesson.id))!;
-    expect(group.id).toBe('pattern-loose-pieces-long-lines');
-    expect(group.lessonIds.indexOf(frenchAdvanceForWhiteLesson.id)).toBe(group.lessonIds.indexOf('lesson-black-caro-kann-advance') + 1);
+    expect(group.id).toBe('pattern-one-chain');
+    expect(group.lessonIds).toEqual([frenchAdvanceForWhiteLesson.id, 'lesson-white-french-chain', 'lesson-black-caro-kann-advance']);
     for (const header of [frenchAdvanceForWhiteLesson.title, frenchAdvanceForWhiteLesson.subtitle ?? '']) {
       expect(header).not.toMatch(/d4|e5|c3|Nf3|a3|Be2|Bd3|Qh5/);
     }

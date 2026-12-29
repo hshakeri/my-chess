@@ -35,7 +35,7 @@ export const boardOpenings: BoardOpening[] = [
     ],
   },
   { id: 'vs-sicilian', name: 'Sicilian', color: 'w', skip: 2, lessonIds: ['lesson-white-sicilian-nc6-e6', 'lesson-alapin-sicilian-centre'] },
-  { id: 'vs-french', name: 'French', color: 'w', skip: 2, lessonIds: ['lesson-white-vs-french'] },
+  { id: 'vs-french', name: 'French', color: 'w', skip: 2, lessonIds: ['lesson-white-vs-french', 'lesson-white-french-chain'] },
   { id: 'vs-caro', name: 'Caro-Kann', color: 'w', skip: 2, lessonIds: ['lesson-white-vs-caro-kann'] },
   { id: 'vs-scandinavian', name: 'Scandinavian', color: 'w', skip: 2, lessonIds: ['lesson-scandinavian-refutation-drill'] },
   { id: 'vs-pirc', name: 'Pirc, Modern', color: 'w', skip: 1, lessonIds: ['lesson-white-vs-pirc-modern'] },
@@ -98,6 +98,8 @@ export interface BookPosition {
 export interface OpeningBook {
   lines: BoardLine[];
   positions: Map<string, BookPosition>;
+  /** The student's side, for an opening whose lines may run on into another one. */
+  color?: 'w' | 'b';
 }
 
 /** A line counts less by its exercise's place after the lines themselves. */
@@ -190,10 +192,34 @@ export function openingBook(opening: BoardOpening): OpeningBook {
       .filter((l): l is CurriculumLesson => !!l);
     // The lessons are listed the most played first
     const lines = lessons.flatMap((l, k) => linesOfLesson(l, opening.color, opening.skip, positions, 1 / (k + 1)));
-    book = { lines, positions };
+    book = { lines, positions, color: opening.color };
     books.set(opening.id, book);
   }
   return book;
+}
+
+const linked = new Map<'w' | 'b', Map<string, BookPosition>>();
+
+/** Every position the openings of one side know; the first opening that knows one answers for it. */
+function linkedPositions(color: 'w' | 'b'): Map<string, BookPosition> {
+  let all = linked.get(color);
+  if (!all) {
+    all = new Map();
+    for (const opening of boardOpenings.filter((o) => o.color === color)) {
+      for (const [key, position] of openingBook(opening).positions) if (!all.has(key)) all.set(key, position);
+    }
+    linked.set(color, all);
+  }
+  return all;
+}
+
+/**
+ * What the book knows about a position. Where its own lines end, the other openings of the same side are asked:
+ * a Sicilian that has become a French Advance is played on as one.
+ */
+export function positionIn(book: OpeningBook, fen: string): BookPosition | undefined {
+  const key = canonicalFenKey(fen);
+  return book.positions.get(key) ?? (book.color ? linkedPositions(book.color).get(key) : undefined);
 }
 
 /**

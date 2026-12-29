@@ -43,7 +43,8 @@
     "lesson-black-caro-h3-question": "L41",
     "lesson-white-sicilian-nc6-e6": "L42",
     "lesson-white-vs-pirc-modern": "L43",
-    "lesson-white-vs-petrov": "L44"
+    "lesson-white-vs-petrov": "L44",
+    "lesson-white-french-chain": "L45"
   },
   "exercise": {
     "ex-scandi-drill-1": "E1",
@@ -126,7 +127,9 @@
     "ex-pirc-qxh7": "E78",
     "ex-pirc-e5": "E79",
     "ex-pirc-gxf3": "E80",
-    "ex-petrov-qxe5": "E81"
+    "ex-petrov-qxe5": "E81",
+    "ex-french-chain-queen-d4": "E82",
+    "ex-french-chain-bxf6": "E83"
   },
   "game": {
     "lesson-game-threat-186294577658-12": "G1",

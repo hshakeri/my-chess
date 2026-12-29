@@ -1,5 +1,6 @@
 import { CurriculumLesson } from '../types/curriculum';
 import { buildVerifiedLesson } from './builder';
+import { frenchChainLesson } from './frenchChain';
 import { italianPlanLessons } from './italianPlan';
 
 /**
@@ -1414,7 +1415,7 @@ export const frenchAdvanceForWhiteLesson: CurriculumLesson = buildVerifiedLesson
   relevance: 'core',
   startPly: 2,
   description:
-    '1...e6 came up in 10 of your White games: you answered 2.Nc3 in 7, 2.Nf3 in 2 and 2.d4 once. The position after 2.d4 d5 3.e5 came up in 6 of your games, five of them through 1.e4 d5 2.e5 e6 3.d4, and you scored 5 points. Black attacks d4, the base of your pawn chain, with ...c5, ...Nc6 and ...Qb6: hold it with c3 and Nf3, and keep the c1 bishop at home while the queen on b6 eyes b2.',
+    '1...e6 came up in 17 of your games in the last year, 7.5 points: 2.Nc3 in 10 (5 points), 2.Nf3 in 5 (half a point), 2.d4 only once. Yet the position after 2.d4 d5 3.e5 suits you: it came up in 6 games, five of them through 1.e4 d5 2.e5 e6 3.d4, and you scored 5 points. So start with 2.d4 here too. Black attacks d4, the base of your pawn chain, with ...c5, ...Nc6 and ...Qb6: hold it with c3 and Nf3, and keep the c1 bishop at home while the queen on b6 eyes b2.',
   thematicObjective:
     '2.d4 d5 3.e5 c5 4.c3 Nc6 5.Nf3 Qb6 6.a3 c4 7.Be2: c3, Nf3 and the queen hold d4, and the c1 bishop guards b2 (6.Be3? Qxb2; 7.Bf4?? Qxb2; 7.Bd3?? cxd3).',
   keyTacticalMotif: 'The b2 pawn, guarded only by the c1 bishop, against the queen on b6',
@@ -1427,8 +1428,8 @@ export const frenchAdvanceForWhiteLesson: CurriculumLesson = buildVerifiedLesson
       annotation: 'A second pawn in the centre.',
       hintTheme: 'A second centre pawn',
       wrongMoveFeedback: {
-        Nc3: '2.Nc3 is good too, and was your move in 7 of these 10 games, but the Advance needs the c-pawn: after 2...d5 3.e5 the knight stands on c3, where the pawn has to go to support d4, and Stockfish rates 3.e5 there 0.9 pawns below 3.d4. This lesson plays 2.d4.',
-        Nf3: '2.Nf3 (2 of your games) is good too. This lesson plays 2.d4, which takes the centre at once.',
+        Nc3: '2.Nc3 is good too, and was your move in 10 of the last year\'s 17 games (5 points), but the Advance needs the c-pawn: after 2...d5 3.e5 the knight stands on c3, where the pawn has to go to support d4, and Stockfish rates 3.e5 there 0.9 pawns below 3.d4. This lesson plays 2.d4.',
+        Nf3: '2.Nf3 (5 games in the last year, half a point) can lead to the same chain with 2...d5 3.e5 c5 4.c3 and 5.d4. This lesson plays 2.d4, which takes the centre at once.',
       },
     },
     // After 2.d4: 2...d5 1.
@@ -1694,5 +1695,6 @@ export const openingLessons: CurriculumLesson[] = [
   nimzowitschForWhiteLesson,
   damianoForWhiteLesson,
   frenchAdvanceForWhiteLesson,
+  frenchChainLesson,
   adamsAttackSicilian,
 ];

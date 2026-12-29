@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { Chess } from 'chess.js';
+import { canonicalFenKey } from '../../src/services/fenKey';
 import { openSection } from './sections';
 
 /**
@@ -49,7 +50,8 @@ test.describe('16. The board', () => {
   });
 
   test('a line is played through move by move: a star for each of yours, the opponent answers, and the next line waits', async ({ page }) => {
-    await open(page, 'vs-french');
+    // An opening whose first line ends for good: the French one runs on into the lesson on its pawn chain
+    await open(page, 'vs-scandinavian');
     const line = await lineOf(page);
     const played = line.slice(0, 2);
     while (played.length < line.length) {
@@ -136,6 +138,59 @@ test.describe('16. The board', () => {
     await page.locator(`[data-square="${arrow.slice(2)}"]`).click();
     await phase(page, 'done');
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('my_chess_rematch_v1')!))).toMatchObject([{ id, won: false }]);
+  });
+
+  test('a line that has become another opening is played on as that one: the Sicilian with ...e6 turns into the French', async ({ page }) => {
+    await open(page, 'vs-sicilian');
+    const French = 'e4 c5 Nf3 e6 c3 d5 e5 Nc6 d4';
+    for (let k = 0; k < 12 && !(await trainer(page).getAttribute('data-line'))!.endsWith(`:${French}`); k++) {
+      const shown = await trainer(page).getAttribute('data-line');
+      await action(page, 'next').click();
+      await expect(trainer(page)).not.toHaveAttribute('data-line', shown!);
+      await phase(page, 'yours');
+    }
+    const line = French.split(' ');
+    const played = line.slice(0, 2);
+    while (played.length < line.length) {
+      await phase(page, 'yours');
+      played.push((await move(page, played, line[played.length])).san);
+      if (played.length < line.length) played.push(line[played.length]);
+    }
+    // The line is over, the opening is not: Black answers with one of the French replies, and the next move is yours
+    const fen = () => page.locator('[data-square]').evaluateAll((all) => all.map((q) => `${q.getAttribute('data-square')}${q.querySelector('img')?.getAttribute('alt') ?? ''}`).join());
+    const ANSWERS: Record<string, string> = { Qb6: 'a3', cxd4: 'cxd4', Bd7: 'Be2', Nge7: 'Na3', Nh6: 'Bxh6', f6: 'Bb5', Be7: 'Bd3', c4: 'b3' };
+    const end = new Chess();
+    for (const san of line) end.move(san);
+    await expect(page.locator('[data-square="d4"] img[alt="White p"]')).toBeVisible();
+    await phase(page, 'yours');
+    const now = await fen();
+    const reply = end.moves({ verbose: true }).find((m) => m.san in ANSWERS && now.includes(`${m.to}Black ${m.piece}`) && !now.includes(`${m.from}Black`));
+    expect(reply, now).toBeDefined();
+    // The French lessons know the answer: it gets their star, and it counts for their review card
+    end.move(reply!.san);
+    const card = canonicalFenKey(end.fen());
+    const stored = () =>
+      page.evaluate(
+        ([name, id]) =>
+          new Promise<{ reps: number; lessons: string[] } | null>((resolve, reject) => {
+            const asked = indexedDB.open(name);
+            asked.onerror = () => reject(asked.error);
+            asked.onsuccess = () => {
+              const got = asked.result.transaction('cards').objectStore('cards').get(id);
+              got.onerror = () => reject(got.error);
+              got.onsuccess = () => {
+                asked.result.close();
+                resolve(got.result ? { reps: got.result.reps, lessons: got.result.lessonIds } : null);
+              };
+            };
+          }),
+        ['MyChessDB', card]
+      );
+    expect((await stored())?.reps ?? 0).toBe(0);
+    await move(page, [...played, reply!.san], ANSWERS[reply!.san]);
+    await expect(page.locator('[data-badge]')).toHaveAttribute('data-badge', /★|!/, { timeout: 15_000 });
+    await expect.poll(async () => (await stored())?.reps, { timeout: 10_000 }).toBe(1);
+    expect((await stored())!.lessons.some((id) => ['lesson-white-vs-french', 'lesson-white-french-chain'].includes(id))).toBe(true);
   });
 
   test('as Black the board turns, the opponent opens, and the choice is kept', async ({ page }) => {

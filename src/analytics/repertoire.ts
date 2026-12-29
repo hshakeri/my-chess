@@ -243,6 +243,22 @@ export function getRecommendedWhiteRepertoire(): RepertoirePlan {
       ['Bg5, not Bf4', 'Keep the bishop with Bh4', 'h3 sends the knight home']
     ),
     shortLine(
+      'white-vs-french',
+      'Against the French: the Advance',
+      'C02',
+      'e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 a3 c4 Be2',
+      'The pawns on d4 and e5 take space, and c3 and Nf3 guard the base on d4. The c1 bishop stays home while the queen on b6 looks at b2.',
+      ['2.d4 and 3.e5', 'c3 and Nf3 guard d4', 'The c1 bishop guards b2']
+    ),
+    shortLine(
+      'white-french-chain',
+      'The French chain and the open h7',
+      'C02',
+      'e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 cxd4 cxd4 Bb4+ Nc3 Nge7 Bd3 O-O Bxh7+ Kxh7 Ng5+ Kg8 Qh5',
+      'The pawn on e5 keeps the knight off f6. If Black castles early, the bishop takes on h7 and the knight and the queen follow.',
+      ['Nc3 as soon as Black trades on d4', 'Bd3 looks at h7', 'Bxh7+, Ng5+ and Qh5']
+    ),
+    shortLine(
       'white-vs-petrov',
       'Against the Petrov',
       'C42',

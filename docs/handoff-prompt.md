@@ -231,6 +231,15 @@ hoot65 had not played once. `src/curriculum/antiSicilian.ts`, study-path group "
   O-O-O, h4: 10 points in 16 games) and answers ...Ng4 (Bg5), ...b5 (take) and ...c5 or ...e5 (take, the rook is on d1).
   `lesson-white-vs-petrov`: 3...Nxe4 4.Qe2, 3...Nc6 4.Nxc6 and 5.d3, 3...Qe7 and 3...d6 4.Nf3. Tests:
   `tests/unit/curriculum/white-plans.spec.ts`. With these every defence hoot65 met five times or more has a lesson.
+- "Can we connect French defense ideas too?" (2026-12-29): the pawn chain d4-e5 against d5-e6 joins the French Advance, the
+  Sicilian with ...e6 and the Caro-Kann Advance as Black: study-path group "One chain, both sides" (`pattern-one-chain`, in
+  place of "Loose pieces on the long lines"). New `lesson-white-french-chain` (`src/curriculum/frenchChain.ts`): guard d4,
+  Nc3 after the trade, Bxh7+ when Black castles early. hoot65 scored 12 points in 19 games with this chain, but only 2 of
+  them were among the 17 French games (2.Nc3 10 games, 2.Nf3 5, 2.d4 1).
+- The board links the openings of one side (`positionIn` in `boardOpenings.ts`): where a line ends in a position another
+  opening knows, it is played on as that one, and the answers count for that lesson's cards. It also joins 1...Nc6 to
+  the Italian and 1.c4 to the Slav.
+- The French as Black was not added: the Caro-Kann Advance is the same chain with the c8 bishop already outside.
 - Advice given to hoot65: play 20 to 30 games with the new lines, then sync and compare ...d5 with ...d6 against 1.d4
   and 3.c3 with 3.Bc4 against the Sicilian. On 2026-12-29 only one
   game had been played since the lessons went live (1.e4 e6 2.a3, lost), so nothing can be compared yet.

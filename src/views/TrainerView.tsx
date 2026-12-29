@@ -4,7 +4,7 @@ import { Chess } from 'chess.js';
 import { Chessboard, type BoardArrow } from '../components/Chessboard';
 import { MARKS, isSound, markMove, moveOptions, type MoveOption } from '../analytics/moveMark';
 import { allCurriculumLessons } from '../curriculum';
-import { boardOpenings, nextLine, openingBook, type BoardLine, type OpeningBook } from '../curriculum/boardOpenings';
+import { boardOpenings, nextLine, openingBook, positionIn, type BoardLine, type OpeningBook } from '../curriculum/boardOpenings';
 import { enumerateDecisions } from '../curriculum/builder';
 import { TOP_MOVES, boardEngine } from '../engine/boardEngine';
 import { RulesEngine } from '../engine/rules';
@@ -194,22 +194,35 @@ export const TrainerView: React.FC<{ menu?: React.ReactNode }> = ({ menu }) => {
         void rateElsewhere(exercise.rematch, won, san, ms, hinted);
         return;
       }
+      const rate = (card: StoredCard, lessonId: string) => {
+        const now = Date.now();
+        const hintLevel = hinted ? 3 : 0;
+        const rating = CardService.inferRating({
+          wrongFirstTry: !right,
+          hintLevel,
+          responseMs: ms,
+          meanMs: card.responseStats?.meanMs ?? 0,
+          state: card.state,
+          retrievability: CardService.retrievability(card, now),
+          reps: card.reps,
+        });
+        return CardService.review(card.id, rating, { now, responseMs: ms, hintLevel, wrongSan: right ? undefined : san, lessonId, sessionId: SESSION });
+      };
+      const failed = (err: unknown) => console.warn('Could not rate the review card:', err);
       const card = cards.get(key);
-      if (!card) return;
-      const now = Date.now();
-      const hintLevel = hinted ? 3 : 0;
-      const rating = CardService.inferRating({
-        wrongFirstTry: !right,
-        hintLevel,
-        responseMs: ms,
-        meanMs: card.responseStats?.meanMs ?? 0,
-        state: card.state,
-        retrievability: CardService.retrievability(card, now),
-        reps: card.reps,
-      });
-      CardService.review(card.id, rating, { now, responseMs: ms, hintLevel, wrongSan: right ? undefined : san, lessonId: exercise.lessonId, sessionId: SESSION })
-        .then((rated) => setCards((old) => new Map(old).set(rated.id, rated)))
-        .catch((err) => console.warn('Could not rate the review card:', err));
+      if (card) {
+        rate(card, exercise.lessonId).then((rated) => setCards((old) => new Map(old).set(rated.id, rated))).catch(failed);
+        return;
+      }
+      // The line has run on into another opening: the answer counts for that one's card
+      const lesson = allCurriculumLessons.find((l) => l.id === positionIn(bookRef.current, at)?.lessonId);
+      if (!lesson) return;
+      CardService.ensureCards(enumerateDecisions(lesson))
+        .then((all) => {
+          const other = all.find((c) => c.id === key);
+          return other && rate(other, lesson.id);
+        })
+        .catch(failed);
     },
     [exercise, cards]
   );
@@ -233,7 +246,7 @@ export const TrainerView: React.FC<{ menu?: React.ReactNode }> = ({ menu }) => {
       const san = made.moves[index].san;
       const previous = lastMove(game);
       const came = previous && { to: previous.to, captured: previous.captured };
-      const booked = bookRef.current.positions.get(canonicalFenKey(before));
+      const booked = positionIn(bookRef.current, before);
       const mine = booked?.mine ?? [];
       const follows = !!line && line.from <= game.at && line.moves[game.at - line.from] === san;
       const hinted = hintedRef.current.has(canonicalFenKey(before));
@@ -284,7 +297,7 @@ export const TrainerView: React.FC<{ menu?: React.ReactNode }> = ({ menu }) => {
       if (chosen) return chosen;
       if (onLine(at)) return exercise!.moves[at.at];
       const here = fenAt(at);
-      const booked = bookRef.current.positions.get(canonicalFenKey(here));
+      const booked = positionIn(bookRef.current, here);
       const san = forMe ? booked?.mine[0] : usualReply(booked?.replies ?? []);
       if (san) return san;
       if (!forMe && !at.moves.slice(0, at.at).some((m) => m.off)) return undefined;
@@ -394,7 +407,7 @@ export const TrainerView: React.FC<{ menu?: React.ReactNode }> = ({ menu }) => {
       return;
     }
     if (!myTurn || busy) return;
-    const booked = bookRef.current.positions.get(canonicalFenKey(fen));
+    const booked = positionIn(bookRef.current, fen);
     const mine = booked?.mine ?? [];
     const previous = last && { to: last.to, captured: last.captured };
     const turn = turnRef.current;

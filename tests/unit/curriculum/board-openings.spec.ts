@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Chess } from 'chess.js';
 import { allCurriculumLessons, enumerateDecisions } from '../../../src/curriculum';
-import { boardOpenings, nextLine, openingBook, type BoardLine } from '../../../src/curriculum/boardOpenings';
+import { boardOpenings, nextLine, openingBook, positionIn, type BoardLine } from '../../../src/curriculum/boardOpenings';
 import { canonicalFenKey } from '../../../src/services/fenKey';
 import { fenAt, newGame, noted, placeBefore, play, turnAt } from '../../../src/services/boardGame';
 
@@ -49,6 +49,34 @@ describe('The openings on the board', () => {
     for (const card of asked) expect(cards.has(card), card).toBe(true);
     // Only the first move, which is on the board already, is not asked
     expect([...cards].filter((c) => !asked.has(c))).toEqual([canonicalFenKey('rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1')]);
+  });
+});
+
+describe('One opening runs on into another', () => {
+  const after = (moves: string) => {
+    const c = new Chess();
+    for (const san of moves.split(' ')) c.move(san);
+    return c.fen();
+  };
+  const book = (id: string) => openingBook(boardOpenings.find((o) => o.id === id)!);
+
+  it('a Sicilian that has become a French Advance is known to the Sicilian book, with the French lessons\' answers', () => {
+    const chain = after('e4 c5 Nf3 e6 c3 d5 e5 Nc6 d4');
+    expect(book('vs-sicilian').positions.has(canonicalFenKey(chain))).toBe(false);
+    expect(positionIn(book('vs-sicilian'), chain)!.replies.map((r) => r.san)).toEqual(expect.arrayContaining(['Qb6', 'cxd4', 'Bd7']));
+    const queen = positionIn(book('vs-sicilian'), after('e4 c5 Nf3 e6 c3 d5 e5 Nc6 d4 Qb6'))!;
+    expect([queen.mine[0], queen.lessonId]).toEqual(['a3', 'lesson-white-vs-french']);
+  });
+
+  it('1...Nc6 runs on into the Italian and 1.c4 into the Slav; an opening\'s own answer comes first, and the sides stay apart', () => {
+    expect(positionIn(book('vs-nimzowitsch'), after('e4 Nc6 Nf3 e5 Bc4 h6'))!.mine[0]).toBe('O-O');
+    expect(positionIn(book('flank'), after('c4 c6 Nc3 d5 d4 Nf6 Nf3'))!.mine[0]).toBe('dxc4');
+    // Black has two defences to 1.e4: each opening gives its own
+    expect(positionIn(book('caro'), after('e4'))!.mine[0]).toBe('c6');
+    expect(positionIn(book('sicilian'), after('e4'))!.mine[0]).toBe('c5');
+    // A position of White's openings is unknown to Black's, and a book without a side (a position of a real game) stays alone
+    expect(positionIn(book('caro'), after('e4 e6 d4 d5'))).toBeUndefined();
+    expect(positionIn({ lines: [], positions: new Map() }, after('e4'))).toBeUndefined();
   });
 });
 

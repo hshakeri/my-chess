@@ -152,16 +152,15 @@ heading shows the check that catches the pattern at the board.
    3...h6, the Two Knights, 2...d6, and the Evans. One plan against 1...e5; the pawn on h6 decides whether
    a knight on g4 is trapped (h3) or can go home (Bf4 guards e5).
    After it stand **c3 and d4 against the Sicilian** as White and **Line up, then open the line** (the Pirc, the Modern and
-   the Petrov), then the Sicilian as Black, "Three moves at d4", and since 2026-12-27 **Two captures in the
+   the Petrov), then **One chain, both sides**
+   (the French Advance, the French chain, the Caro-Kann Advance), then the Sicilian as Black, "Three moves at d4", and since 2026-12-27 **Two captures in the
    Caro-Kann**: take on e4 when White guards it, take on f3 when h3 asks the bishop. Then **One wall against
    1.d4**: the London, 2.c4, 2.Nc3 and the quiet moves, 1.c4 and 1.Nf3.
 1. **The undefended piece on g4.** The Scandinavian drill and the Caro-Kann lesson on when ...Bg4 is safe. The
    answer is Qxg4 in both.
-2. **Loose pieces on the long lines.** The Caro-Kann Advance, the French Advance as White, and the Caro-Kann
-   against 2.Bc4: the b2 pawn and the bishop on b5.
-3. **The king in the centre.** Legal's mate and the Blackburne-Shilling drill: knight mates against a king that has not castled.
-4. **The Caro-Kann bishop from both sides.** The Classical as Black, then the same line as White.
-5. **Finish the game.** Mate with the queen, mate with the rook (rook on the seventh, king to the
+2. **The king in the centre.** Legal's mate and the Blackburne-Shilling drill: knight mates against a king that has not castled.
+3. **The Caro-Kann bishop from both sides.** The Classical as Black, then the same line as White.
+4. **Finish the game.** Mate with the queen, mate with the rook (rook on the seventh, king to the
    sixth, a waiting move, mate on the back rank), and mate rather than stalemate.
 
 The first two groups train the most expensive checks in the games: a piece left where it can be
@@ -287,6 +286,25 @@ with Stockfish 19 at depth 16 to 20.
   d1. Missed: 11.e5 (+4.9), 12.gxf3 (+3.1).
 - The Petrov: 3.Nxe5 in all five games, then another fourth move each time than the best one. 4.Qe2 after 3...Nxe4 (+0.5,
   and the natural replies lose the queen), 4.Nxc6 after 3...Nc6 (+1.9). Missed: 7.Qxe5+ (+4.9).
+
+## The French, and its pawn chain, in the last year's games
+
+1...e6: 17 games, 7.5 points. 2.Nc3 10 games (5 points), 2.Nf3 5 (half a point), 2.d4 1 (1), 2.Bc4 1 (1). The lesson's
+2.d4 was played once.
+
+The French chain itself, White pawns on d4 and e5 against d5 and e6, stood on the board in 19 games within twelve moves:
+12 points.
+
+| How it came about | Games | Points |
+|---|---|---|
+| 1...d5 2.e5 | 9 | 6 |
+| 1...c6 | 5 | 3 |
+| 1...Nc6 | 2 | 1 |
+| 1...e6 | 2 | 1 |
+| 1...g6 | 1 | 1 |
+
+As Black the same chain stood against hoot65 in 35 games, 19.5 points, 33 of them Caro-Kanns. The natural
+5...cxd4 6.cxd4 Bb4+ 7.Nc3 Nge7 8.Bd3 O-O loses to 9.Bxh7+ (+5.2). Missed in a game: 12.Bxf6 (+7.0).
 
 ## Drills from the games
 
